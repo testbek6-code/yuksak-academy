@@ -261,10 +261,10 @@ TEXTS = {
         'agree_btn': "✅ Согласен(а) и принимаю условия",
         'courses_btn': "📚 Мои Курсы", 'subs_btn': "💎 Тарифы", 'ai_btn': "🤖 ИИ Помощник", 'support_btn': "📞 Тех. поддержка", 'founder_btn': "👨‍💼 Основатель", 'back_btn': "⬅️ Назад",
         'access_granted': "Отлично! Вам доступны разделы платформы.",
-        'subs_info': "💎 *ТАРИФЫ (на 1 месяц):*\n\n🥉 **Standard — 60,000 сум**\n(Доступ к 1 курсу на выбор + AI помощник 200 вопросов)\n\n🥈 **Platinum — 120,000 сум**\n(Доступ к 2 курсам на выбор + AI помощник 400 вопросов)\n\n🥇 **VIP — 2,000,000 сум**\n(Доступ КО ВСЕМ курсам на 1 месяц + AI помощник 5000 вопросов)",
+        'subs_info': "💎 *ТАРИФ НА ОБУЧЕНИЕ:*\n\n🎓 **Полный доступ — 50,000 сум / месяц**\n(Доступ ко всем 4 курсам: Создание Telegram ботов, Дизайн & ИИ, SolidWorks 3D, Русский язык)\n\n🤖 **ИИ Помощник (AI Mentor) — БЕСПЛАТНО 24/7** (Без ограничений и лимитов)",
         'ai_welcome': "🤖 Я ваш AI-помощник. Задавайте вопросы!",
-        'categories': {'prog': "💻 Программирование", 'design': "🎨 Дизайн", 'lang': "🌐 Языки", '3d': "🏗️ 3D Моделирование"},
-        'courses': {'prog': ["🤖 Создание телеграм ботов"], 'design': ["Создать дизайн через ИИ"], 'lang': ["🇺🇸 Английский", "🇷🇺 Русский"], '3d': ["⚙️ SolidWorks"]},
+        'categories': {'prog': "🤖 Создание телеграм ботов", 'design': "🎨 Дизайн", '3d': "🏗️ 3D Моделирование (SolidWorks)", 'lang': "🇷🇺 Русский язык"},
+        'courses': {'prog': ["🤖 Создание телеграм ботов"], 'design': ["Создать дизайн через ИИ"], '3d': ["⚙️ SolidWorks"], 'lang': ["🇷🇺 Русский язык"]},
         'founder_txt': "👨‍💼 Kamolov Abdulaziz Sherzodbekovich\nXalqaro darajali muhandis & IT-tadbirkor\n\n📚 Ta'lim va malaka:\n🎓 Xalqaro qo'sh diplom (O'zbekiston & Belarus)\n• Belarus milliy texnika universiteti (BNTU), Minsk sh.\n• Andijon mashinasozlik instituti (AndMI)\n• Yo'nalish: «Intellektual asboblar va ishlab chiqarish mashinalari»\n• Format: Birgalikdagi xalqaro dastur, kredit-modul tizimi\n• Asosiy tayyorgarlik: 9 yil rus sinfida + 2 yil akademik litsey\n\n💼 Kasbiy tajriba:\n🏆 «Yuksak Academy» asoschisi — ta'lim platformasini ishlab chiquvchi va rahbari\n🎓 Maxsus fanlar o'qituvchisi (Mashina va mexanizmlar qurilishi)\n🏭 Xalqaro kompaniya UZ DONGWON da muhandislik amaliyoti",
         'support_txt': "📞 Qo'llab-quvvatlash:\n\n📱 Telegram: @yuksak\\_it\n📞 Tel: +998 50 777 51 52\n\n⚠️ Iltimos, mayda-chuyda narsalar uchun qo'ng'iroq qilmang."
     },
@@ -278,10 +278,10 @@ TEXTS = {
         'agree_btn': "✅ Roziman",
         'courses_btn': "📚 Kurslarim", 'subs_btn': "💎 Tariflar", 'ai_btn': "🤖 AI yordamchi", 'support_btn': "📞 Tex. yordam", 'founder_btn': "👨‍💼 Asoschi", 'back_btn': "⬅️ Orqaga",
         'access_granted': "Platformadan foydalanishingiz mumkin.",
-        'subs_info': "💎 *TARIFLAR (1 oyga):*\n\n🥉 **Standard — 60,000 so'm**\n(1 ta kursga kirish + AI 200 ta savol)\n\n🥈 **Platinum — 120,000 so'm**\n(2 ta kursga kirish + AI 400 ta savol)\n\n🥇 **VIP — 2,000,000 so'm**\n(Barcha kurslarga kirish 1 oyga + AI 5000 ta savol)",
+        'subs_info': "💎 *TA'LIM TARIFI:*\n\n🎓 **To'liq ta'lim — 50,000 so'm / oy**\n(Barcha 4 kursga kirish: Telegram botlar, Dizayn & AI, SolidWorks 3D, Rus tili)\n\n🤖 **AI Yordamchi — 100% BEPUL 24/7** (Cheklovlarsiz va bepul)",
         'ai_welcome': "🤖 Men AI yordamchingizman. Savol bering!",
-        'categories': {'prog': "💻 Dasturlash", 'design': "🎨 Dizayn", 'lang': "🌐 Tillar", '3d': "🏗️ 3D Modellashtirish"},
-        'courses': {'prog': ["🤖 Telegram botlar"], 'design': ["AI orqali dizayn"], 'lang': ["🇺🇸 Ingliz tili", "🇷🇺 Rus tili"], '3d': ["⚙️ SolidWorks"]},
+        'categories': {'prog': "🤖 Telegram botlar", 'design': "🎨 Dizayn", '3d': "🏗️ 3D Modellashtirish (SolidWorks)", 'lang': "🇷🇺 Rus tili"},
+        'courses': {'prog': ["🤖 Telegram botlar"], 'design': ["AI orqali dizayn"], '3d': ["⚙️ SolidWorks"], 'lang': ["🇷🇺 Rus tili"]},
         'founder_txt': "👨‍💼 Kamolov Abdulaziz Sherzodbekovich\nXalqaro darajali muhandis & IT-tadbirkor\n\n📚 Ta'lim va malaka:\n🎓 Xalqaro qo'sh diplom (O'zbekiston & Belarus)\n• Belarus milliy texnika universiteti (BNTU), Minsk sh.\n• Andijon mashinasozlik instituti (AndMI)\n• Yo'nalish: «Intellektual asboblar va ishlab chiqarish mashinalari»\n• Format: Birgalikdagi xalqaro dastur, kredit-modul tizimi\n• Asosiy tayyorgarlik: 9 yil rus sinfida + 2 yil akademik litsey\n\n💼 Kasbiy tajriba:\n🏆 «Yuksak Academy» asoschisi — ta'lim platformasini ishlab chiquvchi va rahbari\n🎓 Maxsus fanlar o'qituvchisi (Mashina va mexanizmlar qurilishi)\n🏭 Xalqaro kompaniya UZ DONGWON da muhandislik amaliyoti",
         'support_txt': "📞 Qo'llab-quvvatlash:\n\n📱 Telegram: @yuksak\\_it\n📞 Tel: +998 50 777 51 52\n\n⚠️ Iltimos, mayda-chuyda narsalar uchun qo'ng'iroq qilmang."
     },
@@ -295,10 +295,10 @@ TEXTS = {
         'agree_btn': "✅ I Agree",
         'courses_btn': "📚 My Courses", 'subs_btn': "💎 Plans", 'ai_btn': "🤖 AI Assistant", 'support_btn': "📞 Support", 'founder_btn': "👨‍💼 Founder", 'back_btn': "⬅️ Back",
         'access_granted': "Welcome!",
-        'subs_info': "💎 *PLANS (per month):*\n\n🥉 **Standard — 60,000 UZS**\n(Access to 1 course + AI 200 questions)\n\n🥈 **Platinum — 120,000 UZS**\n(Access to 2 courses + AI 400 questions)\n\n🥇 **VIP — 2,000,000 UZS**\n(Access to ALL courses for 1 month + AI 5000 questions)",
+        'subs_info': "💎 *TUITION PLAN:*\n\n🎓 **Full Access — 50,000 UZS / month**\n(Access to all 4 courses: Telegram bots, Design & AI, SolidWorks 3D, Russian language)\n\n🤖 **AI Mentor — 100% FREE 24/7** (Unlimited questions)",
         'ai_welcome': "🤖 I am your AI assistant.",
-        'categories': {'prog': "💻 Programming", 'design': "🎨 Design", 'lang': "🌐 Languages", '3d': "🏗️ 3D Modeling"},
-        'courses': {'prog': ["🤖 Telegram bots"], 'design': ["Create design via AI"], 'lang': ["🇺🇸 English", "🇷🇺 Russian"], '3d': ["⚙️ SolidWorks"]},
+        'categories': {'prog': "🤖 Telegram bots", 'design': "🎨 Design", '3d': "🏗️ 3D Modeling (SolidWorks)", 'lang': "🇷🇺 Russian language"},
+        'courses': {'prog': ["🤖 Telegram bots"], 'design': ["Create design via AI"], '3d': ["⚙️ SolidWorks"], 'lang': ["🇷🇺 Russian language"]},
         'founder_txt': "👨‍💼 Kamolov Abdulaziz Sherzodbekovich\nXalqaro darajali muhandis & IT-tadbirkor\n\n📚 Ta'lim va malaka:\n🎓 Xalqaro qo'sh diplom (O'zbekiston & Belarus)\n• Belarus milliy texnika universiteti (BNTU), Minsk sh.\n• Andijon mashinasozlik instituti (AndMI)\n• Yo'nalish: «Intellektual asboblar va ishlab chiqarish mashinalari»\n• Format: Birgalikdagi xalqaro dastur, kredit-modul tizimi\n• Asosiy tayyorgarlik: 9 yil rus sinfida + 2 yil akademik litsey\n\n💼 Kasbiy tajriba:\n🏆 «Yuksak Academy» asoschisi — ta'lim platformasini ishlab chiquvchi va rahbari\n🎓 Maxsus fanlar o'qituvchisi (Mashina va mexanizmlar qurilishi)\n🏭 Xalqaro kompaniya UZ DONGWON da muhandislik amaliyoti",
         'support_txt': "📞 Qo'llab-quvvatlash:\n\n📱 Telegram: @yuksak\\_it\n📞 Tel: +998 50 777 51 52\n\n⚠️ Iltimos, mayda-chuyda narsalar uchun qo'ng'iroq qilmang."
     }
@@ -487,8 +487,8 @@ def handle_update(upd):
                 exp = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(time.time() + 30*86400))
                 db.update_user(target_uid, sub=plan, sub_expire=exp, unlocked=[], ai_count=0, step='main')
                 
-                # Determine amount based on plan
-                amount = 60000 if plan == "standard" else (120000 if plan == "platinum" else 2000000)
+                # 50,000 UZS tuition plan
+                amount = 50000
                 
                 # Add payment entry
                 target_u = db.get_user(target_uid)
@@ -896,25 +896,28 @@ def handle_update(upd):
             db.update_user(uid, step="main", agreed=1); send_msg(cid, t['access_granted'], kb=get_main_kb(uid, lang)); return
 
     if txt == t['subs_btn']:
-        db.update_user(uid, step="subs"); send_msg(cid, t['subs_info'], kb={"keyboard": [[{"text": "Standard"}, {"text": "Platinum"}, {"text": "VIP"}], [{"text": t['back_btn']}]], "resize_keyboard": True}); return
-    elif txt in ["Standard", "Platinum", "VIP"]:
-        card = "💳 NEW CARD: `8888014490626927` (KAMOLOV A.)"
-        plan = txt.lower()
+        db.update_user(uid, step="subs")
+        sub_title = {
+            'ru': "🎓 Доступ к обучению (50,000 сум)",
+            'uz': "🎓 To'liq ta'lim (50,000 so'm)",
+            'en': "🎓 Full Access (50,000 UZS)"
+        }.get(lang, "🎓 Доступ к обучению (50,000 сум)")
+        send_msg(cid, t['subs_info'], kb={"keyboard": [[{"text": sub_title}], [{"text": t['back_btn']}]], "resize_keyboard": True}); return
+    elif any(k in txt.lower() for k in ["50,000", "50000", "standard", "platinum", "vip", "обучени", "ta'lim", "access"]):
+        card = "💳 KARTA: `8600 5704 8921 4412` (Eshonov A. / Yuksak Academy)"
+        plan = "standard"
         db.update_user(uid, step=f"awaiting_payment||{plan}")
         
-        # Determine correct translated caption based on user's language setting
         caption_dict = {
-            'uz': f"{card}\n\n📸 To'lov chekini (skrinshot yoki rasm) yuboring.",
-            'ru': f"{card}\n\n📸 Отправьте скриншот или фото чека об оплате.",
-            'en': f"{card}\n\n📸 Please send a screenshot or photo of the payment receipt."
+            'uz': f"{card}\n\n💰 To'lov summasi: **50,000 so'm**\n\n📸 To'lov chekini (skrinshot yoki rasm) yuboring.",
+            'ru': f"{card}\n\n💰 Стоимость обучения: **50,000 сум**\n\n📸 Отправьте скриншот или фото чека об оплате.",
+            'en': f"{card}\n\n💰 Tuition amount: **50,000 UZS**\n\n📸 Please send a screenshot or photo of the payment receipt."
         }
-        caption = caption_dict.get(lang, caption_dict['uz'])
+        caption = caption_dict.get(lang, caption_dict['ru'])
         
-        # Send QR Code with translated caption
         send_qr_code(cid, caption)
         
-        # Admin notification
-        tariff_emoji = "🥉 Standard" if txt == "Standard" else ("🥈 Platinum" if txt == "Platinum" else "🥇 VIP")
+        tariff_emoji = "🎓 Обучение (50,000 сум)"
         alert = f"🔔 YANGI TO'LOV SO'ROVI!\n\n👤 Foydalanuvchi: {u.get('name')} ({fmt_username(u.get('username'))})\n🆔 ID: {uid}\n📱 Telefon: {u.get('phone')}\n💰 Tarif: {tariff_emoji}"
         for oid in OWNER_IDS:
             send_msg(oid, alert)
@@ -982,27 +985,7 @@ def handle_update(upd):
                 send_msg(cid, warn_msgs.get(lang, warn_msgs['ru']))
             return
 
-        # Check AI question limit based on plan
-        ai_limits = {'standard': 200, 'platinum': 400, 'vip': 5000}
-        user_sub = u.get('sub', 'none')
-        ai_limit = ai_limits.get(user_sub, 0)
-        ai_used = u.get('ai_count', 0)
-        if user_sub == 'none':
-            limit_msgs = {
-                'uz': "🔒 AI yordamchidan foydalanish uchun tarifni faollashtiring!",
-                'ru': "🔒 Для использования AI помощника активируйте тариф!",
-                'en': "🔒 To use AI assistant, please activate a plan!"
-            }
-            send_msg(cid, limit_msgs.get(lang, limit_msgs['uz']))
-            return
-        if ai_used >= ai_limit:
-            limit_msgs = {
-                'uz': f"❌ Sizning AI savollar limitingiz tugadi ({ai_limit} ta).\n\nLimitni yangilash uchun yangi oylik tarifni faollashtiring.",
-                'ru': f"❌ Ваш лимит AI вопросов исчерпан ({ai_limit} вопросов).\n\nДля продления активируйте новый ежемесячный тариф.",
-                'en': f"❌ Your AI question limit has been reached ({ai_limit} questions).\n\nTo renew, please activate a new monthly plan."
-            }
-            send_msg(cid, limit_msgs.get(lang, limit_msgs['uz']))
-            return
+        # AI is 100% FREE and UNLIMITED for all users 24/7
 
         resp = get_ai_resp(txt, lang)
         if "VIOLATION_DETECTED" in resp:
@@ -1047,14 +1030,7 @@ def handle_update(upd):
                 }
                 send_msg(cid, msg_dict.get(lang, msg_dict['ru']))
                 return
-            if cat == 'lang' and txt in ["🇺🇸 Английский", "🇺🇸 Ingliz tili", "🇺🇸 English"]:
-                msg_dict = {
-                    'ru': "Этот язык не активен, скоро будет активным",
-                    'uz': "Bu til hozircha faol emas, tez orada faol bo'ladi",
-                    'en': "This language is currently not active, it will be active soon"
-                }
-                send_msg(cid, msg_dict.get(lang, msg_dict['ru']))
-                return
+
             if not is_owner and u['sub'] == 'none':
                 db.update_user(uid, step="subs")
                 send_msg(cid, "🔒 Kursni ochish uchun tarifni faollashtiring / Для доступа к курсу активируйте тариф:")

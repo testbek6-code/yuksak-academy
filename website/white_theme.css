@@ -1,0 +1,212 @@
+/* YUKSAK ACADEMY PURE WHITE MODERN THEME OVERRIDE */
+
+:root {
+    --bg-dark: #f8fafc !important;
+    --bg-darker: #ffffff !important;
+    --card-bg: #ffffff !important;
+    --card-subtle: #f1f5f9 !important;
+    --primary: #2563eb !important;
+    --primary-rgb: 37, 99, 235 !important;
+    --primary-hover: #1d4ed8 !important;
+    --primary-light: #eff6ff !important;
+    --secondary: #0284c7 !important;
+    --secondary-rgb: 2, 132, 199 !important;
+    --accent: #e11d48 !important;
+    --success: #10b981 !important;
+    --gold: #d97706 !important;
+    --glass-border: #e2e8f0 !important;
+    --glass-border-blue: #bfdbfe !important;
+    --text-main: #0f172a !important;
+    --text-muted: #64748b !important;
+    --text-sub: #475569 !important;
+}
+
+html, body {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+}
+
+/* Hide scanner line, matrix rain, cyber overlays */
+body::before, .scanner-line, .matrix-canvas {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* Ensure ALL content is 100% visible immediately */
+[data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+}
+
+/* Navbar */
+.navbar {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06) !important;
+}
+.navbar .logo {
+    color: #0f172a !important;
+}
+.navbar .logo span {
+    color: #2563eb !important;
+}
+.navbar .nav-links a {
+    color: #475569 !important;
+}
+.navbar .nav-links a:hover {
+    color: #2563eb !important;
+}
+
+/* Hero Section */
+.hero-v3 {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+}
+.hero-v3::after {
+    display: none !important;
+}
+.hero-text h1 {
+    color: #0f172a !important;
+    background: linear-gradient(135deg, #0f172a 40%, #2563eb 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+.hero-text p {
+    color: #475569 !important;
+}
+
+/* Cards & Sections */
+section {
+    background: #ffffff !important;
+}
+section:nth-of-type(even) {
+    background: #f8fafc !important;
+}
+
+.cyber-card, .course-card-v3, .why-card, .cyber-deck {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+.course-body-v3 h4, .why-card h4, .cyber-deck-header h3 {
+    color: #0f172a !important;
+}
+.cyber-deck-header .amount {
+    color: #0f172a !important;
+}
+.cyber-deck-features li, .course-body-v3 ul li, .why-card p {
+    color: #475569 !important;
+}
+
+/* Buttons */
+.btn-cyber-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3) !important;
+}
+.btn-cyber-primary:hover {
+    background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45) !important;
+}
+.btn-cyber-outline {
+    background: #ffffff !important;
+    border: 1.5px solid #2563eb !important;
+    color: #2563eb !important;
+}
+.btn-cyber-outline:hover {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+}
+
+/* Security section */
+.cyber-sec-item {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+}
+.cyber-sec-info h5 {
+    color: #0f172a !important;
+}
+.cyber-sec-info p {
+    color: #64748b !important;
+}
+
+/* Modals */
+.cyber-modal {
+    background: rgba(15, 23, 42, 0.5) !important;
+}
+.cyber-modal-content {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
+    color: #0f172a !important;
+}
+.cyber-modal-header {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+.cyber-modal-header h3 {
+    color: #0f172a !important;
+}
+.cyber-modal-close {
+    color: #64748b !important;
+}
+.cyber-modal-close:hover {
+    color: #ef4444 !important;
+}
+
+/* Inputs */
+.cyber-input, .web-ai-input-wrap input, select.cyber-select {
+    background: #f8fafc !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+/* Footer */
+.footer-v3 {
+    background: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+}
+.footer-brand p, .footer-contact p, .footer-nav ul a {
+    color: #64748b !important;
+}
+.footer-nav h4, .footer-contact h4, .founder-signature h3 {
+    color: #0f172a !important;
+}
+
+/* Bottom Nav */
+.app-bottom-nav {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-top: 1px solid #e2e8f0 !important;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05) !important;
+}
+.app-nav-item {
+    color: #64748b !important;
+}
+.app-nav-item:hover, .app-nav-item.featured {
+    color: #2563eb !important;
+}
+
+/* Ultra-Modern 2026 SaaS Enhancements */
+.course-card-v3 {
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.course-card-v3:hover {
+    transform: translateY(-6px) !important;
+    box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.12) !important;
+}
+.cyber-deck {
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.cyber-deck:hover {
+    transform: translateY(-6px) !important;
+    box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.12) !important;
+}
+#floating-admin-btn:hover {
+    transform: scale(1.05) translateY(-2px) !important;
+    box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4) !important;
+}

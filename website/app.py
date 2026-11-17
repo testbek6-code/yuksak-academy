@@ -1,4 +1,5 @@
 import os
+import re
 import sqlite3
 import urllib.request
 import urllib.parse
@@ -19,6 +20,11 @@ app = Flask(__name__, static_folder='.', static_url_path='', template_folder='te
 UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), 'uploads', 'receipts')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
+UPLOAD_VIDEOS_FOLDER = os.path.join(os.path.dirname(__file__), 'uploads', 'videos')
+os.makedirs(UPLOAD_VIDEOS_FOLDER, exist_ok=True)
+app.config['UPLOAD_VIDEOS_FOLDER'] = UPLOAD_VIDEOS_FOLDER
+app.config['MAX_CONTENT_LENGTH'] = 1024 * 1024 * 1024  # 1GB video upload support
 
 TELEGRAM_BOT_TOKEN = os.getenv("BOT_TOKEN")
 
@@ -96,7 +102,31 @@ def init_web_db():
     if "extra_ai" not in cols:
         c.execute("ALTER TABLE users ADD COLUMN extra_ai INTEGER DEFAULT 0")
 
-    # Create lessons table for Admin Lesson Uploader
+    # Create courses table for dynamic courses
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS courses (
+            id TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            title_ru TEXT DEFAULT '',
+            description TEXT DEFAULT '',
+            description_ru TEXT DEFAULT '',
+            price INTEGER DEFAULT 50000,
+            icon TEXT DEFAULT '🎬',
+            badge TEXT DEFAULT 'ONLINE',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # Ensure image_url column in courses table
+    c.execute("PRAGMA table_info(courses)")
+    cols_c = [col[1] for col in c.fetchall()]
+    if 'image_url' not in cols_c:
+        try:
+            c.execute("ALTER TABLE courses ADD COLUMN image_url TEXT DEFAULT ''")
+        except:
+            pass
+
+    # Create lessons table for Admin Lesson & Video Uploader
     c.execute("""
         CREATE TABLE IF NOT EXISTS lessons (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -108,20 +138,6 @@ def init_web_db():
             assignment TEXT DEFAULT ''
         )
     """)
-
-    # Seed default lessons if empty
-    c.execute("SELECT count(*) FROM lessons")
-    if c.fetchone()[0] == 0:
-        default_lessons = [
-            ("prog", "1. Python Asoslari va Muhitni Sozlash", "25 min", "https://www.w3schools.com/html/mov_bbb.mp4", "Python dasturlash tilining sintaksisi, o'zgaruvchilar va ma'lumot turlari.", "Python-da 3 ta o'zgaruvchi yaratib konsolga chiqaring."),
-            ("prog", "2. Telegram Bot Yaratish: Telebot & Aiogram", "40 min", "https://www.w3schools.com/html/mov_bbb.mp4", "BotFather orqali bot tokenini olish, Tugmalar (Inline & Reply Keyboards) bilan ishlash.", "Foydalanuvchiga 3 ta tugma ko'rsatadigan Telegram bot kodini yozing."),
-            ("prog", "3. Sun'iy Intellekt (AI) API Integratsiyasi va Test", "35 min", "https://www.w3schools.com/html/mov_bbb.mp4", "OpenAI / Gemini API ulanishi, chat-botga intellektual javoblar va mini-testlar qo'shish.", "Botga foydalanuvchi savoliga javob beruvchi va test yuboruvchi funksiya yozing."),
-            ("design", "1. Photoshop va Figma Asoslari", "30 min", "https://www.w3schools.com/html/mov_bbb.mp4", "Dizayn instrumentlari, figuralar va qatlamlar bilan ishlash.", "Figma-da birinchi banner maketini chizing."),
-            ("design", "2. Midjourney & DALL-E AI Vizualizatsiya", "45 min", "https://www.w3schools.com/html/mov_bbb.mp4", "Prompt injeneriya, AI yordamida sifatli rasmlar generatsiya qilish.", "AI orqali Yuksak Academy uchun logotip varianti yarating."),
-            ("3d", "1. SolidWorks 3D Modellashtirish va Injiniring", "50 min", "https://www.w3schools.com/html/mov_bbb.mp4", "SolidWorks 3D spetsifikatsiya, detallar yaratish va yig'ish.", "SolidWorks-da birinchi detal modelini tayyorlang."),
-            ("lang", "1. Technical English for IT Specialists", "20 min", "https://www.w3schools.com/html/mov_bbb.mp4", "Dasturlash terminologiyasi, muloqot va intervyu tayyorgarligi.", "O'zingiz haqida IT rezume uchun 5 ta jumla ingliz tilida yozing.")
-        ]
-        c.executemany("INSERT INTO lessons (course_id, title, duration, video_url, summary, assignment) VALUES (?,?,?,?,?,?)", default_lessons)
 
     # Create Russian level test tables
     c.execute("""
@@ -193,12 +209,11 @@ def requires_auth(f):
 
 @app.after_request
 def optimize_high_concurrency(response):
-    # High-Performance Cache Control for 1M+ Users
-    if request.path.startswith('/assets/') or request.path.endswith(('.png', '.jpg', '.jpeg', '.css', '.js', '.woff2', '.ico')):
-        response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
-    else:
-        response.headers['Cache-Control'] = 'public, max-age=60'
-    
+    # Force Chrome to wipe old service worker, cache and storage
+    response.headers['Clear-Site-Data'] = '"cache", "storage"'
+    response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+    response.headers['Pragma'] = 'no-cache'
+    response.headers['Expires'] = '0'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'SAMEORIGIN'
     response.headers['X-XSS-Protection'] = '1; mode=block'
@@ -211,6 +226,10 @@ def index():
 @app.route('/uploads/receipts/<filename>')
 def serve_receipt(filename):
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+
+@app.route('/uploads/videos/<path:filename>')
+def serve_uploaded_video(filename):
+    return send_from_directory(app.config['UPLOAD_VIDEOS_FOLDER'], filename, conditional=True)
 
 # Web assistant UI page
 @app.route('/assistant')
@@ -246,9 +265,16 @@ def api_register():
         return jsonify({"error": "Ushbu telefon raqami ro'yxatdan o'tgan / Этот номер уже зарегистрирован"}), 400
     
     user_id = str(int(time.time() * 1000) % 100000000)
+    school_id = data.get('school_id')
+    school_name = ''
+    if school_id:
+        s_row = conn.execute("SELECT name FROM schools WHERE id=?", (school_id,)).fetchone()
+        if s_row:
+            school_name = s_row['name']
+    
     conn.execute(
-        "INSERT INTO users (id, name, phone, password, step, sub, lang) VALUES (?, ?, ?, ?, 'main', 'none', 'uz')",
-        (user_id, name, phone, password)
+        "INSERT INTO users (id, name, phone, password, step, sub, lang, school_id, school_name, rating_points, tests_passed) VALUES (?, ?, ?, ?, 'main', 'none', 'uz', ?, ?, 0, 0)",
+        (user_id, name, phone, password, school_id, school_name)
     )
     conn.commit()
     user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
@@ -333,23 +359,32 @@ def api_submit_payment():
 def ping():
     return "OK", 200
 
-# Courses & Lessons Endpoint (Dynamic DB-backed)
+# Courses & Lessons Endpoint (100% Dynamic DB-backed & Video Uploader)
 @app.route('/api/courses', methods=['GET'])
 @app.route('/api_courses', methods=['GET'])
 def api_courses():
     conn = get_db_connection()
+    courses_rows = conn.execute("SELECT * FROM courses ORDER BY created_at ASC").fetchall()
     lessons_rows = conn.execute("SELECT * FROM lessons ORDER BY id ASC").fetchall()
     conn.close()
-    
-    courses_meta = {
-        "prog": {"id": "prog", "title": "Dasturlash (IT)", "description": "Python, Telegram Botlar, Sun'iy Intellekt integratsiyasi va backend dasturlash.", "modules_count": 6},
-        "design": {"id": "design", "title": "Dizayn & AI", "description": "Midjourney, ChatGPT, Canva va Figma orqali zamonaviy AI vizuallari va UX/UI loyihalar yaratish.", "modules_count": 5},
-        "3d": {"id": "3d", "title": "3D Modellashtirish (SolidWorks)", "description": "SolidWorks dasturida 3D modellashtirish va muhandislik loyihalarini yaratish.", "modules_count": 4},
-        "lang": {"id": "lang", "title": "Chet Tillari Akademiyasi", "description": "IT va biznes sohasida muvaffaqiyatga erishish uchun Rus va Ingliz tillari.", "modules_count": 8}
-    }
-    
-    courses_dict = {cid: {**meta, "lessons": []} for cid, meta in courses_meta.items()}
-    
+
+    courses_dict = {}
+    for row in courses_rows:
+        cid = row['id']
+        courses_dict[cid] = {
+            "id": cid,
+            "title": row['title'],
+            "title_ru": row['title_ru'] or row['title'],
+            "description": row['description'] or '',
+            "description_ru": row['description_ru'] or row['description'] or '',
+            "price": row['price'] or 50000,
+            "icon": row['icon'] or '🎬',
+            "image_url": row['image_url'] if 'image_url' in row.keys() else '',
+            "badge": row['badge'] or 'ONLINE',
+            "modules_count": 0,
+            "lessons": []
+        }
+
     for row in lessons_rows:
         cid = row['course_id']
         if cid in courses_dict:
@@ -361,33 +396,95 @@ def api_courses():
                 "summary": row['summary'],
                 "assignment": row['assignment']
             })
-            
+            courses_dict[cid]["modules_count"] = len(courses_dict[cid]["lessons"])
+
     return jsonify(list(courses_dict.values()))
 
-# Admin Lesson Uploader Endpoint
+# Admin Course Creator Endpoint
+@app.route('/admin/add_course', methods=['POST'])
+@requires_auth
+def admin_add_course():
+    course_id = request.form.get('id', '').strip().lower()
+    title = request.form.get('title', '').strip()
+    title_ru = request.form.get('title_ru', '').strip() or title
+    description = request.form.get('description', '').strip()
+    description_ru = request.form.get('description_ru', '').strip() or description
+    try:
+        price = int(request.form.get('price', 50000) or 50000)
+    except:
+        price = 50000
+    icon = request.form.get('icon', '🎬').strip() or '🎬'
+    badge = request.form.get('badge', 'ONLINE').strip() or 'ONLINE'
+
+    if not course_id:
+        course_id = f"course_{uuid.uuid4().hex[:6]}"
+    course_id = re.sub(r'[^a-zA-Z0-9_\-]', '', course_id)
+
+    image_url = request.form.get('image_url', '').strip()
+    cover_file = request.files.get('cover_file')
+    if cover_file and cover_file.filename:
+        ext = os.path.splitext(cover_file.filename)[1].lower()
+        if ext in ['.png', '.jpg', '.jpeg', '.webp']:
+            fname = f"cover_{course_id}_{uuid.uuid4().hex[:6]}{ext}"
+            fpath = os.path.join(app.config['UPLOAD_FOLDER'], fname)
+            cover_file.save(fpath)
+            image_url = f"/uploads/receipts/{fname}"
+
+    if title and course_id:
+        conn = get_db_connection()
+        conn.execute("""
+            INSERT OR REPLACE INTO courses (id, title, title_ru, description, description_ru, price, icon, badge, image_url)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (course_id, title, title_ru, description, description_ru, price, icon, badge, image_url))
+        conn.commit()
+        conn.close()
+
+    return redirect('/admin#courses-mgr')
+
+# Admin Course Delete Endpoint
+@app.route('/admin/delete_course/<course_id>', methods=['POST'])
+@requires_auth
+def admin_delete_course(course_id):
+    conn = get_db_connection()
+    # Delete uploaded video files associated with this course
+    lessons = conn.execute("SELECT video_url FROM lessons WHERE course_id=?", (course_id,)).fetchall()
+    for l in lessons:
+        vurl = l['video_url'] or ''
+        if vurl.startswith('/uploads/videos/'):
+            fname = os.path.basename(vurl)
+            fpath = os.path.join(app.config['UPLOAD_VIDEOS_FOLDER'], fname)
+            if os.path.exists(fpath):
+                try: os.remove(fpath)
+                except: pass
+
+    conn.execute("DELETE FROM lessons WHERE course_id=?", (course_id,))
+    conn.execute("DELETE FROM courses WHERE id=?", (course_id,))
+    conn.commit()
+    conn.close()
+    return redirect('/admin#courses-mgr')
+
+# Admin Lesson & Video Uploader Endpoint
 @app.route('/admin/add_lesson', methods=['POST'])
 @requires_auth
 def admin_add_lesson():
-    course_id = request.form.get('course_id', 'prog')
+    course_id = request.form.get('course_id', '').strip()
     title = request.form.get('title', '').strip()
     duration = request.form.get('duration', '20 min').strip()
     video_url = request.form.get('video_url', '').strip()
     summary = request.form.get('summary', '').strip()
     assignment = request.form.get('assignment', '').strip()
-    
-    # Check if a video file was uploaded directly
+
+    # Handle video file upload from PC
     video_file = request.files.get('video_file')
     if video_file and video_file.filename:
-        ext = os.path.splitext(video_file.filename)[1]
-        filename = f"lesson_video_{uuid.uuid4().hex[:8]}{ext}"
-        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-        video_file.save(filepath)
-        video_url = f"/uploads/receipts/{filename}"
-        
-    if not video_url:
-        video_url = "https://www.w3schools.com/html/mov_bbb.mp4"
-        
-    if title:
+        ext = os.path.splitext(video_file.filename)[1].lower()
+        if ext in ['.mp4', '.webm', '.mov', '.mkv', '.avi']:
+            filename = f"video_{course_id or 'crs'}_{uuid.uuid4().hex[:8]}{ext}"
+            filepath = os.path.join(app.config['UPLOAD_VIDEOS_FOLDER'], filename)
+            video_file.save(filepath)
+            video_url = f"/uploads/videos/{filename}"
+
+    if title and course_id:
         conn = get_db_connection()
         conn.execute(
             "INSERT INTO lessons (course_id, title, duration, video_url, summary, assignment) VALUES (?,?,?,?,?,?)",
@@ -395,13 +492,25 @@ def admin_add_lesson():
         )
         conn.commit()
         conn.close()
-        
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.accept_mimetypes.best == 'application/json':
+        return jsonify({"success": True, "message": "Video dars muvaffaqiyatli yuklandi!", "video_url": video_url})
+
     return redirect('/admin#lessons')
 
+# Admin Lesson Delete Endpoint
 @app.route('/admin/delete_lesson/<int:lesson_id>', methods=['POST'])
 @requires_auth
 def admin_delete_lesson(lesson_id):
     conn = get_db_connection()
+    row = conn.execute("SELECT video_url FROM lessons WHERE id=?", (lesson_id,)).fetchone()
+    if row and row['video_url'] and row['video_url'].startswith('/uploads/videos/'):
+        fname = os.path.basename(row['video_url'])
+        fpath = os.path.join(app.config['UPLOAD_VIDEOS_FOLDER'], fname)
+        if os.path.exists(fpath):
+            try: os.remove(fpath)
+            except: pass
+
     conn.execute("DELETE FROM lessons WHERE id=?", (lesson_id,))
     conn.commit()
     conn.close()
@@ -509,6 +618,82 @@ def admin_delete_russian_test_question(q_id):
     conn.close()
     return redirect('/admin#russian-test')
 
+# =========================================================================
+# PDD (Traffic Rules / Yo'l harakati qoidalari) 1385 Questions API
+# =========================================================================
+@app.route('/api/pdd/info', methods=['GET'])
+def api_pdd_info():
+    conn = get_db_connection()
+    total_q = conn.execute("SELECT count(*) FROM pdd_questions").fetchone()[0]
+    bilets = [r[0] for r in conn.execute("SELECT DISTINCT bilet FROM pdd_questions ORDER BY bilet ASC").fetchall()]
+    conn.close()
+    return jsonify({
+        "success": True,
+        "total_questions": total_q,
+        "total_bilets": len(bilets),
+        "bilets": bilets
+    })
+
+@app.route('/api/pdd/bilet/<int:bilet_num>', methods=['GET'])
+def api_pdd_bilet(bilet_num):
+    lang = request.args.get('lang', 'uz')
+    conn = get_db_connection()
+    rows = conn.execute("SELECT * FROM pdd_questions WHERE bilet=? ORDER BY q_num ASC", (bilet_num,)).fetchall()
+    conn.close()
+    
+    questions = []
+    for r in rows:
+        q_text = r['question_ru'] if lang == 'ru' and r['question_ru'] else r['question_uz']
+        opts_uz = [r['opt_a_uz'], r['opt_b_uz'], r['opt_c_uz'], r['opt_d_uz']]
+        opts_uz = [o for o in opts_uz if o]
+        opts_ru = [r['opt_a_ru'], r['opt_b_ru'], r['opt_c_ru'], r['opt_d_ru']]
+        opts_ru = [o for o in opts_ru if o]
+        opts = opts_ru if lang == 'ru' and opts_ru else opts_uz
+        
+        questions.append({
+            'id': r['id'],
+            'bilet': r['bilet'],
+            'q_num': r['q_num'],
+            'question': q_text,
+            'question_uz': r['question_uz'],
+            'question_ru': r['question_ru'] if r['question_ru'] else r['question_uz'],
+            'options': opts,
+            'options_uz': opts_uz,
+            'options_ru': opts_ru if opts_ru else opts_uz,
+            'correct': r['correct']
+        })
+    return jsonify({"success": True, "bilet": bilet_num, "total": len(questions), "questions": questions})
+
+@app.route('/api/pdd/exam', methods=['GET'])
+def api_pdd_exam():
+    lang = request.args.get('lang', 'uz')
+    conn = get_db_connection()
+    rows = conn.execute("SELECT * FROM pdd_questions ORDER BY RANDOM() LIMIT 20").fetchall()
+    conn.close()
+    
+    questions = []
+    for r in rows:
+        q_text = r['question_ru'] if lang == 'ru' and r['question_ru'] else r['question_uz']
+        opts_uz = [r['opt_a_uz'], r['opt_b_uz'], r['opt_c_uz'], r['opt_d_uz']]
+        opts_uz = [o for o in opts_uz if o]
+        opts_ru = [r['opt_a_ru'], r['opt_b_ru'], r['opt_c_ru'], r['opt_d_ru']]
+        opts_ru = [o for o in opts_ru if o]
+        opts = opts_ru if lang == 'ru' and opts_ru else opts_uz
+        
+        questions.append({
+            'id': r['id'],
+            'bilet': r['bilet'],
+            'q_num': r['q_num'],
+            'question': q_text,
+            'question_uz': r['question_uz'],
+            'question_ru': r['question_ru'] if r['question_ru'] else r['question_uz'],
+            'options': opts,
+            'options_uz': opts_uz,
+            'options_ru': opts_ru if opts_ru else opts_uz,
+            'correct': r['correct']
+        })
+    return jsonify({"success": True, "total": len(questions), "questions": questions})
+
 @app.route('/admin')
 @requires_auth
 def admin_panel():
@@ -519,10 +704,30 @@ def admin_panel():
     hacker_logs = conn.execute("SELECT * FROM hacker_logs ORDER BY id DESC LIMIT 15").fetchall()
     
     users = conn.execute("SELECT * FROM users ORDER BY rowid DESC LIMIT 50").fetchall()
+    schools_list = conn.execute("""
+        SELECT s.*, count(u.id) as student_count 
+        FROM schools s 
+        LEFT JOIN users u ON s.id = u.school_id 
+        GROUP BY s.id 
+        ORDER BY s.id DESC
+    """).fetchall()
     extra_buyers = conn.execute("SELECT count(*) FROM users WHERE extra_ai > 0").fetchone()[0]
     
-    # Detailed lesson registry & Russian level test questions & results
-    all_lessons = conn.execute("SELECT * FROM lessons ORDER BY id DESC").fetchall()
+    # Detailed courses & video lessons registry
+    all_courses = conn.execute("""
+        SELECT c.*, count(l.id) as lessons_count
+        FROM courses c
+        LEFT JOIN lessons l ON c.id = l.course_id
+        GROUP BY c.id
+        ORDER BY c.created_at ASC
+    """).fetchall()
+
+    all_lessons = conn.execute("""
+        SELECT l.*, c.title as course_name
+        FROM lessons l
+        LEFT JOIN courses c ON l.course_id = c.id
+        ORDER BY l.id DESC
+    """).fetchall()
     test_questions = conn.execute("SELECT * FROM russian_test_questions ORDER BY id ASC").fetchall()
     
     test_results_raw = conn.execute("""
@@ -552,11 +757,13 @@ def admin_panel():
                            hacker_logs=hacker_logs,
                            users=users,
                            extra_buyers=extra_buyers,
+                           courses=all_courses,
                            lessons=all_lessons,
                            test_questions=test_questions,
                            test_results=test_results_raw,
                            chart_sub_data=chart_sub_data,
-                           chart_rev_data=chart_rev_data)
+                           chart_rev_data=chart_rev_data,
+                           schools_list=schools_list)
 
 @app.route('/grant_access', methods=['POST'])
 @requires_auth
@@ -573,10 +780,8 @@ def grant_access():
         phone = u['phone'] if u and u['phone'] else '-'
         if action == 'russian_test':
             amount = 20000
-        elif action == 'standard':
-            amount = 100000
         else:
-            amount = 199000
+            amount = 50000
             
         pay_date = time.strftime('%Y-%m-%d %H:%M:%S')
         conn.execute("INSERT INTO payments (user_id, amount, date, phone, tariff) VALUES (?,?,?,?,?)", (user_id, amount, pay_date, phone, action))
@@ -642,6 +847,326 @@ def fake_payment():
 # Create required folders on server startup
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 os.makedirs('templates', exist_ok=True)
+
+
+# =========================================================================
+# SCHOOLS & STUDENT MANAGEMENT API
+# =========================================================================
+@app.route('/api/schools', methods=['GET'])
+def api_get_schools():
+    conn = get_db_connection()
+    schools = conn.execute("SELECT id, name, city FROM schools ORDER BY name ASC").fetchall()
+    conn.close()
+    return jsonify({"success": True, "schools": [dict(s) for s in schools]})
+
+@app.route('/admin/add_school', methods=['POST'])
+@requires_auth
+def admin_add_school():
+    name = request.form.get('name', '').strip()
+    city = request.form.get('city', '').strip()
+    if name:
+        conn = get_db_connection()
+        now = time.strftime('%Y-%m-%d %H:%M:%S')
+        try:
+            conn.execute("INSERT INTO schools (name, city, created_at) VALUES (?, ?, ?)", (name, city, now))
+            conn.commit()
+        except:
+            pass
+        conn.close()
+    return redirect('/admin')
+
+@app.route('/admin/delete_school', methods=['POST'])
+@requires_auth
+def admin_delete_school():
+    school_id = request.form.get('school_id')
+    if school_id:
+        conn = get_db_connection()
+        conn.execute("DELETE FROM schools WHERE id=?", (school_id,))
+        conn.commit()
+        conn.close()
+    return redirect('/admin')
+
+# =========================================================================
+# STUDENT RATING & LEADERBOARD API
+# =========================================================================
+@app.route('/api/leaderboard', methods=['GET'])
+def api_leaderboard():
+    conn = get_db_connection()
+    rows = conn.execute("""
+        SELECT u.id, u.name, u.school_name, u.rating_points, u.tests_passed
+        FROM users u 
+        WHERE u.name IS NOT NULL AND u.name != ''
+        ORDER BY u.rating_points DESC, u.tests_passed DESC 
+        LIMIT 50
+    """).fetchall()
+    conn.close()
+    
+    students = []
+    for idx, r in enumerate(rows):
+        pts = r["rating_points"] or 0
+        students.append({
+            "rank": idx + 1,
+            "id": r["id"],
+            "name": r["name"],
+            "school_name": r["school_name"] or "Yuksak Academy",
+            "rating_points": pts,
+            "tests_passed": r["tests_passed"] or 0,
+            "ready_for_final": (pts >= 300)
+        })
+    return jsonify({"success": True, "students": students})
+
+@app.route('/api/user_rating/<user_id>', methods=['GET'])
+def api_user_rating(user_id):
+    conn = get_db_connection()
+    user = conn.execute("SELECT id, name, school_name, rating_points, tests_passed FROM users WHERE id=?", (user_id,)).fetchone()
+    if not user:
+        conn.close()
+        return jsonify({"success": False, "error": "User not found"}), 404
+        
+    pts = user['rating_points'] or 0
+    # Calculate user rank overall
+    rank_row = conn.execute("SELECT count(*) + 1 FROM users WHERE rating_points > ?", (pts,)).fetchone()
+    rank = rank_row[0] if rank_row else 1
+    total_students = conn.execute("SELECT count(*) FROM users WHERE name IS NOT NULL AND name != ''").fetchone()[0] or 1
+    
+    conn.close()
+    return jsonify({
+        "success": True,
+        "rating_points": pts,
+        "tests_passed": user['tests_passed'] or 0,
+        "rank": rank,
+        "total_students": total_students,
+        "school_name": user['school_name'] or "Yuksak Academy",
+        "ready_for_final": (pts >= 300),
+        "required_points": 300
+    })
+
+@app.route('/api/reward_points', methods=['POST'])
+def api_reward_points():
+    data = request.get_json(silent=True) or {}
+    user_id = str(data.get('user_id', ''))
+    points = int(data.get('points', 0))
+    test_passed = bool(data.get('test_passed', False))
+    
+    if not user_id or points <= 0:
+        return jsonify({"success": False}), 400
+        
+    conn = get_db_connection()
+    add_passed = 1 if test_passed else 0
+    conn.execute("UPDATE users SET rating_points = rating_points + ?, tests_passed = tests_passed + ? WHERE id=?", 
+                 (points, add_passed, user_id))
+    conn.commit()
+    user = conn.execute("SELECT rating_points, tests_passed FROM users WHERE id=?", (user_id,)).fetchone()
+    conn.close()
+    
+    pts = user['rating_points'] if user else 0
+    return jsonify({
+        "success": True, 
+        "new_points": pts,
+        "tests_passed": user['tests_passed'] if user else 0,
+        "ready_for_final": (pts >= 300)
+    })
+
+# =========================================================================
+# MISTAKES TRACKING API (Xatolar ustida ishlash / Работа над ошибками)
+# =========================================================================
+@app.route('/api/mistakes/record', methods=['POST'])
+def api_record_mistake():
+    data = request.get_json(silent=True) or {}
+    user_id = str(data.get('user_id', ''))
+    course_id = data.get('course_id', 'pdd')
+    question_id = int(data.get('question_id', 0))
+    is_correct = bool(data.get('is_correct', False))
+    
+    if not user_id or not question_id:
+        return jsonify({"error": "Missing params"}), 400
+        
+    conn = get_db_connection()
+    now = time.strftime('%Y-%m-%d %H:%M:%S')
+    
+    if not is_correct:
+        existing = conn.execute("SELECT id, mistake_count FROM user_mistakes WHERE user_id=? AND course_id=? AND question_id=?", 
+                                (user_id, course_id, question_id)).fetchone()
+        if existing:
+            conn.execute("UPDATE user_mistakes SET mistake_count = mistake_count + 1, resolved = 0, last_mistake_date=? WHERE id=?", 
+                         (now, existing['id']))
+        else:
+            conn.execute("INSERT INTO user_mistakes (user_id, course_id, question_id, mistake_count, last_mistake_date, resolved) VALUES (?,?,?,1,?,0)",
+                         (user_id, course_id, question_id, now))
+    else:
+        conn.execute("UPDATE user_mistakes SET resolved = 1 WHERE user_id=? AND course_id=? AND question_id=?", 
+                     (user_id, course_id, question_id))
+        
+    conn.commit()
+    conn.close()
+    return jsonify({"success": True})
+
+@app.route('/api/mistakes/questions', methods=['GET'])
+def api_get_mistakes():
+    user_id = request.args.get('user_id', '')
+    course_id = request.args.get('course_id', 'pdd')
+    lang = request.args.get('lang', 'uz')
+    
+    if not user_id:
+        return jsonify({"success": True, "questions": [], "count": 0})
+        
+    conn = get_db_connection()
+    if course_id == 'pdd':
+        rows = conn.execute("""
+            SELECT q.* FROM pdd_questions q
+            JOIN user_mistakes m ON q.id = m.question_id
+            WHERE m.user_id = ? AND m.course_id = 'pdd' AND m.resolved = 0
+            ORDER BY m.mistake_count DESC, m.last_mistake_date DESC
+            LIMIT 50
+        """, (str(user_id),)).fetchall()
+        
+        questions = []
+        for r in rows:
+            q_text = r['question_ru'] if lang == 'ru' and r['question_ru'] else r['question_uz']
+            opts_uz = [r['opt_a_uz'], r['opt_b_uz'], r['opt_c_uz'], r['opt_d_uz']]
+            opts_uz = [o for o in opts_uz if o]
+            opts_ru = [r['opt_a_ru'], r['opt_b_ru'], r['opt_c_ru'], r['opt_d_ru']]
+            opts_ru = [o for o in opts_ru if o]
+            opts = opts_ru if lang == 'ru' and opts_ru else opts_uz
+            questions.append({
+                'id': r['id'],
+                'bilet': r['bilet'],
+                'q_num': r['q_num'],
+                'question': q_text,
+                'question_uz': r['question_uz'],
+                'question_ru': r['question_ru'] if r['question_ru'] else r['question_uz'],
+                'options': opts,
+                'options_uz': opts_uz,
+                'options_ru': opts_ru if opts_ru else opts_uz,
+                'correct': r['correct']
+            })
+    else:
+        questions = []
+        
+    conn.close()
+    return jsonify({"success": True, "count": len(questions), "questions": questions})
+
+# =========================================================================
+# FINAL QUALIFICATION CERTIFICATION EXAM API (Except 3D Modeling)
+# =========================================================================
+@app.route('/api/final_exam/<course_id>', methods=['GET'])
+def api_final_exam(course_id):
+    user_id = request.args.get('user_id', '')
+    lang = request.args.get('lang', 'uz')
+    
+    if course_id == '3d':
+        return jsonify({
+            "success": False, 
+            "error": "3D Modellashtirish kursi uchun yakuniy test mavjud emas / Для курса 3D Моделирование финальный тест исключён"
+        }), 400
+        
+    conn = get_db_connection()
+    
+    # Check rating eligibility if user_id provided
+    if user_id:
+        u = conn.execute("SELECT rating_points FROM users WHERE id=?", (user_id,)).fetchone()
+        pts = u['rating_points'] if u else 0
+        if pts < 300:
+            conn.close()
+            return jsonify({
+                "success": False,
+                "eligible": False,
+                "required_points": 300,
+                "current_points": pts,
+                "message_uz": f"Yakuniy attestatsiyaga kirish uchun kamida 300 ball reyting kerak. Sizning balingiz: {pts}. Testlarni yechib reytingingizni oshiring!",
+                "message_ru": f"Для допуска к финальному экзамену требуется минимум 300 баллов рейтинга. У вас: {pts}. Решайте тесты для повышения рейтинга!"
+            })
+            
+    if course_id == 'pdd':
+        # Final Official Driving Exam: 20 random questions
+        rows = conn.execute("SELECT * FROM pdd_questions ORDER BY RANDOM() LIMIT 20").fetchall()
+        questions = []
+        for r in rows:
+            q_text = r['question_ru'] if lang == 'ru' and r['question_ru'] else r['question_uz']
+            opts_uz = [r['opt_a_uz'], r['opt_b_uz'], r['opt_c_uz'], r['opt_d_uz']]
+            opts_uz = [o for o in opts_uz if o]
+            opts_ru = [r['opt_a_ru'], r['opt_b_ru'], r['opt_c_ru'], r['opt_d_ru']]
+            opts_ru = [o for o in opts_ru if o]
+            opts = opts_ru if lang == 'ru' and opts_ru else opts_uz
+            questions.append({
+                'id': r['id'],
+                'bilet': r['bilet'],
+                'q_num': r['q_num'],
+                'question': q_text,
+                'question_uz': r['question_uz'],
+                'question_ru': r['question_ru'] if r['question_ru'] else r['question_uz'],
+                'options': opts,
+                'options_uz': opts_uz,
+                'options_ru': opts_ru if opts_ru else opts_uz,
+                'correct': r['correct']
+            })
+    else:
+        # Final qualification questions for prog, design, lang
+        rows = conn.execute("SELECT * FROM course_final_questions WHERE course_id=? ORDER BY q_num ASC", (course_id,)).fetchall()
+        questions = []
+        for r in rows:
+            q_text = r['question_ru'] if lang == 'ru' and r['question_ru'] else r['question_uz']
+            opts_uz = [r['opt_a_uz'], r['opt_b_uz'], r['opt_c_uz'], r['opt_d_uz']]
+            opts_uz = [o for o in opts_uz if o]
+            opts_ru = [r['opt_a_ru'], r['opt_b_ru'], r['opt_c_ru'], r['opt_d_ru']]
+            opts_ru = [o for o in opts_ru if o]
+            opts = opts_ru if lang == 'ru' and opts_ru else opts_uz
+            questions.append({
+                'id': r['id'],
+                'course_id': r['course_id'],
+                'q_num': r['q_num'],
+                'question': q_text,
+                'question_uz': r['question_uz'],
+                'question_ru': r['question_ru'],
+                'options': opts,
+                'options_uz': opts_uz,
+                'options_ru': opts_ru if opts_ru else opts_uz,
+                'correct': r['correct']
+            })
+            
+    conn.close()
+    return jsonify({
+        "success": True, 
+        "eligible": True,
+        "course_id": course_id,
+        "total": len(questions), 
+        "questions": questions
+    })
+
+@app.route('/api/submit_final_exam', methods=['POST'])
+def api_submit_final_exam():
+    data = request.get_json(silent=True) or {}
+    user_id = str(data.get('user_id', ''))
+    course_id = data.get('course_id', 'pdd')
+    score = int(data.get('score', 0))
+    total = int(data.get('total', 20))
+    
+    percentage = int((score / total) * 100) if total > 0 else 0
+    # Driving PDD requires >= 18/20 (90%), others >= 80%
+    if course_id == 'pdd':
+        is_passed = (score >= 18)
+    else:
+        is_passed = (percentage >= 80)
+        
+    status = "TAYYOR (MALAKASI TASDIQLANDI) / ГОТОВ (КВАЛИФИЦИРОВАН)" if is_passed else "TAYYOR EMAS (QAYTA TOPSHIRING) / НЕ ГОТОВ"
+    cert_code = f"YUKSAK-{course_id.upper()}-{uuid.uuid4().hex[:8].upper()}" if is_passed else None
+    
+    if is_passed and user_id:
+        conn = get_db_connection()
+        conn.execute("UPDATE users SET rating_points = rating_points + 100, tests_passed = tests_passed + 1 WHERE id=?", (user_id,))
+        conn.commit()
+        conn.close()
+        
+    return jsonify({
+        "success": True,
+        "passed": is_passed,
+        "score": score,
+        "total": total,
+        "percentage": percentage,
+        "status": status,
+        "certificate_code": cert_code
+    })
+
 
 if __name__ == '__main__':
     print("YUKSAK ACADEMY Web Server starting on http://localhost:5000")
