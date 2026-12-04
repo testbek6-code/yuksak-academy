@@ -6,11 +6,9 @@ echo [2/2] Запуск сервера YUKSAK ACADEMY...
 echo.
 echo ========================================================
 echo САЙТ: http://localhost:5000
-echo АДМИН-ПАНЕЛЬ: http://localhost:5000/admin
-echo ЛОГИН: aziz67876578
-echo ПАРОЛЬ: 67596854903876584
+echo АДМИН-ДОСТУП: через секретный вход из .env (ADMIN_USER / ADMIN_PASS / ADMIN_KEY)
 echo ========================================================
 echo.
-start http://localhost:5000/admin
+start http://localhost:5000
 python app.py
 pause

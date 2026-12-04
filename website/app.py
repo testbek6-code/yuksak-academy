@@ -28,7 +28,27 @@ load_dotenv(os.path.join(BASE_DIR, '..', '.env'))
 sys.path.append(os.path.abspath(os.path.join(BASE_DIR, '..')))
 from bot import get_ai_resp
 
-app = Flask(__name__, static_folder=BASE_DIR, static_url_path='', template_folder=os.path.join(BASE_DIR, 'templates'))
+from collections import defaultdict
+import threading
+
+app = Flask(__name__, static_folder=None, template_folder=os.path.join(BASE_DIR, 'templates'))
+
+ALLOWED_PUBLIC_ROOT_FILES = {
+    'style.css',
+    'white_theme.css',
+    'assistant.css',
+    'main.js',
+    'sw.js',
+    'manifest.json',
+}
+
+def safe_user_dict(row):
+    if not row:
+        return {}
+    d = dict(row)
+    d.pop('password', None)
+    d.pop('ai_history', None)
+    return d
 
 REPO_ROOT = os.path.abspath(os.path.join(BASE_DIR, '..'))
 REPO_RECEIPTS_FOLDER = os.path.join(BASE_DIR, 'uploads', 'receipts')
@@ -315,6 +335,106 @@ try:
 except Exception as e:
     print("Web DB Init error:", e)
 
+_failed_auth_attempts = defaultdict(list)
+_auth_lock = threading.Lock()
+
+def _get_client_ip():
+    xff = request.headers.get('X-Forwarded-For', '')
+    if xff:
+        return xff.split(',')[0].strip()
+    return request.remote_addr or 'unknown'
+
+def _record_failed_auth(ip):
+    now = time.time()
+    with _auth_lock:
+        recent = [t for t in _failed_auth_attempts[ip] if now - t < 900]
+        recent.append(now)
+        _failed_auth_attempts[ip] = recent
+        return len(recent)
+
+def _is_ip_rate_limited(ip):
+    now = time.time()
+    with _auth_lock:
+        recent = [t for t in _failed_auth_attempts[ip] if now - t < 900]
+        _failed_auth_attempts[ip] = recent
+        return len(recent) >= 5
+
+def _clear_failed_auth(ip):
+    with _auth_lock:
+        _failed_auth_attempts.pop(ip, None)
+
+def _log_hacker_attempt(reason, bad_text=""):
+    ip = _get_client_ip()
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S')
+    try:
+        conn = get_db_connection()
+        conn.execute(
+            "INSERT INTO hacker_logs (user_id, name, username, phone, bad_text, reason, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (ip, 'WEB_FIREWALL', request.headers.get('User-Agent', '')[:80], ip, (bad_text or request.full_path)[:300], reason[:180], now_str)
+        )
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
+    return ip, now_str
+
+def render_hacker_trap(reason="Попытка несанкционированного доступа", bad_text=""):
+    ip, now_str = _log_hacker_attempt(reason, bad_text)
+    html = render_template('hacker_trap.html', client_ip=ip, timestamp=now_str, reason=reason)
+    return Response(html, status=403, mimetype='text/html')
+
+def _is_suspicious_path(path_str):
+    p = (path_str or '').lower().strip('/')
+    if not p:
+        return False
+    blocked_exact = {
+        'app.py', 'bot.py', 'desktop_app.py', 'gunicorn_config.py', 'clean_db.py',
+        'inspect_db.py', 'requirements.txt', 'render.yaml', 'procfile', 'runtime.txt',
+        'package.json', 'yuksak.db', '.env', '.env.example', '.gitignore',
+        'wp-admin', 'wp-login.php', 'phpmyadmin', 'pma', 'admin.php', 'administrator',
+        'cpanel', 'config.php', 'config.py', 'xmlrpc.php', 'server-status'
+    }
+    if p in blocked_exact:
+        return True
+    blocked_prefixes = ('.git', '.env', 'templates/', '__pycache__', 'build/', 'dist/')
+    if p.startswith(blocked_prefixes):
+        return True
+    blocked_exts = ('.py', '.pyc', '.db', '.db-wal', '.db-shm', '.env', '.bat', '.exe', '.spec', '.bak', '.sql', '.php', '.sh')
+    if any(p.endswith(ext) for ext in blocked_exts):
+        return True
+    if '..' in p:
+        return True
+    return False
+
+_SQLI_XSS_PATTERNS = (
+    'union select', 'select * from', 'drop table', 'insert into', 'delete from',
+    'update users set', 'or 1=1', "or '1'='1", '<script', 'javascript:', 'onerror=',
+    'onload=', 'etc/passwd', '../', '..\\'
+)
+
+@app.before_request
+def security_firewall():
+    ip = _get_client_ip()
+    path_l = urllib.parse.unquote_plus((request.path or '')).lower()
+    qs = urllib.parse.unquote_plus((request.query_string or b'').decode('utf-8', errors='ignore')).lower()
+
+    if _is_suspicious_path(path_l):
+        return render_hacker_trap(f"Попытка доступа к системному ресурсу: {request.path}")
+
+    body_l = ''
+    if request.method in ('POST', 'PUT') and request.content_type and 'multipart/form-data' not in request.content_type:
+        body_l = urllib.parse.unquote_plus((request.get_data(cache=True, as_text=True) or '')[:4096]).lower()
+
+    for pat in _SQLI_XSS_PATTERNS:
+        if pat in path_l or pat in qs or (body_l and pat in body_l):
+            return render_hacker_trap(f"Обнаружена SQL/XSS атака ({pat})", request.full_path)
+
+    if _is_ip_rate_limited(ip) and (path_l.startswith('/admin') or path_l.startswith('/adm/') or path_l == '/api/admin_unlock'):
+        if path_l == '/api/admin_unlock':
+            html = render_template('hacker_trap.html', client_ip=ip, timestamp=time.strftime('%Y-%m-%d %H:%M:%S'), reason="Брутфорс / подбор пароля администратора")
+            return jsonify({"success": False, "hacker_trap": True, "html": html}), 403
+        return render_hacker_trap("Множественные попытки подбора пароля администратора")
+
 def _admin_session_token():
     if not ADMIN_USER or not ADMIN_PASS:
         return ""
@@ -325,6 +445,19 @@ def _has_valid_admin_session():
     tok = _admin_session_token()
     cookie_tok = request.cookies.get('yuksak_adm_session', '')
     return bool(tok and cookie_tok and secrets.compare_digest(cookie_tok, tok))
+
+def _is_admin_authorized():
+    if not ADMIN_USER or not ADMIN_PASS:
+        return False
+    if _has_valid_admin_session():
+        return True
+    if ADMIN_KEY:
+        cookie_key = request.cookies.get('yuksak_adm_gate', '')
+        query_key = request.args.get('key', '')
+        if not (secrets.compare_digest(cookie_key, ADMIN_KEY) or secrets.compare_digest(query_key, ADMIN_KEY)):
+            return False
+    auth = request.authorization
+    return bool(auth and check_auth(auth.username, auth.password))
 
 def check_auth(username, password):
     if not ADMIN_USER or not ADMIN_PASS:
@@ -341,14 +474,14 @@ def requires_auth(f):
     @wraps(f)
     def decorated(*args, **kwargs):
         if not ADMIN_USER or not ADMIN_PASS:
-            return "Not Found", 404
+            return render_hacker_trap("Попытка входа в закрытую админ-панель")
         if _has_valid_admin_session():
             return f(*args, **kwargs)
         if ADMIN_KEY:
             cookie_key = request.cookies.get('yuksak_adm_gate', '')
             query_key = request.args.get('key', '')
             if not (secrets.compare_digest(cookie_key, ADMIN_KEY) or secrets.compare_digest(query_key, ADMIN_KEY)):
-                return "Not Found", 404
+                return render_hacker_trap("Несанкционированный заход в /admin без секретного ключа")
         auth = request.authorization
         if not auth or not check_auth(auth.username, auth.password):
             return authenticate()
@@ -357,8 +490,11 @@ def requires_auth(f):
 
 @app.route('/adm/<key>')
 def admin_secret_gate(key):
+    ip = _get_client_ip()
     if not ADMIN_KEY or not secrets.compare_digest(key or "", ADMIN_KEY):
-        return "Not Found", 404
+        _record_failed_auth(ip)
+        return render_hacker_trap(f"Подбор секретного ключа админки: /adm/{key}")
+    _clear_failed_auth(ip)
     resp = redirect('/admin')
     resp.set_cookie('yuksak_adm_gate', ADMIN_KEY, httponly=True, samesite='Lax', max_age=30*86400)
     return resp
@@ -369,6 +505,7 @@ def api_admin_status():
 
 @app.route('/api/admin_unlock', methods=['POST'])
 def api_admin_unlock():
+    ip = _get_client_ip()
     if not ADMIN_USER or not ADMIN_PASS:
         return jsonify({"success": False, "error": "Админ-доступ не настроен в Environment сервера"}), 404
     data = request.get_json(silent=True) or {}
@@ -376,11 +513,18 @@ def api_admin_unlock():
     password = (data.get('password') or '').strip()
     key = (data.get('key') or '').strip()
 
-    if ADMIN_KEY and not secrets.compare_digest(key, ADMIN_KEY):
-        return jsonify({"success": False, "error": "Неверный секретный код"}), 401
-    if not check_auth(username, password):
-        return jsonify({"success": False, "error": "Неверный логин или пароль"}), 401
+    bad_key = bool(ADMIN_KEY and not secrets.compare_digest(key, ADMIN_KEY))
+    bad_creds = not check_auth(username, password)
+    if bad_key or bad_creds:
+        attempts = _record_failed_auth(ip)
+        _log_hacker_attempt("Неудачный вход в окно владельца", f"user={username} attempt={attempts}")
+        if attempts >= 3:
+            html = render_template('hacker_trap.html', client_ip=ip, timestamp=time.strftime('%Y-%m-%d %H:%M:%S'), reason="Попытка подбора пароля админ-панели")
+            return jsonify({"success": False, "hacker_trap": True, "html": html}), 403
+        err_msg = "Неверный секретный код" if bad_key else "Неверный логин или пароль"
+        return jsonify({"success": False, "error": err_msg}), 401
 
+    _clear_failed_auth(ip)
     resp = jsonify({"success": True, "redirect": "/admin"})
     tok = _admin_session_token()
     resp.set_cookie('yuksak_adm_session', tok, httponly=True, samesite='Lax', max_age=30*86400)
@@ -404,8 +548,25 @@ def optimize_high_concurrency(response):
 def index():
     return send_from_directory(BASE_DIR, 'index.html')
 
+@app.route('/assets/<path:filename>')
+def serve_public_assets(filename):
+    if '..' in filename or filename.startswith('/'):
+        return render_hacker_trap("Path traversal attempt in /assets")
+    return send_from_directory(os.path.join(BASE_DIR, 'assets'), filename)
+
+@app.route('/<path:req_path>')
+def safe_public_static_dispatch(req_path):
+    if req_path in ALLOWED_PUBLIC_ROOT_FILES:
+        return send_from_directory(BASE_DIR, req_path)
+    if _is_suspicious_path(req_path):
+        return render_hacker_trap(f"Попытка доступа к скрытому/системному файлу: /{req_path}")
+    return "Not Found", 404
+
 @app.route('/uploads/receipts/<filename>')
 def serve_receipt(filename):
+    # Course covers (cover_*) are public; payment receipts (receipt_*) require admin auth
+    if not filename.startswith('cover_') and not _is_admin_authorized():
+        return render_hacker_trap("Несанкционированный доступ к платёжным чекам")
     primary_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
     if os.path.exists(primary_path):
         return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
@@ -645,7 +806,7 @@ def api_register_verify():
     user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
     conn.close()
 
-    return jsonify({"success": True, "user": dict(user), "school_id": final_school_id, "school_name": final_school_name})
+    return jsonify({"success": True, "user": safe_user_dict(user), "school_id": final_school_id, "school_name": final_school_name})
 
 # Login Endpoint (Supports Email, Phone or User ID)
 @app.route('/api/login', methods=['POST'])
@@ -678,7 +839,7 @@ def api_login():
     conn.close()
     user_dict['last_activity'] = now_str
     
-    return jsonify({"success": True, "user": user_dict})
+    return jsonify({"success": True, "user": safe_user_dict(user_dict)})
 
 # Password Recovery Step 1: Send 6-digit recovery code to user's email from yuksakacademy644@gmail.com
 @app.route('/api/password/send_reset_code', methods=['POST'])
@@ -841,7 +1002,7 @@ def api_me():
     if not user:
         return jsonify({"error": "User not found"}), 404
         
-    return jsonify({"success": True, "user": dict(user)})
+    return jsonify({"success": True, "user": safe_user_dict(user)})
 
 # Direct Payment & Receipt Submission Endpoint
 @app.route('/api/submit_payment', methods=['POST'])
@@ -873,7 +1034,7 @@ def api_submit_payment():
     return jsonify({
         "success": True, 
         "message": "Chek muvaffaqiyatli yuborildi! Admin tez orada tekshirib tasdiqlaydi.",
-        "user": dict(user) if user else {}
+        "user": safe_user_dict(user)
     })
 
 @app.route('/ping')
@@ -1591,6 +1752,9 @@ def admin_delete_school():
 # SCHOOL DIRECTORS MANAGEMENT (ADMIN) & ISOLATED DIRECTOR PORTAL (/director)
 # =========================================================================
 def _get_director_secret(conn):
+    env_sec = (os.getenv("DIRECTOR_SECRET") or ADMIN_PASS or "").strip()
+    if env_sec:
+        return hashlib.sha256(f"dir:{env_sec}".encode('utf-8')).hexdigest()
     row = conn.execute("SELECT value FROM settings WHERE key='director_secret'").fetchone()
     if row and row['value']:
         return row['value']
@@ -1829,7 +1993,7 @@ def api_reward_points():
     points = int(data.get('points', 0))
     test_passed = bool(data.get('test_passed', False))
     
-    if not user_id or points <= 0:
+    if not user_id or points <= 0 or points > 500:
         return jsonify({"success": False}), 400
         
     conn = get_db_connection()

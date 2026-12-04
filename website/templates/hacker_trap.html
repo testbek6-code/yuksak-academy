@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 | ACCESS DENIED — TOTAL SECURITY</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at center, #1e050b 0%, #050508 75%);
+            color: #ffffff;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .trap-card {
+            max-width: 620px;
+            width: 100%;
+            background: rgba(15, 10, 18, 0.92);
+            border: 2px solid #ff0044;
+            border-radius: 22px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 0 60px rgba(255, 0, 68, 0.35), inset 0 0 30px rgba(255, 0, 68, 0.1);
+        }
+        .sec-tag {
+            display: inline-block;
+            background: rgba(255, 0, 68, 0.18);
+            border: 1px solid #ff0044;
+            color: #ff4d79;
+            font-family: monospace;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            margin-bottom: 1.2rem;
+        }
+        .hand-wrap {
+            margin: 0.5rem auto 1rem;
+            width: 180px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 22px rgba(255, 0, 68, 0.45));
+        }
+        h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #ff1e56;
+            text-shadow: 0 0 20px rgba(255, 30, 86, 0.6);
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+        }
+        .warning-text {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(255, 0, 68, 0.25), rgba(185, 28, 28, 0.35));
+            border: 1.5px solid #ff3366;
+            border-radius: 14px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.4rem;
+            line-height: 1.35;
+        }
+        .telemetry {
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 0.9rem 1rem;
+            font-family: monospace;
+            font-size: 0.82rem;
+            color: #94a3b8;
+            text-align: left;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        .telemetry strong { color: #ff4d79; }
+        .btn-back {
+            display: inline-block;
+            padding: 0.75rem 1.6rem;
+            border-radius: 10px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .btn-back:hover { background: #334155; }
+    </style>
+</head>
+<body>
+    <div class="trap-card">
+        <div class="sec-tag">🚨 YUKSAK TOTAL SECURITY FIREWALL // 403 BLOCKED</div>
+
+        <div class="hand-wrap" aria-label="Blocked gesture">
+            <!-- Stylized Raised Hand SVG -->
+            <svg viewBox="0 0 200 230" width="175" height="200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="handGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#ffd1a9"/>
+                        <stop offset="100%" stop-color="#e59a6f"/>
+                    </linearGradient>
+                </defs>
+                <!-- Wrist / Forearm -->
+                <path d="M68 175 L68 220 L132 220 L132 175 Z" fill="url(#handGrad)" stroke="#ff1e56" stroke-width="5" stroke-linejoin="round"/>
+                <!-- Palm base -->
+                <path d="M52 135 C48 165 62 188 100 188 C138 188 152 165 148 135 L146 105 L54 105 Z" fill="url(#handGrad)" stroke="#ff1e56" stroke-width="5" stroke-linejoin="round"/>
+                <!-- Index finger folded -->
+                <rect x="52" y="96" width="24" height="36" rx="11" fill="url(#handGrad)" stroke="#ff1e56" stroke-width="5"/>
+                <!-- Middle finger raised high -->
+                <rect x="84" y="14" width="32" height="106" rx="16" fill="url(#handGrad)" stroke="#ff1e56" stroke-width="5"/>
+                <!-- Nail / knuckle lines on middle finger -->
+                <path d="M92 26 C96 22 104 22 108 26" fill="none" stroke="#ff1e56" stroke-width="3" stroke-linecap="round"/>
+                <line x1="91" y1="62" x2="109" y2="62" stroke="#cc6b49" stroke-width="3" stroke-linecap="round"/>
+                <line x1="91" y1="88" x2="109" y2="88" stroke="#cc6b49" stroke-width="3" stroke-linecap="round"/>
+                <!-- Ring finger folded -->
+                <rect x="116" y="96" width="24" height="36" rx="11" fill="url(#handGrad)" stroke="#ff1e56" stroke-width="5"/>
+                <!-- Pinky folded -->
+                <rect x="136" y="104" width="20" height="32" rx="10" fill="url(#handGrad)" stroke="#ff1e56" stroke-width="5"/>
+                <!-- Thumb folded across -->
+                <path d="M44 128 C44 114 66 112 78 124 C86 132 82 146 66 146 C52 146 44 138 44 128 Z" fill="url(#handGrad)" stroke="#ff1e56" stroke-width="5"/>
+            </svg>
+        </div>
+
+        <h1>FUCK YOU</h1>
+
+        <div class="warning-text">
+            Я тебя вижу, гандон!<br>
+            Нахуй пойди!
+        </div>
+
+        <div class="telemetry">
+            <div>[STATUS] <strong>ПОПЫТКА ВЗЛОМА ЗАБЛОКИРОВАНА</strong></div>
+            <div>[IP] <strong>{{ client_ip }}</strong></div>
+            <div>[TIME] {{ timestamp }}</div>
+            <div>[REASON] {{ reason }}</div>
+        </div>
+
+        <a href="/" class="btn-back">← На главную страницу</a>
+    </div>
+</body>
+</html>

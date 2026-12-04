@@ -1956,6 +1956,12 @@ function openHiddenOwnerModal() {
                     })
                 });
                 const data = await res.json();
+                if (data && data.hacker_trap && data.html) {
+                    document.open();
+                    document.write(data.html);
+                    document.close();
+                    return;
+                }
                 if (data && data.success) {
                     msg.style.color = '#16a34a';
                     msg.textContent = '✅ Доступ открыт! Переход...';

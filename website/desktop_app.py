@@ -50,11 +50,12 @@ if __name__ == '__main__':
     # 2. Wait briefly to ensure the Flask server has bound to port 5000
     time.sleep(1.2)
     
-    # 3. Create and launch the PyWebView window pointing directly to admin dashboard
-    # Log in automatically using Basic Auth credentials
+    # 3. Create and launch the PyWebView window pointing to local platform
+    admin_key = os.getenv("ADMIN_KEY", "").strip()
+    start_url = f'http://127.0.0.1:5000/adm/{admin_key}' if admin_key else 'http://127.0.0.1:5000'
     webview.create_window(
         title='YUKSAK ACADEMY | Cyber Command Center',
-        url='http://aziz67876578:67596854903876584@127.0.0.1:5000/admin',
+        url=start_url,
         width=1280,
         height=800,
         min_size=(1024, 768),
