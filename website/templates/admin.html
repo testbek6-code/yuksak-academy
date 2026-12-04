@@ -353,6 +353,7 @@
                 <a href="#email-settings" class="btn-cyber-outline" style="border-color: #d97706; color: #d97706; font-weight: 700;">📧 Почта & Коды</a>
                 <a href="#receipts" class="btn-cyber-outline" style="border-color: #0891b2; color: #0891b2; font-weight: 700;">🔍 Проверка Чеков</a>
                 <a href="#analytics" class="btn-cyber-outline" style="border-color: #7c3aed; color: #7c3aed; font-weight: 700;">📊 Аналитика</a>
+                <a href="/admin/backup_db" class="btn-cyber-outline" style="border-color: #059669; color: #059669; font-weight: 700;">💾 Бэкап БД</a>
                 <a href="/" target="_blank" class="btn-cyber-primary" style="width: auto; padding: 0.55rem 1.2rem;">🌐 Открыть Платформу</a>
             </div>
         </div>
@@ -413,6 +414,16 @@
                     <a href="#video-upload-block" class="btn-cyber-primary" style="padding: 0.5rem 1.2rem; font-size: 0.82rem; text-decoration: none; width: auto;">📤 Загрузить видеоурок</a>
                 </div>
             </div>
+
+            {% if persistent_storage_active %}
+            <div style="margin-bottom: 1.2rem; padding: 0.85rem 1.2rem; background: #ecfdf5; border: 1.5px solid #10b981; border-radius: 10px; color: #065f46; font-weight: 700; font-size: 0.88rem;">
+                🛡️ Постоянное хранилище активно (<code>{{ persistent_data_dir }}</code>) — загруженные видео, чеки и база учеников защищены от удаления при любых обновлениях!
+            </div>
+            {% elif is_render_env %}
+            <div style="margin-bottom: 1.2rem; padding: 0.9rem 1.2rem; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 10px; color: #92400e; font-weight: 700; font-size: 0.86rem;">
+                ⚠️ Внимание (Render): чтобы загруженные через админку новые видео и ученики никогда не сбрасывались при перезапуске, откройте в Render слева раздел <strong>Disk → Add Disk</strong> и укажите Mount Path: <code>/var/data</code>.
+            </div>
+            {% endif %}
 
             <div id="live-sync-banner" style="display: none; margin-bottom: 1.2rem; padding: 0.85rem 1.2rem; background: #ecfdf5; border: 1.5px solid #10b981; border-radius: 10px; color: #065f46; font-weight: 700; align-items: center; justify-content: space-between; gap: 1rem;">
                 <span id="live-sync-banner-text">✅ Изменения сохранены и сразу появились на платформе!</span>

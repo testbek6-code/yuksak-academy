@@ -6,9 +6,15 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn -c website/gunicorn_config.py website.app:app
+    disk:
+      name: yuksak-data
+      mountPath: /var/data
+      sizeGB: 10
     envVars:
       - key: PYTHON_VERSION
         value: 3.10.11
+      - key: DATA_DIR
+        value: /var/data
       - key: SMTP_EMAIL
         value: yuksakacademy644@gmail.com
       - key: SMTP_PASSWORD

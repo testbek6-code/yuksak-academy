@@ -1,5 +1,6 @@
 import os
 import re
+import shutil
 import sqlite3
 import urllib.request
 import urllib.parse
@@ -26,12 +27,49 @@ from bot import get_ai_resp
 
 app = Flask(__name__, static_folder=BASE_DIR, static_url_path='', template_folder=os.path.join(BASE_DIR, 'templates'))
 
-UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), 'uploads', 'receipts')
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+REPO_ROOT = os.path.abspath(os.path.join(BASE_DIR, '..'))
+REPO_RECEIPTS_FOLDER = os.path.join(BASE_DIR, 'uploads', 'receipts')
+REPO_VIDEOS_FOLDER = os.path.join(BASE_DIR, 'uploads', 'videos')
+REPO_DB_PATH = os.path.join(REPO_ROOT, "yuksak.db")
 
-UPLOAD_VIDEOS_FOLDER = os.path.join(os.path.dirname(__file__), 'uploads', 'videos')
+# Auto-detect Render Persistent Disk (/var/data or DATA_DIR env var)
+_env_data_dir = os.getenv("DATA_DIR", "").strip()
+if _env_data_dir:
+    PERSISTENT_DATA_DIR = _env_data_dir
+elif os.name != 'nt' and os.path.isdir('/var/data'):
+    PERSISTENT_DATA_DIR = '/var/data'
+else:
+    PERSISTENT_DATA_DIR = ''
+
+PERSISTENT_STORAGE_ACTIVE = bool(PERSISTENT_DATA_DIR)
+IS_RENDER_ENV = bool(os.getenv("RENDER") or os.getenv("RENDER_EXTERNAL_URL"))
+
+def _sync_seed_files(src_dir, dst_dir):
+    if not os.path.isdir(src_dir):
+        return
+    os.makedirs(dst_dir, exist_ok=True)
+    for fname in os.listdir(src_dir):
+        src_f = os.path.join(src_dir, fname)
+        dst_f = os.path.join(dst_dir, fname)
+        if os.path.isfile(src_f) and not os.path.exists(dst_f):
+            try:
+                shutil.copy2(src_f, dst_f)
+            except Exception as e:
+                print(f"[PERSISTENT SYNC] Failed to copy {fname}: {e}")
+
+if PERSISTENT_DATA_DIR:
+    os.makedirs(PERSISTENT_DATA_DIR, exist_ok=True)
+    UPLOAD_FOLDER = os.path.join(PERSISTENT_DATA_DIR, 'uploads', 'receipts')
+    UPLOAD_VIDEOS_FOLDER = os.path.join(PERSISTENT_DATA_DIR, 'uploads', 'videos')
+    _sync_seed_files(REPO_RECEIPTS_FOLDER, UPLOAD_FOLDER)
+    _sync_seed_files(REPO_VIDEOS_FOLDER, UPLOAD_VIDEOS_FOLDER)
+else:
+    UPLOAD_FOLDER = REPO_RECEIPTS_FOLDER
+    UPLOAD_VIDEOS_FOLDER = REPO_VIDEOS_FOLDER
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(UPLOAD_VIDEOS_FOLDER, exist_ok=True)
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['UPLOAD_VIDEOS_FOLDER'] = UPLOAD_VIDEOS_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 1024 * 1024 * 1024  # 1GB video upload support
 
@@ -52,8 +90,16 @@ ADMIN_USER = os.getenv("ADMIN_USER", "").strip()
 ADMIN_PASS = os.getenv("ADMIN_PASS", "").strip()
 ADMIN_KEY = os.getenv("ADMIN_KEY", "").strip()
 
-# Robust DB Path resolution for development and standalone EXE packaging
-if getattr(sys, 'frozen', False):
+# Robust DB Path resolution (Persistent Disk -> EXE -> Repo root)
+if PERSISTENT_DATA_DIR:
+    DB_PATH = os.path.join(PERSISTENT_DATA_DIR, "yuksak.db")
+    if not os.path.exists(DB_PATH) and os.path.exists(REPO_DB_PATH):
+        try:
+            shutil.copy2(REPO_DB_PATH, DB_PATH)
+            print(f"[PERSISTENT DB] Seeded {DB_PATH} from repo DB")
+        except Exception as e:
+            print(f"[PERSISTENT DB] Seed copy failed: {e}")
+elif getattr(sys, 'frozen', False):
     exe_dir = os.path.dirname(sys.executable)
     possible_paths = [
         os.path.join(exe_dir, "yuksak.db"),
@@ -66,7 +112,7 @@ if getattr(sys, 'frozen', False):
             DB_PATH = path
             break
 else:
-    DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "yuksak.db")
+    DB_PATH = REPO_DB_PATH
 
 def get_db_connection():
     conn = sqlite3.connect(DB_PATH, timeout=30.0)
@@ -306,11 +352,17 @@ def index():
 
 @app.route('/uploads/receipts/<filename>')
 def serve_receipt(filename):
-    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+    primary_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    if os.path.exists(primary_path):
+        return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+    return send_from_directory(REPO_RECEIPTS_FOLDER, filename)
 
 @app.route('/uploads/videos/<path:filename>')
 def serve_uploaded_video(filename):
-    return send_from_directory(app.config['UPLOAD_VIDEOS_FOLDER'], filename, conditional=True)
+    primary_path = os.path.join(app.config['UPLOAD_VIDEOS_FOLDER'], filename)
+    if os.path.exists(primary_path):
+        return send_from_directory(app.config['UPLOAD_VIDEOS_FOLDER'], filename, conditional=True)
+    return send_from_directory(REPO_VIDEOS_FOLDER, filename, conditional=True)
 
 # Web assistant UI page
 @app.route('/assistant')
@@ -1300,7 +1352,24 @@ def admin_panel():
                            total_platform_lessons=total_platform_lessons,
                            smtp_email=smtp_email,
                            smtp_configured=bool(smtp_pass),
-                           recent_email_codes=[dict(ec) for ec in recent_email_codes])
+                           recent_email_codes=[dict(ec) for ec in recent_email_codes],
+                           persistent_storage_active=PERSISTENT_STORAGE_ACTIVE,
+                           is_render_env=IS_RENDER_ENV,
+                           persistent_data_dir=PERSISTENT_DATA_DIR or DB_PATH)
+
+@app.route('/admin/backup_db')
+@requires_auth
+def admin_backup_db():
+    import tempfile
+    from flask import send_file
+    tmp = tempfile.NamedTemporaryFile(delete=False, suffix='.db')
+    tmp.close()
+    src = sqlite3.connect(DB_PATH)
+    dst = sqlite3.connect(tmp.name)
+    src.backup(dst)
+    dst.close()
+    src.close()
+    return send_file(tmp.name, as_attachment=True, download_name=f"yuksak_backup_{time.strftime('%Y%m%d_%H%M')}.db")
 
 @app.route('/admin/save_smtp_settings', methods=['POST'])
 @requires_auth
