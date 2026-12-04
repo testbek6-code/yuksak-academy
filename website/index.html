@@ -34,11 +34,6 @@
                 <a href="#pdd-section" data-ru="ПДД Тесты" data-uz="PDD Testlar" data-en="Driving Tests">PDD Testlar</a>
                 <a href="#leaderboard" data-ru="Рейтинг" data-uz="Reyting" data-en="Leaderboard">Reyting</a>
                 <a href="#pricing" data-ru="Тарифы" data-uz="Tariflar" data-en="Pricing">Tariflar</a>
-                <!-- Prominent Admin Panel Nav Button -->
-                <a href="/admin" class="btn-admin-nav" style="background: linear-gradient(135deg, #10b981, #059669); color: #ffffff !important; padding: 0.45rem 1rem; border-radius: 8px; font-weight: 800; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); border: 1px solid rgba(255,255,255,0.2);">
-                    <span>⚙️</span>
-                    <span data-ru="Админ-панель" data-uz="Admin Panel">Админ-панель</span>
-                </a>
                 <button id="nav-user-btn" onclick="openAuthModal()" class="btn-cyber-primary" style="width: auto; padding: 0.45rem 1rem; font-size: 0.82rem;">🔑 KIRISH / PROFIL</button>
                 <button id="lang-toggle" class="btn-cyber-outline" style="padding: 0.45rem 0.8rem;">UZ</button>
             </div>
@@ -309,23 +304,6 @@
                     </div>
                 </div>
 
-            </div>
-
-            <!-- Modern Admin Quick Access Banner -->
-            <div style="margin-top: 3.5rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 20px; padding: 1.8rem 2.4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; box-shadow: 0 15px 35px rgba(15, 23, 42, 0.15);">
-                <div style="display: flex; align-items: center; gap: 1.2rem;">
-                    <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; border-radius: 14px; width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem;">
-                        ⚙️
-                    </div>
-                    <div>
-                        <strong style="color: #ffffff; font-size: 1.15rem; font-weight: 800; display: block;" data-ru="Панель администратора и управление платформой" data-uz="Administrator paneli va platformani boshqarish">Панель администратора и управление платформой</strong>
-                        <span style="color: #94a3b8; font-size: 0.9rem;" data-ru="Выгружайте новые видеоуроки любого размера (до 1 ГБ), управляйте автошколами и отслеживайте платежи" data-uz="Yangi video darslarni yuklang, avtomaktablarni boshqaring va o'quvchilar to'lovlarini nazorat qiling">Выгружайте новые видеоуроки любого размера (до 1 ГБ), управляйте автошколами и отслеживайте платежи</span>
-                    </div>
-                </div>
-                <a href="/admin" class="btn-cyber-primary" style="padding: 0.85rem 1.8rem; font-size: 0.95rem; font-weight: 800; background: linear-gradient(135deg, #10b981, #059669); border: none; border-radius: 10px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;" data-ru="🚀 ВОЙТИ В АДМИН-ПАНЕЛЬ" data-uz="🚀 ADMIN PANELGA KIRISH">
-                    <span>🚀</span>
-                    <span data-ru="ВОЙТИ В АДМИН-ПАНЕЛЬ" data-uz="ADMIN PANELGA KIRISH">ВОЙТИ В АДМИН-ПАНЕЛЬ</span>
-                </a>
             </div>
         </div>
     </section>
@@ -934,7 +912,7 @@
         </div>
     </footer>
 
-    <script src="main.js?v=5.0"></script>
+    <script src="main.js?v=6.0"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -944,12 +922,6 @@
             });
         }
     </script>
-
-    <!-- Floating Admin Quick-Access Pill (Always Visible & Accessible) -->
-    <a href="/admin" id="floating-admin-btn" style="position: fixed; bottom: 24px; right: 24px; z-index: 9999; background: #0f172a; color: #ffffff !important; border: 1.5px solid #10b981; border-radius: 50px; padding: 0.75rem 1.4rem; font-size: 0.88rem; font-weight: 800; font-family: var(--font-mono); box-shadow: 0 10px 30px rgba(15, 23, 42, 0.4); display: flex; align-items: center; gap: 0.6rem; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 14px 35px rgba(16,185,129,0.4)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 30px rgba(15,23,42,0.4)';">
-        <span style="font-size: 1.2rem;">⚙️</span>
-        <span data-ru="АДМИН-ПАНЕЛЬ" data-uz="ADMIN PANEL">АДМИН-ПАНЕЛЬ</span>
-    </a>
 
 </body>
 </html>

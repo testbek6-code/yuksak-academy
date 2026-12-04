@@ -48,8 +48,9 @@ def send_telegram_msg(chat_id, text):
     except Exception as e:
         print(f"Error sending TG message: {e}")
 
-ADMIN_USER = "aziz67876578"
-ADMIN_PASS = "67596854903876584"
+ADMIN_USER = os.getenv("ADMIN_USER", "").strip()
+ADMIN_PASS = os.getenv("ADMIN_PASS", "").strip()
+ADMIN_KEY = os.getenv("ADMIN_KEY", "").strip()
 
 # Robust DB Path resolution for development and standalone EXE packaging
 if getattr(sys, 'frozen', False):
@@ -253,7 +254,9 @@ except Exception as e:
     print("Web DB Init error:", e)
 
 def check_auth(username, password):
-    return username == ADMIN_USER and password == ADMIN_PASS
+    if not ADMIN_USER or not ADMIN_PASS:
+        return False
+    return secrets.compare_digest(username or "", ADMIN_USER) and secrets.compare_digest(password or "", ADMIN_PASS)
 
 def authenticate():
     return Response(
@@ -264,16 +267,31 @@ def authenticate():
 def requires_auth(f):
     @wraps(f)
     def decorated(*args, **kwargs):
+        if not ADMIN_USER or not ADMIN_PASS:
+            return "Not Found", 404
+        if ADMIN_KEY:
+            cookie_key = request.cookies.get('yuksak_adm_gate', '')
+            query_key = request.args.get('key', '')
+            if not (secrets.compare_digest(cookie_key, ADMIN_KEY) or secrets.compare_digest(query_key, ADMIN_KEY)):
+                return "Not Found", 404
         auth = request.authorization
         if not auth or not check_auth(auth.username, auth.password):
             return authenticate()
         return f(*args, **kwargs)
     return decorated
 
+@app.route('/adm/<key>')
+def admin_secret_gate(key):
+    if not ADMIN_KEY or not secrets.compare_digest(key or "", ADMIN_KEY):
+        return "Not Found", 404
+    resp = redirect('/admin')
+    resp.set_cookie('yuksak_adm_gate', ADMIN_KEY, httponly=True, samesite='Lax', max_age=30*86400)
+    return resp
+
 @app.after_request
 def optimize_high_concurrency(response):
-    # Force Chrome to wipe old service worker, cache and storage
-    response.headers['Clear-Site-Data'] = '"cache", "storage"'
+    # Clear HTTP cache only (preserve session cookies and localStorage)
+    response.headers['Clear-Site-Data'] = '"cache"'
     response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
     response.headers['Expires'] = '0'

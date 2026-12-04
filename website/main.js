@@ -3,16 +3,6 @@
 // Clean White Theme Edition | Complete PDD (1385 Q) System
 // =============================================================
 
-// Admin Panel Navigation Helper
-window.openAdminPanel = function(e) {
-    if (e) e.preventDefault();
-    if (window.location.protocol === 'file:') {
-        window.open('http://localhost:5000/admin', '_blank');
-    } else {
-        window.open(window.location.origin + '/admin', '_blank');
-    }
-};
-
 // -------------------------------------------------------------
 // 1. Language Toggle & Translation Engine
 // -------------------------------------------------------------

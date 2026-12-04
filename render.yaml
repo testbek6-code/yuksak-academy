@@ -13,3 +13,9 @@ services:
         value: yuksakacademy644@gmail.com
       - key: SMTP_PASSWORD
         sync: false
+      - key: ADMIN_USER
+        sync: false
+      - key: ADMIN_PASS
+        sync: false
+      - key: ADMIN_KEY
+        sync: false
