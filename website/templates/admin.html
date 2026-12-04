@@ -142,19 +142,20 @@
         .data-section-cyber {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 2.5rem;
-            margin-bottom: 4rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            border-radius: 14px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
         }
 
         .data-section-cyber h3 {
-            margin-bottom: 2rem;
-            color: #fff;
-            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            color: #0f172a;
+            font-size: 1.35rem;
+            font-weight: 800;
             text-transform: uppercase;
-            font-family: var(--font-mono);
-            letter-spacing: 1px;
+            font-family: var(--font-sans);
+            letter-spacing: 0.5px;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -169,26 +170,26 @@
         /* Form input styling */
         .cyber-input {
             width: 100%;
-            padding: 0.8rem 1rem;
-            background: #f8fafc;
-            border: 1px solid rgba(0, 255, 102, 0.3);
-            border-radius: 6px;
-            color: #fff;
+            padding: 0.75rem 1rem;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            color: #0f172a;
             font-family: var(--font-sans);
             font-size: 0.9rem;
-            margin-bottom: 1rem;
+            margin-bottom: 0.85rem;
         }
 
         .cyber-input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 10px rgba(0, 255, 102, 0.4);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
 
         .table-responsive {
             overflow-x: auto;
-            border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
         }
 
         table.cyber-table {
@@ -278,20 +279,20 @@
         }
 
         select.cyber-select {
-            padding: 0.4rem 0.8rem;
-            background: #f8fafc;
-            color: #fff;
-            border: 1px solid var(--glass-border);
-            border-radius: 4px;
-            font-family: var(--font-mono);
-            font-size: 0.8rem;
+            padding: 0.45rem 0.8rem;
+            background: #ffffff;
+            color: #0f172a;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
             cursor: pointer;
             transition: var(--transition);
         }
 
         select.cyber-select:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 8px rgba(0,255,102,0.3);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
             outline: none;
         }
 
@@ -347,10 +348,12 @@
         <div class="admin-header">
             <a href="/" class="logo">YUKSAK <span>[COMMAND_CENTER]</span></a>
             <div style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;">
-                <a href="#receipts" class="btn-cyber-outline" style="border-color: var(--primary); color: #fff; background: rgba(0, 255, 102, 0.15); font-weight: bold;">🔍 Проверка Чеков</a>
-                <a href="#analytics" class="btn-cyber-outline" style="border-color: var(--secondary); color: var(--secondary);">📊 Аналитика & Графика</a>
-                <a href="#lessons" class="btn-cyber-outline" style="border-color: #c084fc; color: #c084fc;">📚 Загрузить Уроки</a>
-                <a href="/" class="btn-cyber-outline">На Сайт</a>
+                <a href="#courses-mgr" class="btn-cyber-outline" style="border-color: #2563eb; color: #2563eb; font-weight: 700;">🎬 Курсы & Видео</a>
+                <a href="#schools-management" class="btn-cyber-outline" style="border-color: #16a34a; color: #16a34a; font-weight: 700;">🏫 Школы (раздельно)</a>
+                <a href="#email-settings" class="btn-cyber-outline" style="border-color: #d97706; color: #d97706; font-weight: 700;">📧 Почта & Коды</a>
+                <a href="#receipts" class="btn-cyber-outline" style="border-color: #0891b2; color: #0891b2; font-weight: 700;">🔍 Проверка Чеков</a>
+                <a href="#analytics" class="btn-cyber-outline" style="border-color: #7c3aed; color: #7c3aed; font-weight: 700;">📊 Аналитика</a>
+                <a href="/" target="_blank" class="btn-cyber-primary" style="width: auto; padding: 0.55rem 1.2rem;">🌐 Открыть Платформу</a>
             </div>
         </div>
 
@@ -399,91 +402,104 @@
         </div>
 
         <!-- Admin Video Courses & Video Uploader Section -->
-        <div class="data-section-cyber" id="courses-mgr" style="border-color: rgba(37, 99, 235, 0.4); margin-bottom: 2rem;">
+        <div class="data-section-cyber" id="courses-mgr" style="border-color: rgba(37, 99, 235, 0.35); margin-bottom: 2.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
                 <div>
-                    <h3 style="color: var(--primary); margin: 0; font-size: 1.4rem;">🎬 УПРАВЛЕНИЕ КУРСАМИ & ВЫГРУЗКА ВИДЕО</h3>
-                    <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0.3rem 0 0;">Создавайте новые направления и загружайте реальные видео-уроки (MP4, WebM, MOV) прямо на сервер.</p>
+                    <h3 style="color: #0f172a; margin: 0; font-size: 1.4rem;">🎬 УПРАВЛЕНИЕ КУРСАМИ & ВЫГРУЗКА ВИДЕО (БЕЗ ПЕРЕЗАПУСКА)</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.3rem 0 0;">Все новые курсы (60,000 сум + 💻 пользование ноутбуком) и загруженные видео появляются на платформе моментально без перезапуска сервера.</p>
                 </div>
                 <div style="display: flex; gap: 0.8rem;">
                     <a href="#new-course-block" class="btn-cyber-outline" style="padding: 0.5rem 1rem; font-size: 0.82rem; text-decoration: none;">➕ Новый курс</a>
-                    <a href="#video-upload-block" class="btn-cyber-primary" style="padding: 0.5rem 1.2rem; font-size: 0.82rem; text-decoration: none;">📤 Загрузить видеоурок</a>
+                    <a href="#video-upload-block" class="btn-cyber-primary" style="padding: 0.5rem 1.2rem; font-size: 0.82rem; text-decoration: none; width: auto;">📤 Загрузить видеоурок</a>
                 </div>
+            </div>
+
+            <div id="live-sync-banner" style="display: none; margin-bottom: 1.2rem; padding: 0.85rem 1.2rem; background: #ecfdf5; border: 1.5px solid #10b981; border-radius: 10px; color: #065f46; font-weight: 700; align-items: center; justify-content: space-between; gap: 1rem;">
+                <span id="live-sync-banner-text">✅ Изменения сохранены и сразу появились на платформе!</span>
+                <a href="/#courses" target="_blank" style="background: #10b981; color: #fff; padding: 0.35rem 0.9rem; border-radius: 8px; text-decoration: none; font-size: 0.82rem;">🌐 Проверить на платформе</a>
             </div>
 
             <!-- 1. COURSE CREATOR & COURSES LIST -->
             <div style="display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 2.5rem;">
                 <!-- Add New Course Form -->
-                <div id="new-course-block" style="flex: 1; min-width: 320px; background: rgba(2, 2, 4, 0.85); border: 1px solid rgba(37, 99, 235, 0.3); border-radius: 12px; padding: 1.5rem;">
-                    <h4 style="color: var(--primary); font-family: var(--font-mono); margin-bottom: 1rem;">➕ СОЗДАТЬ НОВЫЙ КУРС</h4>
+                <div id="new-course-block" style="flex: 1; min-width: 320px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 1.5rem;">
+                    <h4 style="color: #2563eb; font-weight: 800; margin-bottom: 1rem;">➕ СОЗДАТЬ НОВЫЙ КУРС</h4>
 
                     <!-- Quick Preset Buttons -->
-                    <div style="margin-bottom: 1.2rem; background: rgba(37, 99, 235, 0.08); border: 1px dashed rgba(37, 99, 235, 0.3); border-radius: 8px; padding: 0.8rem;">
-                        <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); display: block; margin-bottom: 0.5rem;">⚡ БЫСТРЫЙ ВЫБОР ШАБЛОНА КУРСА:</span>
+                    <div style="margin-bottom: 1.2rem; background: #eff6ff; border: 1px dashed #93c5fd; border-radius: 8px; padding: 0.8rem;">
+                        <span style="font-size: 0.75rem; color: #1e40af; font-weight: 700; display: block; margin-bottom: 0.5rem;">⚡ БЫСТРЫЙ ВЫБОР ШАБЛОНА (60,000 СУМ + НОУТБУК):</span>
                         <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-                            <button type="button" onclick="fillCoursePreset('lang', 'Rus Tili Kursi (A1-C1)', 'Курс русского языка (A1-C1)', 'Rus tilida erkin so\'zlashuv, grammatika va amaliy muloqot.', 'Свободный разговорный русский язык, грамматика и деловая речь.', '🇷🇺', 50000, 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&q=80&w=800')" class="btn-cyber-outline" style="padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 700; border-color: #2563eb; color: #2563eb;">🇷🇺 Русский (50k)</button>
-                            <button type="button" onclick="fillCoursePreset('design', 'Grafik Dizayn & AI', 'Графический дизайн & ИИ', 'Midjourney, Figma, Canva va zamonaviy UX/UI vizual dizayn.', 'Профессиональный графический дизайн, генерация AI и Figma.', '🎨', 65000, 'assets/yuksak_academy_course_accounting_new_1778757408226.png')" class="btn-cyber-outline" style="padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 700; border-color: #0891b2; color: #0891b2;">🎨 Дизайн (65k)</button>
-                            <button type="button" onclick="fillCoursePreset('prog', 'Telegram Botlar Yaratish', 'Создание Telegram ботов', 'Telebot, Aiogram, ma\'lumotlar bazasi va to\'lov botlari.', 'Разработка коммерческих ботов на Python, база данных и платежи.', '🤖', 85000, 'assets/yuksak_academy_course_programming_new_1778757384924.png')" class="btn-cyber-outline" style="padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 700; border-color: #7c3aed; color: #7c3aed;">🤖 Telegram (85k)</button>
-                            <button type="button" onclick="fillCoursePreset('3d', 'SolidWorks 3D Modellashtirish', 'SolidWorks 3D Моделирование', 'SolidWorks dasturida professional 3D detallar va muhandislik loyihalari.', 'Инженерное 3D моделирование и проектирование в SolidWorks.', '🏗️', 95000, 'assets/yuksak_academy_course_3d_modeling_1778756816898.png')" class="btn-cyber-outline" style="padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 700; border-color: #ea580c; color: #ea580c;">🏗️ SolidWorks (95k)</button>
-                            <button type="button" onclick="fillCoursePreset('pdd_video', 'Haydovchilik Video Darslari', 'Видеоуроки Вождения ПДД', 'Avtomobil boshqarish sirlari, yo\'l belgilari va amaliy haydash.', 'Секреты управления автомобилем, дорожные знаки и видеоразборы.', '🚗', 100000, 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&q=80&w=800')" class="btn-cyber-outline" style="padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 700; border-color: #2563eb; color: #2563eb;">🚗 ПДД Видео (100k)</button>
+                            <button type="button" onclick="fillCoursePreset('lang', 'Rus Tili Kursi (A1-C1)', 'Курс русского языка (A1-C1)', 'Rus tilida erkin so\'zlashuv, grammatika va noutbukdan foydalanish.', 'Свободный разговорный русский язык, грамматика и пользование ноутбуком.', '🇷🇺', 60000, 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&q=80&w=800')" class="btn-cyber-outline" style="padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 700; border-color: #2563eb; color: #2563eb;">🇷🇺 Русский (60k)</button>
+                            <button type="button" onclick="fillCoursePreset('design', 'Grafik Dizayn & AI', 'Графический дизайн & ИИ', 'Midjourney, Figma, Canva va noutbukdan foydalanish.', 'Профессиональный графический дизайн, генерация AI, Figma и пользование ноутбуком.', '🎨', 60000, 'assets/yuksak_academy_course_accounting_new_1778757408226.png')" class="btn-cyber-outline" style="padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 700; border-color: #0891b2; color: #0891b2;">🎨 Дизайн (60k)</button>
+                            <button type="button" onclick="fillCoursePreset('prog', 'Telegram Botlar Yaratish', 'Создание Telegram ботов', 'Telebot, Aiogram, ma\'lumotlar bazasi va noutbukdan foydalanish.', 'Разработка коммерческих ботов на Python, база данных и пользование ноутбуком.', '🤖', 60000, 'assets/yuksak_academy_course_programming_new_1778757384924.png')" class="btn-cyber-outline" style="padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 700; border-color: #7c3aed; color: #7c3aed;">🤖 Telegram (60k)</button>
+                            <button type="button" onclick="fillCoursePreset('3d', 'SolidWorks 3D Modellashtirish', 'SolidWorks 3D Моделирование', 'SolidWorks 3D detallar va noutbukdan foydalanish.', 'Инженерное 3D моделирование в SolidWorks и пользование ноутбуком.', '🏗️', 60000, 'assets/yuksak_academy_course_3d_modeling_1778756816898.png')" class="btn-cyber-outline" style="padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 700; border-color: #ea580c; color: #ea580c;">🏗️ SolidWorks (60k)</button>
+                            <button type="button" onclick="fillCoursePreset('pdd_video', 'Haydovchilik Video Darslari', 'Видеоуроки Вождения ПДД', 'Avtomobil boshqarish va noutbukdan foydalanish.', 'Видеоразборы ПДД, практика и пользование ноутбуком.', '🚗', 60000, 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&q=80&w=800')" class="btn-cyber-outline" style="padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 700; border-color: #2563eb; color: #2563eb;">🚗 ПДД Видео (60k)</button>
                         </div>
                     </div>
 
-                    <form action="/admin/add_course" method="POST">
-                        <div style="display: flex; gap: 0.8rem; margin-bottom: 0.9rem;">
+                    <form id="course-create-form" action="/admin/add_course" method="POST" enctype="multipart/form-data">
+                        <div style="display: flex; gap: 0.8rem; margin-bottom: 0.6rem;">
                             <div style="flex: 1;">
-                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">ID КУРСА (код/slug):</label>
-                                <input type="text" id="course_in_id" name="id" placeholder="например: prog, design, python" required class="cyber-input">
+                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">ID КУРСА (необязательно):</label>
+                                <input type="text" id="course_in_id" name="id" placeholder="авто-генерация или python" class="cyber-input">
                             </div>
                             <div style="width: 80px;">
-                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">ИКОНКА:</label>
+                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">ИКОНКА:</label>
                                 <input type="text" id="course_in_icon" name="icon" value="🎬" class="cyber-input" style="text-align: center; font-size: 1.2rem;">
                             </div>
                         </div>
 
-                        <div style="margin-bottom: 0.9rem;">
-                            <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">НАЗВАНИЕ КУРСА (UZ):</label>
-                            <input type="text" id="course_in_title" name="title" placeholder="Masalan: Telegram Bot Yaratish" required class="cyber-input">
+                        <div style="margin-bottom: 0.6rem;">
+                            <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">НАЗВАНИЕ КУРСА (UZ / ОСНОВНОЕ):</label>
+                            <input type="text" id="course_in_title" name="title" placeholder="Например: Компьютерная грамотность / Python" required class="cyber-input">
                         </div>
 
-                        <div style="margin-bottom: 0.9rem;">
-                            <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">НАЗВАНИЕ КУРСА (RU):</label>
+                        <div style="margin-bottom: 0.6rem;">
+                            <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">НАЗВАНИЕ КУРСА (RU):</label>
                             <input type="text" id="course_in_title_ru" name="title_ru" placeholder="Например: Создание Telegram ботов" class="cyber-input">
                         </div>
 
-                        <div style="margin-bottom: 0.9rem;">
-                            <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">ОПИСАНИЕ КУРСА (UZ):</label>
+                        <div style="margin-bottom: 0.6rem;">
+                            <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">ОПИСАНИЕ КУРСА (UZ):</label>
                             <textarea id="course_in_desc" name="description" rows="2" placeholder="Kurs haqida qisqacha ma'lumot..." class="cyber-input" style="resize: vertical;"></textarea>
                         </div>
 
-                        <div style="margin-bottom: 0.9rem;">
-                            <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">ОПИСАНИЕ КУРСА (RU):</label>
+                        <div style="margin-bottom: 0.6rem;">
+                            <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">ОПИСАНИЕ КУРСА (RU):</label>
                             <textarea id="course_in_desc_ru" name="description_ru" rows="2" placeholder="Краткое описание курса для учеников..." class="cyber-input" style="resize: vertical;"></textarea>
                         </div>
 
-                        <div style="display: flex; gap: 0.8rem; margin-bottom: 0.9rem;">
+                        <div style="display: flex; gap: 0.8rem; margin-bottom: 0.6rem;">
                             <div style="flex: 1;">
-                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">СТОИМОСТЬ (UZS):</label>
-                                <input type="number" id="course_in_price" name="price" value="50000" step="5000" class="cyber-input">
+                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">СТОИМОСТЬ (UZS):</label>
+                                <input type="number" id="course_in_price" name="price" value="60000" step="5000" class="cyber-input">
                             </div>
                             <div style="flex: 1;">
-                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">БЕЙДЖ СТАТУСА:</label>
+                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">БЕЙДЖ СТАТУСА:</label>
                                 <input type="text" name="badge" value="ONLINE" class="cyber-input">
                             </div>
                         </div>
 
-                        <div style="margin-bottom: 1.2rem;">
-                            <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">ССЫЛКА НА ОБЛОЖКУ КУРСА (URL / assets):</label>
-                            <input type="text" id="course_in_image" name="image_url" placeholder="assets/yuksak_academy_course_programming_new_1778757384924.png или https://..." class="cyber-input">
+                        <div style="margin-bottom: 0.8rem; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.65rem 0.9rem; border-radius: 8px;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.85rem; font-weight: 700; color: #065f46; margin: 0;">
+                                <input type="checkbox" name="laptop_included" value="1" checked style="width: 16px; height: 16px;">
+                                <span>💻 Включить пользование ноутбуком в курс (60,000 сум)</span>
+                            </label>
                         </div>
 
-                        <button type="submit" class="btn-cyber-primary" style="width: 100%;">➕ СОЗДАТЬ / ОБНОВИТЬ КУРС</button>
+                        <div style="margin-bottom: 0.8rem;">
+                            <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">ОБЛОЖКА КУРСА (ссылка или файл):</label>
+                            <input type="text" id="course_in_image" name="image_url" placeholder="assets/yuksak_academy_course_programming_new_1778757384924.png или https://..." class="cyber-input" style="margin-bottom: 0.5rem;">
+                            <input type="file" name="cover_file" accept="image/*" class="cyber-input" style="padding: 0.45rem;">
+                        </div>
+
+                        <button type="submit" id="btn-submit-course" class="btn-cyber-primary" style="width: 100%;">➕ СОЗДАТЬ / ОБНОВИТЬ КУРС (СРАЗУ НА САЙТ)</button>
                     </form>
                 </div>
 
                 <!-- Existing Courses Table -->
                 <div style="flex: 1.5; min-width: 340px;">
-                    <h4 style="color: #fff; font-family: var(--font-mono); margin-bottom: 1rem;">📁 СПИСОК ВСЕХ КУРСОВ (НАПРАВЛЕНИЙ)</h4>
+                    <h4 style="color: #0f172a; font-weight: 800; margin-bottom: 1rem;">📁 СПИСОК ВСЕХ КУРСОВ (НАПРАВЛЕНИЙ)</h4>
 
                     <div class="table-responsive">
                         <table class="cyber-table">
@@ -497,28 +513,29 @@
                                     <th>Действие</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="courses-table-body">
                                 {% if courses and courses|length > 0 %}
                                     {% for c in courses %}
-                                    <tr>
+                                    <tr data-course-row="{{ c.id }}">
                                         <td style="text-align: center;">
                                             {% if c.image_url %}
-                                                <img src="{{ c.image_url }}" alt="Cover" style="width: 52px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);">
+                                                <img src="{{ c.image_url }}" alt="Cover" style="width: 52px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1;">
                                             {% else %}
                                                 <span style="font-size: 1.5rem;">{{ c.icon }}</span>
                                             {% endif %}
                                         </td>
-                                        <td><span class="mono-text" style="color: var(--secondary);">{{ c.id }}</span></td>
+                                        <td><span class="mono-text" style="color: #2563eb; font-weight: 700;">{{ c.id }}</span></td>
                                         <td>
-                                            <strong style="color: #fff;">{{ c.title }}</strong>
+                                            <strong style="color: #0f172a;">{{ c.title }}</strong>
                                             {% if c.title_ru %}<div style="color: var(--text-muted); font-size: 0.78rem;">{{ c.title_ru }}</div>{% endif %}
+                                            <div style="color: #059669; font-size: 0.72rem; font-weight: 700;">💻 + Ноутбук</div>
                                         </td>
                                         <td>
-                                            <span class="cyber-badge cyber-badge-green" style="font-size: 0.8rem;">
+                                            <span class="cyber-badge cyber-badge-green" id="course-lessons-badge-{{ c.id }}" style="font-size: 0.8rem;">
                                                 📹 {{ c.lessons_count }} видео
                                             </span>
                                         </td>
-                                        <td>{{ "{:,}".format(c.price or 50000) }} сум</td>
+                                        <td><strong>{{ "{:,}".format(c.price or 60000) }} сум</strong></td>
                                         <td>
                                             <form action="/admin/delete_course/{{ c.id }}" method="POST" onsubmit="return confirm('Внимание! Удалить курс {{ c.title }} и ВСЕ прикрепленные видеоуроки?');" style="margin:0;">
                                                 <button type="submit" class="btn-cyber-action reject" style="padding: 0.35rem 0.65rem;">🗑️ Удалить</button>
@@ -541,16 +558,16 @@
             </div>
 
             <!-- 2. VIDEO LESSON UPLOADER -->
-            <div id="video-upload-block" style="border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 2rem;">
-                <h4 style="color: var(--primary); font-family: var(--font-mono); margin-bottom: 1.2rem;">📤 ВЫГРУЗКА ВИДЕО-УРОКОВ НА СЕРВЕР</h4>
+            <div id="video-upload-block" style="border-top: 2px solid #e2e8f0; padding-top: 2rem;">
+                <h4 style="color: #16a34a; font-weight: 800; margin-bottom: 1.2rem;">📤 ВЫГРУЗКА ВИДЕО-УРОКОВ НА ПЛАТФОРМУ (БЕЗ ПЕРЕЗАГРУЗКИ)</h4>
 
                 <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
                     <!-- Video Upload Form with Progress -->
-                    <div style="flex: 1.2; min-width: 340px; background: rgba(2, 2, 4, 0.85); border: 1px solid rgba(0, 255, 102, 0.3); border-radius: 12px; padding: 1.5rem;">
+                    <div style="flex: 1.2; min-width: 340px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 1.5rem;">
                         <form id="video-upload-form" action="/admin/add_lesson" method="POST" enctype="multipart/form-data">
                             
-                            <div style="margin-bottom: 1.2rem;">
-                                <label style="display: block; color: var(--text-muted); font-size: 0.8rem; font-family: var(--font-mono); margin-bottom: 0.4rem;">ВЫБЕРИТЕ КУРС ДЛЯ УРОКА:</label>
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: 700; margin-bottom: 0.4rem;">ВЫБЕРИТЕ КУРС ДЛЯ УРОКА:</label>
                                 <select name="course_id" id="video_course_id" class="cyber-select" style="width: 100%; padding: 0.8rem;" required>
                                     {% if courses and courses|length > 0 %}
                                         {% for c in courses %}
@@ -562,59 +579,59 @@
                                 </select>
                             </div>
 
-                            <div style="display: flex; gap: 0.8rem; margin-bottom: 1.2rem;">
+                            <div style="display: flex; gap: 0.8rem; margin-bottom: 1rem;">
                                 <div style="flex: 2;">
-                                    <label style="display: block; color: var(--text-muted); font-size: 0.8rem; font-family: var(--font-mono); margin-bottom: 0.4rem;">НАЗВАНИЕ УРОКА:</label>
+                                    <label style="display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: 700; margin-bottom: 0.4rem;">НАЗВАНИЕ УРОКА:</label>
                                     <input type="text" name="title" id="lesson_title_in" placeholder="например: 1. Введение и установка" required class="cyber-input">
                                 </div>
                                 <div style="flex: 1;">
-                                    <label style="display: block; color: var(--text-muted); font-size: 0.8rem; font-family: var(--font-mono); margin-bottom: 0.4rem;">ДЛИТЕЛЬНОСТЬ:</label>
+                                    <label style="display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: 700; margin-bottom: 0.4rem;">ДЛИТЕЛЬНОСТЬ:</label>
                                     <input type="text" name="duration" value="25 min" class="cyber-input">
                                 </div>
                             </div>
 
                             <!-- FILE UPLOAD DROPZONE -->
-                            <div style="margin-bottom: 1.4rem;">
-                                <label style="display: block; color: var(--primary); font-size: 0.85rem; font-family: var(--font-mono); font-weight: 700; margin-bottom: 0.4rem;">
+                            <div style="margin-bottom: 1.2rem;">
+                                <label style="display: block; color: #0f172a; font-size: 0.85rem; font-weight: 800; margin-bottom: 0.4rem;">
                                     🎬 ВЫБЕРИТЕ ВИДЕОФАЙЛ С КОМПЬЮТЕРА:
                                 </label>
                                 
-                                <div id="video-dropzone" style="border: 2px dashed rgba(0, 255, 102, 0.4); border-radius: 12px; padding: 2rem 1.5rem; text-align: center; background: rgba(0, 255, 102, 0.03); cursor: pointer; transition: all 0.3s ease;">
-                                    <div style="font-size: 2.8rem; margin-bottom: 0.5rem;">📹</div>
-                                    <div style="color: #fff; font-weight: 700; font-size: 1rem; margin-bottom: 0.3rem;">
+                                <div id="video-dropzone" style="border: 2px dashed #2563eb; border-radius: 12px; padding: 1.8rem 1.2rem; text-align: center; background: #eff6ff; cursor: pointer; transition: all 0.3s ease;">
+                                    <div style="font-size: 2.5rem; margin-bottom: 0.4rem;">📹</div>
+                                    <div style="color: #0f172a; font-weight: 800; font-size: 0.98rem; margin-bottom: 0.3rem;">
                                         Нажмите для выбора видео или перетащите файл сюда
                                     </div>
                                     <div style="color: var(--text-muted); font-size: 0.8rem;">
                                         Поддерживаются форматы: MP4, WebM, MOV, MKV, AVI (до 1 ГБ)
                                     </div>
-                                    <div id="selected-file-info" style="display: none; margin-top: 1rem; padding: 0.6rem; background: rgba(0, 255, 102, 0.1); border-radius: 8px; color: var(--primary); font-weight: 700; font-size: 0.88rem;"></div>
+                                    <div id="selected-file-info" style="display: none; margin-top: 1rem; padding: 0.6rem; background: #ecfdf5; border: 1px solid #10b981; border-radius: 8px; color: #065f46; font-weight: 700; font-size: 0.88rem;"></div>
                                 </div>
                                 <input type="file" id="video_file_input" name="video_file" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-matroska,video/x-msvideo" style="display: none;">
                             </div>
 
-                            <div style="margin-bottom: 1.2rem;">
-                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">ЛИБО ВСТАВЬТЕ ССЫЛКУ НА ВИДЕО (опционально):</label>
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">ЛИБО ВСТАВЬТЕ ССЫЛКУ НА ВИДЕО (опционально):</label>
                                 <input type="text" name="video_url" id="lesson_video_url_in" placeholder="https://... или оставьте пустым при загрузке файла выше" class="cyber-input">
                             </div>
 
-                            <div style="margin-bottom: 1.2rem;">
-                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">ОПИСАНИЕ И КЛЮЧЕВЫЕ ТЕМЫ УРОКА:</label>
-                                <textarea name="summary" rows="3" placeholder="Что ученик узнает в этом видео..." class="cyber-input" style="resize: vertical;"></textarea>
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">ОПИСАНИЕ И КЛЮЧЕВЫЕ ТЕМЫ УРОКА:</label>
+                                <textarea name="summary" rows="2" placeholder="Что ученик узнает в этом видео..." class="cyber-input" style="resize: vertical;"></textarea>
                             </div>
 
-                            <div style="margin-bottom: 1.5rem;">
-                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-family: var(--font-mono); margin-bottom: 0.3rem;">ДОМАШНЕЕ ЗАДАНИЕ / ПРАКТИКА:</label>
+                            <div style="margin-bottom: 1.2rem;">
+                                <label style="display: block; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem;">ДОМАШНЕЕ ЗАДАНИЕ / ПРАКТИКА:</label>
                                 <textarea name="assignment" rows="2" placeholder="Практическое задание для закрепления темы..." class="cyber-input" style="resize: vertical;"></textarea>
                             </div>
 
                             <!-- Upload Progress Container -->
-                            <div id="upload-progress-container" style="display: none; margin-bottom: 1.2rem; background: rgba(0,0,0,0.5); border: 1px solid var(--primary); border-radius: 10px; padding: 1rem;">
+                            <div id="upload-progress-container" style="display: none; margin-bottom: 1.2rem; background: #0f172a; border: 1px solid #2563eb; border-radius: 10px; padding: 1rem;">
                                 <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 0.4rem;">
-                                    <span id="upload-status-text" style="color: var(--primary);">⏳ Загрузка видео на сервер...</span>
+                                    <span id="upload-status-text" style="color: #38bdf8;">⏳ Загрузка видео на сервер...</span>
                                     <span id="upload-percent-text" style="color: #fff;">0%</span>
                                 </div>
-                                <div style="height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; overflow: hidden;">
-                                    <div id="upload-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--secondary), var(--primary)); transition: width 0.2s;"></div>
+                                <div style="height: 10px; background: rgba(255,255,255,0.15); border-radius: 5px; overflow: hidden;">
+                                    <div id="upload-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.2s;"></div>
                                 </div>
                             </div>
 
@@ -626,7 +643,7 @@
 
                     <!-- Uploaded Lessons Table -->
                     <div style="flex: 1.8; min-width: 360px;">
-                        <h4 style="color: #fff; font-family: var(--font-mono); margin-bottom: 1rem;">📋 СПИСОК ВСЕХ ЗАГРУЖЕННЫХ ВИДЕОУРОКОВ</h4>
+                        <h4 style="color: #0f172a; font-weight: 800; margin-bottom: 1rem;">📋 СПИСОК ВСЕХ ЗАГРУЖЕННЫХ ВИДЕОУРОКОВ</h4>
 
                         <div class="table-responsive">
                             <table class="cyber-table">
@@ -640,7 +657,7 @@
                                         <th>Действие</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody id="lessons-table-body">
                                     {% if lessons and lessons|length > 0 %}
                                         {% for l in lessons %}
                                         <tr>
@@ -651,7 +668,7 @@
                                                 </span>
                                             </td>
                                             <td>
-                                                <strong style="color: #fff; display: block;">{{ l.title }}</strong>
+                                                <strong style="color: #0f172a; display: block;">{{ l.title }}</strong>
                                                 {% if l.summary %}
                                                 <div style="color: var(--text-muted); font-size: 0.75rem; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                                     {{ l.summary }}
@@ -662,7 +679,7 @@
                                             <td>
                                                 {% if l.video_url %}
                                                     <video src="{{ l.video_url }}" controls preload="none" style="width: 120px; height: 70px; border-radius: 6px; background: #000; display: block; margin-bottom: 0.3rem;"></video>
-                                                    <a href="{{ l.video_url }}" target="_blank" style="color: var(--secondary); font-size: 0.75rem; text-decoration: underline;">
+                                                    <a href="{{ l.video_url }}" target="_blank" style="color: #2563eb; font-size: 0.75rem; text-decoration: underline; font-weight: 700;">
                                                         ▶️ Полный экран
                                                     </a>
                                                 {% else %}
@@ -677,11 +694,11 @@
                                         </tr>
                                         {% endfor %}
                                     {% else %}
-                                        <tr>
+                                        <tr id="lessons-empty-row">
                                             <td colspan="6" style="text-align: center; padding: 3rem 1.5rem; color: var(--text-muted);">
                                                 <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🎬</div>
-                                                <strong style="color: #fff;">Демо-уроки удалены! Список видео пуст.</strong>
-                                                <p style="margin-top: 0.5rem; font-size: 0.85rem;">Загрузите ваше первое видео через форму слева, чтобы начать наполнение платформы.</p>
+                                                <strong style="color: #0f172a;">Список видео пуст.</strong>
+                                                <p style="margin-top: 0.5rem; font-size: 0.85rem;">Загрузите ваше первое видео через форму слева, и оно сразу появится на платформе.</p>
                                             </td>
                                         </tr>
                                     {% endif %}
@@ -694,6 +711,26 @@
         </div>
 
         <script>
+        function notifyPlatformSync(type) {
+            try {
+                const bc = new BroadcastChannel('yuksak_sync');
+                bc.postMessage({ type: type, ts: Date.now() });
+                bc.close();
+            } catch(e) {}
+            try {
+                localStorage.setItem('yuksak_sync_ping', String(Date.now()));
+            } catch(e) {}
+        }
+
+        function showSyncBanner(msg) {
+            const banner = document.getElementById('live-sync-banner');
+            const textEl = document.getElementById('live-sync-banner-text');
+            if (banner && textEl) {
+                textEl.textContent = msg;
+                banner.style.display = 'flex';
+            }
+        }
+
         function fillCoursePreset(id, titleUz, titleRu, descUz, descRu, icon, price, imageUrl) {
             document.getElementById('course_in_id').value = id;
             document.getElementById('course_in_title').value = titleUz;
@@ -705,6 +742,76 @@
             if (priceIn && price) priceIn.value = price;
             const imgIn = document.getElementById('course_in_image');
             if (imgIn && imageUrl) imgIn.value = imageUrl;
+        }
+
+        // AJAX Course Creation (Zero Restart, Instant Update)
+        const courseForm = document.getElementById('course-create-form');
+        if (courseForm) {
+            courseForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const btn = document.getElementById('btn-submit-course');
+                const origText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = '⏳ СОХРАНЕНИЕ КУРСА...';
+                try {
+                    const formData = new FormData(courseForm);
+                    const res = await fetch('/admin/add_course', {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: formData
+                    });
+                    const data = await res.json();
+                    if (data && data.success && data.course) {
+                        const c = data.course;
+                        // Update video course dropdown immediately
+                        const select = document.getElementById('video_course_id');
+                        if (select) {
+                            let existingOpt = Array.from(select.options).find(o => o.value === c.id);
+                            if (!existingOpt) {
+                                if (select.options.length === 1 && !select.options[0].value) {
+                                    select.innerHTML = '';
+                                }
+                                existingOpt = document.createElement('option');
+                                existingOpt.value = c.id;
+                                select.appendChild(existingOpt);
+                            }
+                            existingOpt.textContent = `${c.icon} ${c.title} (ID: ${c.id})`;
+                            select.value = c.id;
+                        }
+                        // Add or update row in courses table
+                        const tbody = document.getElementById('courses-table-body');
+                        if (tbody) {
+                            let row = tbody.querySelector(`tr[data-course-row="${c.id}"]`);
+                            const rowHtml = `
+                                <td style="text-align: center;">${c.image_url ? `<img src="${c.image_url}" alt="Cover" style="width: 52px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1;">` : `<span style="font-size: 1.5rem;">${c.icon}</span>`}</td>
+                                <td><span class="mono-text" style="color: #2563eb; font-weight: 700;">${c.id}</span></td>
+                                <td><strong style="color: #0f172a;">${c.title}</strong>${c.title_ru ? `<div style="color: var(--text-muted); font-size: 0.78rem;">${c.title_ru}</div>` : ''}<div style="color: #059669; font-size: 0.72rem; font-weight: 700;">💻 + Ноутбук</div></td>
+                                <td><span class="cyber-badge cyber-badge-green" id="course-lessons-badge-${c.id}" style="font-size: 0.8rem;">📹 0 видео</span></td>
+                                <td><strong>${Number(c.price || 60000).toLocaleString()} сум</strong></td>
+                                <td><form action="/admin/delete_course/${c.id}" method="POST" onsubmit="return confirm('Удалить курс?');" style="margin:0;"><button type="submit" class="btn-cyber-action reject" style="padding: 0.35rem 0.65rem;">🗑️ Удалить</button></form></td>
+                            `;
+                            if (row) {
+                                row.innerHTML = rowHtml;
+                            } else {
+                                const newRow = document.createElement('tr');
+                                newRow.setAttribute('data-course-row', c.id);
+                                newRow.innerHTML = rowHtml;
+                                tbody.appendChild(newRow);
+                            }
+                        }
+                        notifyPlatformSync('courses_updated');
+                        showSyncBanner(`✅ Курс «${c.title_ru || c.title}» создан и сразу появился на платформе!`);
+                        courseForm.reset();
+                        document.getElementById('course_in_price').value = 60000;
+                        document.getElementById('course_in_icon').value = '🎬';
+                    }
+                } catch(err) {
+                    alert('Ошибка при создании курса: ' + err);
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            });
         }
 
         // Drag & Drop & Upload handling
@@ -723,19 +830,19 @@
 
             dropzone.ondragover = (e) => {
                 e.preventDefault();
-                dropzone.style.borderColor = 'var(--primary)';
-                dropzone.style.background = 'rgba(0, 255, 102, 0.1)';
+                dropzone.style.borderColor = '#16a34a';
+                dropzone.style.background = '#ecfdf5';
             };
 
             dropzone.ondragleave = () => {
-                dropzone.style.borderColor = 'rgba(0, 255, 102, 0.4)';
-                dropzone.style.background = 'rgba(0, 255, 102, 0.03)';
+                dropzone.style.borderColor = '#2563eb';
+                dropzone.style.background = '#eff6ff';
             };
 
             dropzone.ondrop = (e) => {
                 e.preventDefault();
-                dropzone.style.borderColor = 'rgba(0, 255, 102, 0.4)';
-                dropzone.style.background = 'rgba(0, 255, 102, 0.03)';
+                dropzone.style.borderColor = '#2563eb';
+                dropzone.style.background = '#eff6ff';
                 if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
                     fileInput.files = e.dataTransfer.files;
                     handleFileSelected(e.dataTransfer.files[0]);
@@ -763,21 +870,16 @@
             }
         }
 
-        // AJAX Upload with Real-time Progress Bar
+        // AJAX Upload with Real-time Progress Bar (Zero Restart, Instant Table + Platform Sync)
         if (uploadForm) {
             uploadForm.onsubmit = function(e) {
-                if (!fileInput.files || fileInput.files.length === 0) {
-                    // Normal link submit, let browser proceed
-                    return true;
-                }
-
                 e.preventDefault();
                 const formData = new FormData(uploadForm);
                 const xhr = new XMLHttpRequest();
 
                 progressContainer.style.display = 'block';
                 btnSubmit.disabled = true;
-                btnSubmit.style.opacity = '0.5';
+                btnSubmit.style.opacity = '0.6';
                 btnSubmit.textContent = '⏳ ИДЁТ ЗАГРУЗКА ВИДЕО...';
 
                 xhr.upload.onprogress = function(event) {
@@ -785,24 +887,53 @@
                         const percent = Math.round((event.loaded / event.total) * 100);
                         progressBar.style.width = percent + '%';
                         progressText.textContent = percent + '%';
-                        statusText.textContent = `⏳ Загрузка видео на сервер: ${percent}% (передано ${(event.loaded / (1024*1024)).toFixed(1)} MB из ${(event.total / (1024*1024)).toFixed(1)} MB)...`;
+                        statusText.textContent = `⏳ Загрузка видео на сервер: ${percent}% (${(event.loaded / (1024*1024)).toFixed(1)} MB / ${(event.total / (1024*1024)).toFixed(1)} MB)...`;
                     }
                 };
 
                 xhr.onload = function() {
+                    btnSubmit.disabled = false;
+                    btnSubmit.style.opacity = '1';
+                    btnSubmit.textContent = '🚀 ВЫГРУЗИТЬ ВИДЕО НА ПЛАТФОРМУ';
+
                     if (xhr.status >= 200 && xhr.status < 400) {
                         progressBar.style.width = '100%';
                         progressText.textContent = '100%';
-                        statusText.textContent = '✅ Видео успешно сохранено на платформе! Обновление...';
-                        setTimeout(() => {
-                            window.location.hash = 'video-upload-block';
-                            window.location.reload();
-                        }, 800);
+                        statusText.textContent = '✅ Видео успешно сохранено и сразу появилось на платформе!';
+
+                        let resp = {};
+                        try { resp = JSON.parse(xhr.responseText); } catch(ex) {}
+                        if (resp && resp.lesson) {
+                            const l = resp.lesson;
+                            const tbody = document.getElementById('lessons-table-body');
+                            const emptyRow = document.getElementById('lessons-empty-row');
+                            if (emptyRow) emptyRow.remove();
+                            if (tbody) {
+                                const tr = document.createElement('tr');
+                                tr.innerHTML = `
+                                    <td><span class="mono-text">#${l.id || 'NEW'}</span></td>
+                                    <td><span class="cyber-badge cyber-badge-green" style="font-size: 0.72rem;">${(l.course_id || '').toUpperCase()}</span></td>
+                                    <td><strong style="color: #0f172a; display: block;">${l.title}</strong>${l.summary ? `<div style="color: var(--text-muted); font-size: 0.75rem; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${l.summary}</div>` : ''}</td>
+                                    <td>${l.duration || '25 min'}</td>
+                                    <td>${l.video_url ? `<video src="${l.video_url}" controls preload="none" style="width: 120px; height: 70px; border-radius: 6px; background: #000; display: block; margin-bottom: 0.3rem;"></video><a href="${l.video_url}" target="_blank" style="color: #2563eb; font-size: 0.75rem; text-decoration: underline; font-weight: 700;">▶️ Полный экран</a>` : '<span style="color: var(--text-muted); font-size: 0.75rem;">Нет видео</span>'}</td>
+                                    <td><form action="/admin/delete_lesson/${l.id}" method="POST" onsubmit="return confirm('Удалить урок?');" style="margin:0;"><button type="submit" class="btn-cyber-action reject" style="padding: 0.35rem 0.65rem;">🗑️ Удалить</button></form></td>
+                                `;
+                                tbody.insertBefore(tr, tbody.firstChild);
+                            }
+                            const badge = document.getElementById(`course-lessons-badge-${l.course_id}`);
+                            if (badge) {
+                                const m = badge.textContent.match(/\d+/);
+                                const nextNum = m ? (parseInt(m[0], 10) + 1) : 1;
+                                badge.textContent = `📹 ${nextNum} видео`;
+                            }
+                        }
+
+                        notifyPlatformSync('courses_updated');
+                        showSyncBanner('✅ Видеоурок загружен и сразу доступен ученикам на платформе (без перезапуска)!');
+                        uploadForm.reset();
+                        if (fileInfo) fileInfo.style.display = 'none';
                     } else {
                         statusText.textContent = '❌ Ошибка при загрузке: ' + xhr.statusText;
-                        btnSubmit.disabled = false;
-                        btnSubmit.style.opacity = '1';
-                        btnSubmit.textContent = '🚀 ПОВТОРИТЬ ЗАГРУЗКУ';
                     }
                 };
 
@@ -918,7 +1049,7 @@
                         {% for r in test_results %}
                         <tr>
                             <td>#{{ r.id }}</td>
-                            <td><strong style="color: #fff;">{{ r.name or r.user_id }}</strong></td>
+                            <td><strong style="color: #0f172a;">{{ r.name or r.user_id }}</strong></td>
                             <td style="font-family: var(--font-mono); color: var(--secondary);">{{ r.phone or '-' }}</td>
                             <td><strong style="color: var(--primary);">{{ r.score }} / {{ r.total }}</strong></td>
                             <td>{{ r.percentage }}%</td>
@@ -935,60 +1066,288 @@
             </div>
         </div>
 
-        <!-- Schools & Auto-Schools Management Section -->
-        <div class="data-section-cyber" id="schools-management">
+        <!-- Schools & Auto-Schools Management Section (Strictly Separated Schools) -->
+        <div class="data-section-cyber" id="schools-management" style="border-color: rgba(16, 185, 129, 0.35);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-                <h3 style="margin: 0; color: #0f172a;">🏫 Управление Школами и Автошколами</h3>
-                <span class="cyber-badge cyber-badge-green" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">Всего школ: {{ schools_list|length }}</span>
+                <div>
+                    <h3 style="margin: 0; color: #0f172a;">🏫 Школы и Автошколы (Раздельный Учёт и Статистика)</h3>
+                    <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0.3rem 0 0;">Каждая школа находится в отдельном блоке (Школа №1, Школа №2 и т.д.) — ученики и статистика не перемешиваются.</p>
+                </div>
+                <span class="cyber-badge cyber-badge-green" style="font-size: 0.9rem; padding: 0.45rem 0.9rem;">Всего раздельных школ: {{ schools_list|length }}</span>
             </div>
 
-            <div style="display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <!-- Add School Form + Comparison Chart -->
+            <div style="display: flex; gap: 1.8rem; flex-wrap: wrap; margin-bottom: 2.2rem;">
                 <!-- Add New School Form -->
-                <div style="flex: 1; min-width: 300px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
-                    <h4 style="color: var(--primary); font-size: 1.05rem; margin-bottom: 1rem; font-weight: 700;">➕ Добавить новую школу / автошколу</h4>
+                <div style="flex: 1; min-width: 300px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 1.5rem;">
+                    <h4 style="color: #2563eb; font-size: 1.05rem; margin-bottom: 1rem; font-weight: 800;">➕ Добавить новую отдельную школу</h4>
                     <form action="/admin/add_school" method="POST">
-                        <div style="margin-bottom: 1rem;">
-                            <label style="display: block; font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.4rem;">НАЗВАНИЕ ШКОЛЫ / АВТОШКОЛЫ:</label>
-                            <input type="text" name="name" class="cyber-input" placeholder="Например: Автошкола 'Vatanparvar' №5" required style="margin-bottom: 0;">
+                        <div style="margin-bottom: 0.9rem;">
+                            <label style="display: block; font-size: 0.8rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.35rem;">НАЗВАНИЕ ШКОЛЫ / АВТОШКОЛЫ:</label>
+                            <input type="text" name="name" class="cyber-input" placeholder="Например: Первая школа №1 / Автошкола 'Vatanparvar'" required style="margin-bottom: 0;">
                         </div>
-                        <div style="margin-bottom: 1.2rem;">
-                            <label style="display: block; font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.4rem;">ГОРОД / РЕГИОН:</label>
-                            <input type="text" name="city" class="cyber-input" placeholder="Например: Ташкент, Самарканд, Андижан..." style="margin-bottom: 0;">
+                        <div style="margin-bottom: 1.1rem;">
+                            <label style="display: block; font-size: 0.8rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.35rem;">ГОРОД / РАЙОН:</label>
+                            <input type="text" name="city" class="cyber-input" placeholder="Например: Ташкент, Андижан, Самарканд..." style="margin-bottom: 0;">
                         </div>
-                        <button type="submit" class="btn-cyber-primary" style="padding: 0.7rem 1.4rem; font-size: 0.88rem;">💾 СОХРАНИТЬ ШКОЛУ</button>
+                        <button type="submit" class="btn-cyber-primary" style="padding: 0.75rem 1.4rem; font-size: 0.88rem; width: 100%;">💾 ДОБАВИТЬ ШКОЛУ (ОТДЕЛЬНЫМ БЛОКОМ)</button>
                     </form>
                 </div>
 
-                <!-- Schools Quick Stats -->
-                <div style="flex: 1.5; min-width: 320px;">
+                <!-- Schools Arrived vs Studying Chart -->
+                <div style="flex: 1.6; min-width: 320px; background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 1.5rem;">
+                    <h4 style="color: #0f172a; font-size: 1rem; font-weight: 800; margin-bottom: 0.8rem;">📊 Статистика по каждой школе: Пришло vs Учится</h4>
+                    <canvas id="chart-schools-stats" height="145"></canvas>
+                </div>
+            </div>
+
+            <!-- Separate School Cards (School #1, School #2, ...) -->
+            <div style="display: flex; flex-direction: column; gap: 1.8rem;">
+                {% for s in schools_list %}
+                <div id="school-card-{{ s.id }}" style="background: #ffffff; border: 2px solid #cbd5e1; border-left: 6px solid #2563eb; border-radius: 14px; padding: 1.5rem; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);">
+                    <!-- School Card Header -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding-bottom: 1rem; margin-bottom: 1.2rem; border-bottom: 1px solid #e2e8f0;">
+                        <div style="display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
+                            <span style="background: #2563eb; color: #fff; padding: 0.35rem 0.85rem; border-radius: 8px; font-weight: 900; font-size: 0.82rem;">ШКОЛА №{{ s.school_number }}</span>
+                            <h4 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #0f172a;">{{ s.name }}</h4>
+                            <span style="background: #f1f5f9; color: #475569; padding: 0.25rem 0.7rem; border-radius: 20px; font-size: 0.78rem; font-weight: 700;">📍 {{ s.city or 'Узбекистан' }}</span>
+                        </div>
+                        <form action="/admin/delete_school" method="POST" style="margin: 0;" onsubmit="return confirm('Удалить школу «{{ s.name }}»?');">
+                            <input type="hidden" name="school_id" value="{{ s.id }}">
+                            <button type="submit" class="btn-cyber-action reject" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;">🗑️ Удалить школу</button>
+                        </form>
+                    </div>
+
+                    <!-- School KPI Stats Strip -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.2rem;">
+                        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 0.9rem 1rem;">
+                            <div style="font-size: 0.75rem; color: #1e40af; font-weight: 800; text-transform: uppercase;">👥 Пришло учеников</div>
+                            <div style="font-size: 1.8rem; font-weight: 900; color: #1d4ed8; margin-top: 0.2rem;">{{ s.arrived_count }}</div>
+                            <div style="font-size: 0.75rem; color: #475569;">Всего в этой школе</div>
+                        </div>
+                        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 0.9rem 1rem;">
+                            <div style="font-size: 0.75rem; color: #065f46; font-weight: 800; text-transform: uppercase;">🎓 Сейчас учится</div>
+                            <div style="font-size: 1.8rem; font-weight: 900; color: #059669; margin-top: 0.2rem;">{{ s.studying_count }}</div>
+                            <div style="font-size: 0.75rem; color: #065f46; font-weight: 700;">{{ s.study_percent }}% от пришедших</div>
+                        </div>
+                        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 0.9rem 1rem;">
+                            <div style="font-size: 0.75rem; color: #92400e; font-weight: 800; text-transform: uppercase;">⏳ Ещё не начали</div>
+                            <div style="font-size: 1.8rem; font-weight: 900; color: #d97706; margin-top: 0.2rem;">{{ s.not_studying_count }}</div>
+                            <div style="font-size: 0.75rem; color: #78350f;">Ожидают активации</div>
+                        </div>
+                        <div style="background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 0.9rem 1rem;">
+                            <div style="font-size: 0.75rem; color: #5b21b6; font-weight: 800; text-transform: uppercase;">🏆 Прогресс школы</div>
+                            <div style="font-size: 1.4rem; font-weight: 900; color: #6d28d9; margin-top: 0.2rem;">{{ s.avg_progress }}% · {{ s.total_xp }} XP</div>
+                            <div style="font-size: 0.75rem; color: #5b21b6;">Уроков: {{ s.total_lessons_watched }} | Тестов: {{ s.total_tests }} | {{ "{:,}".format(s.total_revenue) }} сум</div>
+                        </div>
+                    </div>
+
+                    <!-- Study Retention Progress Bar -->
+                    <div style="margin-bottom: 1.2rem;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 0.35rem;">
+                            <span>Конверсия в обучение (Школа №{{ s.school_number }}):</span>
+                            <span style="color: #059669;">Учится {{ s.studying_count }} из {{ s.arrived_count }} ({{ s.study_percent }}%)</span>
+                        </div>
+                        <div style="height: 10px; background: #e2e8f0; border-radius: 6px; overflow: hidden;">
+                            <div style="width: {{ s.study_percent }}%; height: 100%; background: linear-gradient(90deg, #2563eb, #10b981); transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Add Student Directly to This School -->
+                    <form action="/admin/add_student_to_school" method="POST" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 1.2rem; display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: center;">
+                        <input type="hidden" name="school_id" value="{{ s.id }}">
+                        <span style="font-size: 0.8rem; font-weight: 800; color: #0f172a;">➕ Добавить ученика в Школу №{{ s.school_number }}:</span>
+                        <input type="text" name="name" placeholder="Имя и фамилия" required class="cyber-input" style="flex: 1.2; min-width: 150px; margin-bottom: 0; padding: 0.45rem 0.75rem;">
+                        <input type="text" name="phone" placeholder="+998901234567" required class="cyber-input" style="flex: 1; min-width: 130px; margin-bottom: 0; padding: 0.45rem 0.75rem;">
+                        <select name="status_mode" class="cyber-select" style="padding: 0.48rem 0.7rem;">
+                            <option value="studying">🎓 Учится (активен, 60k)</option>
+                            <option value="arrived">📋 Пришёл (без оплаты)</option>
+                        </select>
+                        <button type="submit" class="btn-cyber-action" style="padding: 0.5rem 0.9rem;">Добавить</button>
+                    </form>
+
+                    <!-- Separate Table of Students ONLY for This School -->
                     <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
                         <table class="cyber-table">
                             <thead>
                                 <tr>
                                     <th>ID</th>
-                                    <th>Название школы</th>
-                                    <th>Город</th>
-                                    <th>Учеников</th>
-                                    <th>Действие</th>
+                                    <th>Имя ученика</th>
+                                    <th>Почта & Телефон</th>
+                                    <th>Статус обучения</th>
+                                    <th>Прогресс обучения</th>
+                                    <th>Тариф</th>
+                                    <th>Управление</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for s in schools_list %}
+                                {% for st in s.students %}
                                 <tr>
-                                    <td>#{{ s.id }}</td>
-                                    <td><strong style="color: #0f172a;">{{ s.name }}</strong></td>
-                                    <td><span style="color: var(--text-muted);">{{ s.city or '-' }}</span></td>
-                                    <td><span class="cyber-badge cyber-badge-green">{{ s.student_count or 0 }} уч.</span></td>
+                                    <td><span class="mono-text">{{ st.id }}</span></td>
                                     <td>
-                                        <form action="/admin/delete_school" method="POST" style="margin: 0;" onsubmit="return confirm('Удалить эту школу?');">
-                                            <input type="hidden" name="school_id" value="{{ s.id }}">
-                                            <button type="submit" class="btn-cyber-action reject" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">🗑️ Удалить</button>
+                                        <strong style="color: #0f172a;">{{ st.name }}</strong>
+                                        {% if st.last_activity %}<div style="font-size: 0.7rem; color: #64748b;">Активен: {{ st.last_activity }}</div>{% endif %}
+                                    </td>
+                                    <td>
+                                        {% if st.email %}<div style="font-size: 0.78rem; color: #2563eb; font-weight: 600;">{{ st.email }}</div>{% endif %}
+                                        <div style="font-size: 0.8rem;">{{ st.phone or '-' }}</div>
+                                    </td>
+                                    <td>
+                                        {% if st.banned %}
+                                            <span class="cyber-badge cyber-badge-red">🚫 В БАНЕ</span>
+                                        {% elif (st.sub and st.sub != 'none') or (st.tests_passed and st.tests_passed > 0) or (st.lessons_completed and st.lessons_completed > 0) %}
+                                            <span class="cyber-badge cyber-badge-green">🎓 УЧИТСЯ</span>
+                                        {% elif st.step == 'awaiting_payment' %}
+                                            <span class="cyber-badge cyber-badge-orange">⏳ ОЖИДАЕТ ОПЛАТЫ</span>
+                                        {% else %}
+                                            <span class="cyber-badge" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;">📋 ПРИШЁЛ</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="min-width: 170px;">
+                                        <div style="display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 700; color: #0f172a; margin-bottom: 3px;">
+                                            <span>{{ st.progress_percent or 0 }}%</span>
+                                            <span>📹 {{ st.lessons_completed or 0 }}/{{ total_platform_lessons }} ур. · ⭐ {{ st.rating_points or 0 }} XP</span>
+                                        </div>
+                                        <div style="height: 6px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                                            <div style="width: {{ st.progress_percent or 0 }}%; height: 100%; background: linear-gradient(90deg, #2563eb, #10b981);"></div>
+                                        </div>
+                                        <div style="font-size: 0.7rem; color: #64748b; margin-top: 2px;">Тестов сдано: {{ st.tests_passed or 0 }}</div>
+                                    </td>
+                                    <td>
+                                        {% if st.sub and st.sub != 'none' %}
+                                            <strong style="color: #059669;">{{ st.sub | upper }}</strong>
+                                        {% else %}
+                                            <span style="color: var(--text-muted);">Нет тарифа</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if not st.sub or st.sub == 'none' %}
+                                        <form action="/grant_access" method="POST" style="margin: 0;">
+                                            <input type="hidden" name="user_id" value="{{ st.id }}">
+                                            <input type="hidden" name="action" value="standard">
+                                            <button type="submit" class="btn-cyber-action" style="padding: 0.28rem 0.6rem;">✅ Зачислить (60k)</button>
                                         </form>
+                                        {% else %}
+                                            <span style="color: #16a34a; font-size: 0.78rem; font-weight: 700;">Активен</span>
+                                        {% endif %}
                                     </td>
                                 </tr>
                                 {% else %}
                                 <tr>
-                                    <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Школы пока не добавлены.</td>
+                                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.2rem;">В этой школе пока нет учеников.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 2.5rem; background: #f8fafc; border-radius: 12px; color: var(--text-muted);">
+                    Школы пока не добавлены. Создайте первую школу в форме выше.
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if unassigned_users and unassigned_users|length > 0 %}
+            <div style="margin-top: 2rem; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 12px; padding: 1.2rem;">
+                <h4 style="color: #0f172a; font-size: 0.95rem; font-weight: 800; margin-bottom: 0.8rem;">📌 Ученики без привязки к школе ({{ unassigned_users|length }}) — распределить по школам:</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    {% for u in unassigned_users %}
+                    <form action="/admin/assign_student_school" method="POST" style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; background: #fff; padding: 0.55rem 0.8rem; border-radius: 8px; border: 1px solid #e2e8f0; margin: 0;">
+                        <input type="hidden" name="user_id" value="{{ u.id }}">
+                        <strong style="color: #0f172a; min-width: 160px;">{{ u.name }}</strong>
+                        <span style="color: #64748b; font-size: 0.82rem; min-width: 120px;">{{ u.phone or '-' }}</span>
+                        <select name="school_id" class="cyber-select" required style="flex: 1; min-width: 200px;">
+                            {% for s in schools_list %}
+                            <option value="{{ s.id }}">Школа №{{ s.school_number }}: {{ s.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn-cyber-action" style="padding: 0.35rem 0.8rem;">Перенести в школу</button>
+                    </form>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Email SMTP Settings & Verification Codes Section -->
+        <div class="data-section-cyber" id="email-settings" style="border-color: rgba(217, 119, 6, 0.35);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h3 style="margin: 0; color: #0f172a;">📧 Почта Отправки Кодов (yuksakacademy644@gmail.com)</h3>
+                    <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0.3rem 0 0;">Отправка 6-значных кодов подтверждения при регистрации и восстановлении пароля.</p>
+                </div>
+                {% if smtp_configured %}
+                    <span class="cyber-badge cyber-badge-green" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">✅ Gmail SMTP Подключен</span>
+                {% else %}
+                    <span class="cyber-badge cyber-badge-orange" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">⚠️ Введите пароль приложения Gmail</span>
+                {% endif %}
+            </div>
+
+            <div style="display: flex; gap: 1.8rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                <div style="flex: 1; min-width: 310px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 1.4rem;">
+                    <h4 style="color: #d97706; font-weight: 800; margin-bottom: 0.8rem;">🔐 Настройка Gmail App Password</h4>
+                    <p style="font-size: 0.8rem; color: #475569; margin-bottom: 1rem; line-height: 1.5;">
+                        Для реальной отправки писем с <strong>{{ smtp_email }}</strong>: откройте Google Аккаунт → <em>Безопасность</em> → <em>Двухэтапная аутентификация</em> → <em>Пароли приложений</em> (App Passwords), создайте пароль из 16 букв и вставьте сюда:
+                    </p>
+                    <form action="/admin/save_smtp_settings" method="POST">
+                        <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem;">ПОЧТА ОТПРАВИТЕЛЯ:</label>
+                        <input type="email" name="smtp_email" value="{{ smtp_email }}" required class="cyber-input">
+                        <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem;">ПАРОЛЬ ПРИЛОЖЕНИЯ GMAIL (16 символов):</label>
+                        <input type="password" name="smtp_password" placeholder="{{ '•••••••••••• (сохранён, введите для замены)' if smtp_configured else 'xxxx xxxx xxxx xxxx' }}" class="cyber-input">
+                        <button type="submit" class="btn-cyber-primary" style="width: 100%;">💾 СОХРАНИТЬ НАСТРОЙКИ ПОЧТЫ</button>
+                    </form>
+                    <form action="/admin/test_email" method="POST" style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                        <input type="email" name="test_email" placeholder="Тестовый email получателя..." required class="cyber-input" style="margin-bottom: 0; flex: 1;">
+                        <button type="submit" class="btn-cyber-outline" style="padding: 0.5rem 0.9rem;">✉️ Тест</button>
+                    </form>
+                </div>
+
+                <div style="flex: 1.5; min-width: 320px;">
+                    <h4 style="color: #0f172a; font-weight: 800; margin-bottom: 0.8rem;">🔑 Журнал кодов (Регистрация & Сброс пароля)</h4>
+                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                        <table class="cyber-table">
+                            <thead>
+                                <tr>
+                                    <th>Время</th>
+                                    <th>Email ученика</th>
+                                    <th>Тип</th>
+                                    <th>Код</th>
+                                    <th>Письмо</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ec in recent_email_codes %}
+                                <tr>
+                                    <td style="font-size: 0.75rem; color: #64748b;">{{ ec.created_at }}</td>
+                                    <td><strong style="color: #0f172a;">{{ ec.email }}</strong></td>
+                                    <td>
+                                        {% if ec.purpose == 'register' %}
+                                            <span class="cyber-badge cyber-badge-green">Регистрация</span>
+                                        {% else %}
+                                            <span class="cyber-badge cyber-badge-orange">Сброс пароля</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong style="font-family: var(--font-mono); font-size: 1rem; color: #2563eb; letter-spacing: 2px;">{{ ec.code }}</strong></td>
+                                    <td>
+                                        {% if ec.sent_ok %}
+                                            <span style="color: #16a34a; font-weight: 700; font-size: 0.78rem;">✅ Отправлено</span>
+                                        {% else %}
+                                            <span style="color: #d97706; font-weight: 700; font-size: 0.75rem;" title="{{ ec.error_msg }}">⚠️ Не отправлено</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if ec.used %}
+                                            <span style="color: #16a34a; font-size: 0.78rem;">Использован</span>
+                                        {% else %}
+                                            <span style="color: #2563eb; font-size: 0.78rem; font-weight: 700;">Активен</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Коды ещё не запрашивались.</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -1043,7 +1402,7 @@
                                         <form action="/grant_access" method="POST" style="margin: 0;">
                                             <input type="hidden" name="user_id" value="{{ u.id }}">
                                             <input type="hidden" name="action" value="{{ u.selected_tariff or 'standard' }}">
-                                            <button type="submit" class="btn-cyber-action">✅ Принять (50k UZS)</button>
+                                            <button type="submit" class="btn-cyber-action">✅ Принять (60k UZS)</button>
                                         </form>
                                         <form action="/grant_access" method="POST" style="margin: 0;">
                                             <input type="hidden" name="user_id" value="{{ u.id }}">
@@ -1158,7 +1517,7 @@
                                     <form action="/grant_access" method="POST" style="display: flex; gap: 0.5rem; align-items: center; margin: 0;">
                                         <input type="hidden" name="user_id" value="{{ u.id }}">
                                         <select name="action" class="cyber-select">
-                                            <option value="standard">🎓 Обучение (50k UZS)</option>
+                                            <option value="standard">🎓 Обучение (60k UZS + Ноутбук)</option>
                                             <option value="russian_test">📝 Тест русского (20k UZS)</option>
                                         </select>
                                         <button type="submit" class="btn-cyber-action" style="padding: 0.4rem 0.6rem;">Выдать</button>
@@ -1194,6 +1553,46 @@
             const subData = {{ chart_sub_data | tojson }};
             const revData = {{ chart_rev_data | tojson }};
             const hackerLogsCount = {{ hacker_logs | length }};
+            const schoolsChartData = {{ schools_chart_data | tojson }};
+
+            // Chart 0: Schools Comparison (Arrived vs Studying per separated school)
+            const ctxSchools = document.getElementById('chart-schools-stats');
+            if (ctxSchools && schoolsChartData && schoolsChartData.labels) {
+                new Chart(ctxSchools, {
+                    type: 'bar',
+                    data: {
+                        labels: schoolsChartData.labels,
+                        datasets: [
+                            {
+                                label: 'Пришло учеников',
+                                data: schoolsChartData.arrived,
+                                backgroundColor: 'rgba(37, 99, 235, 0.75)',
+                                borderColor: '#2563eb',
+                                borderWidth: 1,
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Сейчас учится',
+                                data: schoolsChartData.studying,
+                                backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                                borderColor: '#10b981',
+                                borderWidth: 1,
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: { ticks: { color: '#334155', font: { size: 11 } }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#334155' }, grid: { color: '#e2e8f0' } }
+                        },
+                        plugins: {
+                            legend: { labels: { color: '#0f172a', font: { weight: 'bold', size: 12 } } }
+                        }
+                    }
+                });
+            }
 
             // Chart 1: Subscriptions Doughnut Chart
             const ctxSub = document.getElementById('chart-subscriptions');
@@ -1201,18 +1600,18 @@
                 new Chart(ctxSub, {
                     type: 'doughnut',
                     data: {
-                        labels: ['Standard (60k)', 'Platinum (120k)', 'VIP (2M)', 'Без тарифа'],
+                        labels: ['Активные курсы (60k)', 'Ожидают оплаты', 'Без тарифа'],
                         datasets: [{
                             data: subData,
-                            backgroundColor: ['#00ff66', '#00e5ff', '#ffd700', '#555566'],
-                            borderColor: '#020204',
+                            backgroundColor: ['#10b981', '#f59e0b', '#94a3b8'],
+                            borderColor: '#ffffff',
                             borderWidth: 2
                         }]
                     },
                     options: {
                         responsive: true,
                         plugins: {
-                            legend: { labels: { color: '#ffffff', font: { family: 'monospace', size: 11 } } }
+                            legend: { labels: { color: '#0f172a', font: { size: 12 } } }
                         }
                     }
                 });
@@ -1224,23 +1623,24 @@
                 new Chart(ctxRev, {
                     type: 'bar',
                     data: {
-                        labels: ['Standard', 'Platinum', 'VIP'],
+                        labels: ['Курсы (60k + Ноутбук)', 'Тест русского (20k)'],
                         datasets: [{
                             label: 'Доход (UZS)',
                             data: revData,
-                            backgroundColor: ['rgba(0, 255, 102, 0.6)', 'rgba(0, 229, 255, 0.6)', 'rgba(255, 215, 0, 0.6)'],
-                            borderColor: ['#00ff66', '#00e5ff', '#ffd700'],
-                            borderWidth: 1
+                            backgroundColor: ['rgba(37, 99, 235, 0.75)', 'rgba(168, 85, 247, 0.75)'],
+                            borderColor: ['#2563eb', '#a855f7'],
+                            borderWidth: 1,
+                            borderRadius: 6
                         }]
                     },
                     options: {
                         responsive: true,
                         scales: {
-                            x: { ticks: { color: '#fff', font: { family: 'monospace' } }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                            y: { ticks: { color: '#fff', font: { family: 'monospace' } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                            x: { ticks: { color: '#334155' }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { color: '#334155' }, grid: { color: '#e2e8f0' } }
                         },
                         plugins: {
-                            legend: { labels: { color: '#ffffff', font: { family: 'monospace' } } }
+                            legend: { labels: { color: '#0f172a' } }
                         }
                     }
                 });
@@ -1256,8 +1656,8 @@
                         datasets: [{
                             label: 'Заблокированные DOS / Хакер атаки',
                             data: [0, 1, 0, 2, 1, 0, hackerLogsCount],
-                            borderColor: '#ff0055',
-                            backgroundColor: 'rgba(255, 0, 85, 0.15)',
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.15)',
                             fill: true,
                             tension: 0.3
                         }]
@@ -1265,11 +1665,11 @@
                     options: {
                         responsive: true,
                         scales: {
-                            x: { ticks: { color: '#fff', font: { family: 'monospace' } }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                            y: { ticks: { color: '#fff', font: { family: 'monospace' } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                            x: { ticks: { color: '#334155' }, grid: { color: '#f1f5f9' } },
+                            y: { beginAtZero: true, ticks: { color: '#334155' }, grid: { color: '#e2e8f0' } }
                         },
                         plugins: {
-                            legend: { labels: { color: '#ffffff', font: { family: 'monospace' } } }
+                            legend: { labels: { color: '#0f172a' } }
                         }
                     }
                 });

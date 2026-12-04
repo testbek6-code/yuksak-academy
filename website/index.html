@@ -110,7 +110,7 @@
             <!-- Modern Course Cards Grid (2x2 responsive) -->
             <div class="grid-2" id="dynamic-courses-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 2.2rem;">
 
-                <!-- Course 1: Russian Language (50,000 UZS) -->
+                <!-- Course 1: Russian Language (60,000 UZS) -->
                 <div class="course-card-v3" id="course-card-lang" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; transition: transform 0.25s, box-shadow 0.25s;">
                     <!-- Cover Image Header -->
                     <div class="course-header-v3" style="height: 190px; background-image: url('https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&q=80&w=800'); background-size: cover; background-position: center; position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 1.2rem;">
@@ -119,8 +119,9 @@
                             <span style="background: #2563eb; color: #fff; padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px;">🇷🇺 РУССКИЙ ЯЗЫК</span>
                             <span style="background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); color: #fff; padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.75rem; font-family: var(--font-mono); font-weight: 700;">MOD_01</span>
                         </div>
-                        <div style="position: relative; z-index: 2;">
+                        <div style="position: relative; z-index: 2; display: flex; gap: 0.4rem; flex-wrap: wrap;">
                             <span style="background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px;">⚡ Noldan C1 Darajagacha</span>
+                            <span style="background: rgba(16, 185, 129, 0.9); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 6px;" data-ru="💻 + Ноутбук" data-uz="💻 + Noutbuk" data-en="💻 + Laptop">💻 + Ноутбук</span>
                         </div>
                     </div>
                     <!-- Body -->
@@ -130,19 +131,23 @@
                                 📹 <span id="cnt-lang">1 видеоурок готов</span>
                             </span>
                             <div style="text-align: right;">
-                                <span style="font-size: 1.35rem; font-weight: 900; color: #0f172a;">50,000</span>
+                                <span class="course-price-val" style="font-size: 1.35rem; font-weight: 900; color: #0f172a;">60,000</span>
                                 <span style="font-size: 0.8rem; font-weight: 700; color: #64748b;">UZS</span>
                             </div>
                         </div>
                         <h4 style="margin: 0 0 0.6rem; font-size: 1.35rem; font-weight: 800; color: #0f172a;" data-ru="Курс русского языка (A1-C1)" data-uz="Rus Tili Kursi (A1-C1)">Курс русского языка (A1-C1)</h4>
-                        <p style="color: #64748b; font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.4rem; min-height: 48px;" data-ru="Свободный разговорный русский язык, правила грамматики, правильное произношение и деловой этикет общения." data-uz="Erkin so'zlashuv, zamonaviy grammatika qoidalari, to'g'ri talaffuz va ishbilarmonlik rus tili muloqoti.">
+                        <p style="color: #64748b; font-size: 0.92rem; line-height: 1.6; margin-bottom: 0.9rem; min-height: 48px;" data-ru="Свободный разговорный русский язык, правила грамматики, правильное произношение и деловой этикет общения." data-uz="Erkin so'zlashuv, zamonaviy grammatika qoidalari, to'g'ri talaffuz va ishbilarmonlik rus tili muloqoti.">
                             Свободный разговорный русский язык, правила грамматики, правильное произношение и деловой этикет общения.
                         </p>
+                        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.9rem;" data-ru="💻 Пользование ноутбуком включено в стоимость (60,000 сум)" data-uz="💻 Noutbukdan foydalanish narx ichiga kiritilgan (60,000 so'm)" data-en="💻 Laptop usage included (60,000 UZS)">
+                            💻 Пользование ноутбуком включено в стоимость (60,000 сум)
+                        </div>
+                        <div id="lessons-preview-lang" style="margin-bottom: 1rem;"></div>
                         <div style="margin-top: auto; margin-bottom: 1.2rem;">
                             <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
                                 <button onclick="openCoursePlayer('lang')" class="btn-cyber-primary" style="padding: 0.75rem 1.2rem; font-size: 0.88rem; font-weight: 800; background: linear-gradient(135deg, #2563eb, #1d4ed8); border-radius: 10px; box-shadow: 0 4px 15px rgba(37,99,235,0.25);" data-ru="▶️ СМОТРЕТЬ УРОКИ" data-uz="▶️ DARSLARNI KO'RISH">▶️ СМОТРЕТЬ УРОКИ</button>
                                 <button onclick="startFinalExam('lang')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #cbd5e1; border-radius: 10px; font-weight: 700;" data-ru="🎓 ИТОГОВЫЙ ТЕСТ (300 XP)" data-uz="🎓 YAKUNIY TEST (300 XP)">🎓 ИТОГОВЫЙ ТЕСТ (300 XP)</button>
-                                <button onclick="openPaymentModal('lang')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #2563eb; color: #2563eb; border-radius: 10px; font-weight: 800;" data-ru="💳 КУПИТЬ (50k)" data-uz="💳 SOTIB OLISH (50k)">💳 КУПИТЬ (50k)</button>
+                                <button onclick="openPaymentModal('lang')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #2563eb; color: #2563eb; border-radius: 10px; font-weight: 800;" data-ru="💳 КУПИТЬ (60k)" data-uz="💳 SOTIB OLISH (60k)">💳 КУПИТЬ (60k)</button>
                             </div>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 1rem; font-size: 0.82rem;">
@@ -155,7 +160,7 @@
                     </div>
                 </div>
 
-                <!-- Course 2: Graphic Design & AI (65,000 UZS) -->
+                <!-- Course 2: Graphic Design & AI (60,000 UZS) -->
                 <div class="course-card-v3" id="course-card-design" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; transition: transform 0.25s, box-shadow 0.25s;">
                     <!-- Cover Image Header -->
                     <div class="course-header-v3" style="height: 190px; background-image: url('assets/yuksak_academy_course_accounting_new_1778757408226.png'); background-size: cover; background-position: center; position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 1.2rem;">
@@ -164,8 +169,9 @@
                             <span style="background: #06b6d4; color: #fff; padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px;">🎨 ДИЗАЙН & ИИ</span>
                             <span style="background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); color: #fff; padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.75rem; font-family: var(--font-mono); font-weight: 700;">MOD_02</span>
                         </div>
-                        <div style="position: relative; z-index: 2;">
+                        <div style="position: relative; z-index: 2; display: flex; gap: 0.4rem; flex-wrap: wrap;">
                             <span style="background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px;">✨ Midjourney & Figma UI/UX</span>
+                            <span style="background: rgba(16, 185, 129, 0.9); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 6px;" data-ru="💻 + Ноутбук" data-uz="💻 + Noutbuk" data-en="💻 + Laptop">💻 + Ноутбук</span>
                         </div>
                     </div>
                     <!-- Body -->
@@ -175,19 +181,23 @@
                                 📹 <span id="cnt-design">Видеоуроки доступны</span>
                             </span>
                             <div style="text-align: right;">
-                                <span style="font-size: 1.35rem; font-weight: 900; color: #0f172a;">65,000</span>
+                                <span class="course-price-val" style="font-size: 1.35rem; font-weight: 900; color: #0f172a;">60,000</span>
                                 <span style="font-size: 0.8rem; font-weight: 700; color: #64748b;">UZS</span>
                             </div>
                         </div>
                         <h4 style="margin: 0 0 0.6rem; font-size: 1.35rem; font-weight: 800; color: #0f172a;" data-ru="Графический дизайн & ИИ" data-uz="Grafik Dizayn & AI">Графический дизайн & ИИ</h4>
-                        <p style="color: #64748b; font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.4rem; min-height: 48px;" data-ru="Генерация артов через Midjourney & DALL-E, профессиональный UX/UI веб-дизайн в Figma и брендинг." data-uz="Midjourney va DALL-E orqali vizuallar yaratish, Figma-da professional UX/UI dizayn, logotiplar va brending.">
+                        <p style="color: #64748b; font-size: 0.92rem; line-height: 1.6; margin-bottom: 0.9rem; min-height: 48px;" data-ru="Генерация артов через Midjourney & DALL-E, профессиональный UX/UI веб-дизайн в Figma и брендинг." data-uz="Midjourney va DALL-E orqali vizuallar yaratish, Figma-da professional UX/UI dizayn, logotiplar va brending.">
                             Генерация артов через Midjourney & DALL-E, профессиональный UX/UI веб-дизайн в Figma и брендинг.
                         </p>
+                        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.9rem;" data-ru="💻 Пользование ноутбуком включено в стоимость (60,000 сум)" data-uz="💻 Noutbukdan foydalanish narx ichiga kiritilgan (60,000 so'm)" data-en="💻 Laptop usage included (60,000 UZS)">
+                            💻 Пользование ноутбуком включено в стоимость (60,000 сум)
+                        </div>
+                        <div id="lessons-preview-design" style="margin-bottom: 1rem;"></div>
                         <div style="margin-top: auto; margin-bottom: 1.2rem;">
                             <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
                                 <button onclick="openCoursePlayer('design')" class="btn-cyber-primary" style="padding: 0.75rem 1.2rem; font-size: 0.88rem; font-weight: 800; background: linear-gradient(135deg, #0891b2, #0e7490); border-radius: 10px; box-shadow: 0 4px 15px rgba(8,145,178,0.25);" data-ru="▶️ СМОТРЕТЬ УРОКИ" data-uz="▶️ DARSLARGA KIRISH">▶️ СМОТРЕТЬ УРОКИ</button>
                                 <button onclick="startFinalExam('design')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #cbd5e1; border-radius: 10px; font-weight: 700;" data-ru="🎓 ИТОГОВЫЙ ТЕСТ (300 XP)" data-uz="🎓 YAKUNIY TEST (300 XP)">🎓 ИТОГОВЫЙ ТЕСТ (300 XP)</button>
-                                <button onclick="openPaymentModal('design')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #0891b2; color: #0891b2; border-radius: 10px; font-weight: 800;" data-ru="💳 КУПИТЬ (65k)" data-uz="💳 SOTIB OLISH (65k)">💳 КУПИТЬ (65k)</button>
+                                <button onclick="openPaymentModal('design')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #0891b2; color: #0891b2; border-radius: 10px; font-weight: 800;" data-ru="💳 КУПИТЬ (60k)" data-uz="💳 SOTIB OLISH (60k)">💳 КУПИТЬ (60k)</button>
                             </div>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 1rem; font-size: 0.82rem;">
@@ -200,7 +210,7 @@
                     </div>
                 </div>
 
-                <!-- Course 3: Telegram Bots (85,000 UZS) -->
+                <!-- Course 3: Telegram Bots (60,000 UZS) -->
                 <div class="course-card-v3" id="course-card-prog" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; transition: transform 0.25s, box-shadow 0.25s;">
                     <!-- Cover Image Header -->
                     <div class="course-header-v3" style="height: 190px; background-image: url('assets/yuksak_academy_course_programming_new_1778757384924.png'); background-size: cover; background-position: center; position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 1.2rem;">
@@ -209,8 +219,9 @@
                             <span style="background: #7c3aed; color: #fff; padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px;">🤖 TELEGRAM & PYTHON</span>
                             <span style="background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); color: #fff; padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.75rem; font-family: var(--font-mono); font-weight: 700;">MOD_03</span>
                         </div>
-                        <div style="position: relative; z-index: 2;">
+                        <div style="position: relative; z-index: 2; display: flex; gap: 0.4rem; flex-wrap: wrap;">
                             <span style="background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px;">🚀 Aiogram, SQL & API</span>
+                            <span style="background: rgba(16, 185, 129, 0.9); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 6px;" data-ru="💻 + Ноутбук" data-uz="💻 + Noutbuk" data-en="💻 + Laptop">💻 + Ноутбук</span>
                         </div>
                     </div>
                     <!-- Body -->
@@ -220,19 +231,23 @@
                                 📹 <span id="cnt-prog">Видеоуроки доступны</span>
                             </span>
                             <div style="text-align: right;">
-                                <span style="font-size: 1.35rem; font-weight: 900; color: #0f172a;">85,000</span>
+                                <span class="course-price-val" style="font-size: 1.35rem; font-weight: 900; color: #0f172a;">60,000</span>
                                 <span style="font-size: 0.8rem; font-weight: 700; color: #64748b;">UZS</span>
                             </div>
                         </div>
                         <h4 style="margin: 0 0 0.6rem; font-size: 1.35rem; font-weight: 800; color: #0f172a;" data-ru="Создание Telegram ботов" data-uz="Telegram Botlar Yaratish">Создание Telegram ботов</h4>
-                        <p style="color: #64748b; font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.4rem; min-height: 48px;" data-ru="Разработка коммерческих ботов на Python (Aiogram & Telebot), интеграция баз данных, платежей и ИИ." data-uz="Python (Aiogram & Telebot) orqali tijoriy botlar yaratish, ma'lumotlar bazasi, to'lovlar va AI integratsiyasi.">
+                        <p style="color: #64748b; font-size: 0.92rem; line-height: 1.6; margin-bottom: 0.9rem; min-height: 48px;" data-ru="Разработка коммерческих ботов на Python (Aiogram & Telebot), интеграция баз данных, платежей и ИИ." data-uz="Python (Aiogram & Telebot) orqali tijoriy botlar yaratish, ma'lumotlar bazasi, to'lovlar va AI integratsiyasi.">
                             Разработка коммерческих ботов на Python (Aiogram & Telebot), интеграция баз данных, платежей и ИИ.
                         </p>
+                        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.9rem;" data-ru="💻 Пользование ноутбуком включено в стоимость (60,000 сум)" data-uz="💻 Noutbukdan foydalanish narx ichiga kiritilgan (60,000 so'm)" data-en="💻 Laptop usage included (60,000 UZS)">
+                            💻 Пользование ноутбуком включено в стоимость (60,000 сум)
+                        </div>
+                        <div id="lessons-preview-prog" style="margin-bottom: 1rem;"></div>
                         <div style="margin-top: auto; margin-bottom: 1.2rem;">
                             <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
                                 <button onclick="openCoursePlayer('prog')" class="btn-cyber-primary" style="padding: 0.75rem 1.2rem; font-size: 0.88rem; font-weight: 800; background: linear-gradient(135deg, #7c3aed, #6d28d9); border-radius: 10px; box-shadow: 0 4px 15px rgba(124,58,237,0.25);" data-ru="▶️ СМОТРЕТЬ УРОКИ" data-uz="▶️ DARSLARGA KIRISH">▶️ СМОТРЕТЬ УРОКИ</button>
                                 <button onclick="startFinalExam('prog')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #cbd5e1; border-radius: 10px; font-weight: 700;" data-ru="🎓 ИТОГОВЫЙ ТЕСТ (300 XP)" data-uz="🎓 YAKUNIY TEST (300 XP)">🎓 ИТОГОВЫЙ ТЕСТ (300 XP)</button>
-                                <button onclick="openPaymentModal('prog')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #7c3aed; color: #7c3aed; border-radius: 10px; font-weight: 800;" data-ru="💳 КУПИТЬ (85k)" data-uz="💳 SOTIB OLISH (85k)">💳 КУПИТЬ (85k)</button>
+                                <button onclick="openPaymentModal('prog')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #7c3aed; color: #7c3aed; border-radius: 10px; font-weight: 800;" data-ru="💳 КУПИТЬ (60k)" data-uz="💳 SOTIB OLISH (60k)">💳 КУПИТЬ (60k)</button>
                             </div>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 1rem; font-size: 0.82rem;">
@@ -245,7 +260,7 @@
                     </div>
                 </div>
 
-                <!-- Course 4: SolidWorks 3D Modeling (95,000 UZS) -->
+                <!-- Course 4: SolidWorks 3D Modeling (60,000 UZS) -->
                 <div class="course-card-v3" id="course-card-3d" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; transition: transform 0.25s, box-shadow 0.25s;">
                     <!-- Cover Image Header -->
                     <div class="course-header-v3" style="height: 190px; background-image: url('assets/yuksak_academy_course_3d_modeling_1778756816898.png'); background-size: cover; background-position: center; position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 1.2rem;">
@@ -254,8 +269,9 @@
                             <span style="background: #ea580c; color: #fff; padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px;">🏗️ SOLIDWORKS 3D</span>
                             <span style="background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); color: #fff; padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.75rem; font-family: var(--font-mono); font-weight: 700;">MOD_04</span>
                         </div>
-                        <div style="position: relative; z-index: 2;">
+                        <div style="position: relative; z-index: 2; display: flex; gap: 0.4rem; flex-wrap: wrap;">
                             <span style="background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px;">⚙️ CAD & Injiniring</span>
+                            <span style="background: rgba(16, 185, 129, 0.9); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 6px;" data-ru="💻 + Ноутбук" data-uz="💻 + Noutbuk" data-en="💻 + Laptop">💻 + Ноутбук</span>
                         </div>
                     </div>
                     <!-- Body -->
@@ -265,18 +281,22 @@
                                 📹 <span id="cnt-3d">Видеоуроки доступны</span>
                             </span>
                             <div style="text-align: right;">
-                                <span style="font-size: 1.35rem; font-weight: 900; color: #0f172a;">95,000</span>
+                                <span class="course-price-val" style="font-size: 1.35rem; font-weight: 900; color: #0f172a;">60,000</span>
                                 <span style="font-size: 0.8rem; font-weight: 700; color: #64748b;">UZS</span>
                             </div>
                         </div>
                         <h4 style="margin: 0 0 0.6rem; font-size: 1.35rem; font-weight: 800; color: #0f172a;" data-ru="SolidWorks 3D Моделирование" data-uz="SolidWorks 3D Modellashtirish">SolidWorks 3D Моделирование</h4>
-                        <p style="color: #64748b; font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.4rem; min-height: 48px;" data-ru="Инженерное 3D проектирование, создание сложных сборок, деталей и чертежей в SolidWorks." data-uz="SolidWorks dasturida professional 3D detallar, muhandislik chizmalari va yig'ish loyihalari.">
+                        <p style="color: #64748b; font-size: 0.92rem; line-height: 1.6; margin-bottom: 0.9rem; min-height: 48px;" data-ru="Инженерное 3D проектирование, создание сложных сборок, деталей и чертежей в SolidWorks." data-uz="SolidWorks dasturida professional 3D detallar, muhandislik chizmalari va yig'ish loyihalari.">
                             Инженерное 3D проектирование, создание сложных сборок, деталей и чертежей в SolidWorks.
                         </p>
+                        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.9rem;" data-ru="💻 Пользование ноутбуком включено в стоимость (60,000 сум)" data-uz="💻 Noutbukdan foydalanish narx ichiga kiritilgan (60,000 so'm)" data-en="💻 Laptop usage included (60,000 UZS)">
+                            💻 Пользование ноутбуком включено в стоимость (60,000 сум)
+                        </div>
+                        <div id="lessons-preview-3d" style="margin-bottom: 1rem;"></div>
                         <div style="margin-top: auto; margin-bottom: 1.2rem;">
                             <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
                                 <button onclick="openCoursePlayer('3d')" class="btn-cyber-primary" style="padding: 0.75rem 1.2rem; font-size: 0.88rem; font-weight: 800; background: linear-gradient(135deg, #ea580c, #c2410c); border-radius: 10px; box-shadow: 0 4px 15px rgba(234,88,12,0.25);" data-ru="▶️ СМОТРЕТЬ УРОКИ" data-uz="▶️ DARSLARGA KIRISH">▶️ СМОТРЕТЬ УРОКИ</button>
-                                <button onclick="openPaymentModal('3d')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #ea580c; color: #ea580c; border-radius: 10px; font-weight: 800;" data-ru="💳 КУПИТЬ (95k)" data-uz="💳 SOTIB OLISH (95k)">💳 КУПИТЬ (95k)</button>
+                                <button onclick="openPaymentModal('3d')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #ea580c; color: #ea580c; border-radius: 10px; font-weight: 800;" data-ru="💳 КУПИТЬ (60k)" data-uz="💳 SOTIB OLISH (60k)">💳 КУПИТЬ (60k)</button>
                             </div>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 1rem; font-size: 0.82rem;">
@@ -405,82 +425,82 @@
         </div>
     </section>
 
-        <!-- Pricing / Tariffs section (Ultra-Modern Distinct Pricing for Each Course) -->
+        <!-- Pricing / Tariffs section (Unified 60,000 UZS + Laptop Usage) -->
     <section id="pricing" style="padding: 7rem 0 6.5rem; background: #ffffff; border-top: 1px solid #e2e8f0;">
         <div class="container">
             <div class="section-title-wrap" style="text-align: center; margin-bottom: 3.5rem;">
                 <span class="section-tag" style="background: rgba(37, 99, 235, 0.08); color: #2563eb; padding: 0.35rem 0.9rem; border-radius: 30px; font-weight: 800; font-size: 0.82rem; letter-spacing: 1.5px;" data-ru="[ СТОИМОСТЬ ОБУЧЕНИЯ ]" data-uz="[ TA'LIM NARXLARI ]" data-en="[ COURSE PRICING ]">[ СТОИМОСТЬ ОБУЧЕНИЯ ]</span>
-                <h2 class="section-title" style="font-size: 2.6rem; font-weight: 900; color: #0f172a; margin-top: 0.8rem; letter-spacing: -0.5px;" data-ru="Отдельные Тарифы на Каждый Курс" data-uz="Har Bir Kurs Uchun Alohida Tariflar" data-en="Individual Course Tariffs">Отдельные Тарифы на Каждый Курс</h2>
-                <p style="color: #64748b; margin-top: 0.6rem; font-size: 1.1rem; max-width: 680px; margin-left: auto; margin-right: auto;" data-ru="Каждый курс оплачивается отдельно по персональному тарифу. ИИ-помощник включён бесплатно ко всем направлениям!" data-uz="Har bir kurs o'zining alohida tarifi bo'yicha to'lanadi. Sun'iy intellekt mentori esa barchaga mutlaqo bepul!">Каждый курс оплачивается отдельно по персональному тарифу. ИИ-помощник включён бесплатно ко всем направлениям!</p>
+                <h2 class="section-title" style="font-size: 2.6rem; font-weight: 900; color: #0f172a; margin-top: 0.8rem; letter-spacing: -0.5px;" data-ru="Все Курсы по 60,000 сум + Ноутбук" data-uz="Barcha Kurslar 60,000 so'm + Noutbuk" data-en="All Courses 60,000 UZS + Laptop">Все Курсы по 60,000 сум + Ноутбук</h2>
+                <p style="color: #64748b; margin-top: 0.6rem; font-size: 1.1rem; max-width: 720px; margin-left: auto; margin-right: auto;" data-ru="Единая доступная цена 60,000 сум на любой курс! В стоимость уже включено пользование ноутбуком и персональный ИИ-наставник 24/7." data-uz="Har bir kurs uchun yagona 60,000 so'm narx! Narx ichiga noutbukdan foydalanish va 24/7 shaxsiy AI-mentor kiritilgan.">Единая доступная цена 60,000 сум на любой курс! В стоимость уже включено пользование ноутбуком и персональный ИИ-наставник 24/7.</p>
             </div>
 
             <div class="tariff-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.6rem; margin: 0 auto;">
 
-                <!-- Tier 1: Russian Language (50,000 UZS) -->
+                <!-- Tier 1: Russian Language (60,000 UZS) -->
                 <div class="cyber-deck" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-top: 4px solid #2563eb; border-radius: 18px; padding: 2rem 1.5rem; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.04); transition: transform 0.25s, box-shadow 0.25s;">
                     <div class="cyber-deck-header" style="text-align: center; margin-bottom: 1.5rem;">
                         <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">🇷🇺</span>
                         <h3 data-ru="Русский язык" data-uz="Rus Tili Kursi" data-en="Russian Language" style="color: #0f172a; font-size: 1.25rem; font-weight: 800; margin: 0 0 0.8rem;">Русский язык</h3>
-                        <div class="amount" style="color: #2563eb; font-size: 2.1rem; font-weight: 900;">50,000 <span style="font-size: 0.85rem; color: #64748b; font-weight: 700;">UZS</span></div>
+                        <div class="amount" style="color: #2563eb; font-size: 2.1rem; font-weight: 900;">60,000 <span style="font-size: 0.85rem; color: #64748b; font-weight: 700;">UZS</span></div>
                     </div>
                     <ul class="cyber-deck-features" style="list-style: none; padding: 0; margin: 0 0 1.8rem; display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.88rem; color: #475569;">
                         <li data-ru="✓ Полный курс от A1 до C1" data-uz="✓ Noldan C1 gacha to'liq kurs">✓ Полный курс от A1 до C1</li>
                         <li data-ru="✓ Грамматика, падежи и диалоги" data-uz="✓ Grammatika, kelishiklar, so'zlashuv">✓ Грамматика, падежи и диалоги</li>
-                        <li data-ru="✓ Итоговый языковой экзамен" data-uz="✓ Yakuniy attestatsiya va sertifikat">✓ Итоговый языковой экзамен</li>
+                        <li data-ru="✓ 💻 Пользование ноутбуком включено" data-uz="✓ 💻 Noutbukdan foydalanish kiritilgan" style="color: #2563eb; font-weight: 700;">✓ 💻 Пользование ноутбуком включено</li>
                         <li data-ru="✓ 🤖 ИИ-наставник 24/7 БЕСПЛАТНО" data-uz="✓ 🤖 AI-mentor 24/7 BEPUL" style="color: #16a34a; font-weight: 700;">✓ 🤖 ИИ-наставник 24/7 БЕСПЛАТНО</li>
                     </ul>
-                    <button onclick="openPaymentModal('lang')" class="btn-cyber-primary" style="margin-top: auto; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none;" data-ru="КУПИТЬ КУРС (50k)" data-uz="KURSNI SOTIB OLISH (50k)">КУПИТЬ КУРС (50k)</button>
+                    <button onclick="openPaymentModal('lang')" class="btn-cyber-primary" style="margin-top: auto; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none;" data-ru="КУПИТЬ КУРС (60k)" data-uz="KURSNI SOTIB OLISH (60k)">КУПИТЬ КУРС (60k)</button>
                 </div>
 
-                <!-- Tier 2: Design & AI (65,000 UZS) -->
+                <!-- Tier 2: Design & AI (60,000 UZS) -->
                 <div class="cyber-deck" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-top: 4px solid #0891b2; border-radius: 18px; padding: 2rem 1.5rem; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.04); transition: transform 0.25s, box-shadow 0.25s;">
                     <div class="cyber-deck-header" style="text-align: center; margin-bottom: 1.5rem;">
                         <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">🎨</span>
                         <h3 data-ru="Дизайн & ИИ" data-uz="Dizayn & AI" data-en="Design & AI" style="color: #0f172a; font-size: 1.25rem; font-weight: 800; margin: 0 0 0.8rem;">Дизайн & ИИ</h3>
-                        <div class="amount" style="color: #0891b2; font-size: 2.1rem; font-weight: 900;">65,000 <span style="font-size: 0.85rem; color: #64748b; font-weight: 700;">UZS</span></div>
+                        <div class="amount" style="color: #0891b2; font-size: 2.1rem; font-weight: 900;">60,000 <span style="font-size: 0.85rem; color: #64748b; font-weight: 700;">UZS</span></div>
                     </div>
                     <ul class="cyber-deck-features" style="list-style: none; padding: 0; margin: 0 0 1.8rem; display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.88rem; color: #475569;">
                         <li data-ru="✓ Figma & Photoshop с нуля" data-uz="✓ Figma va Photoshop noldan">✓ Figma & Photoshop с нуля</li>
                         <li data-ru="✓ Midjourney & DALL-E генерация" data-uz="✓ Midjourney va DALL-E grafikasi">✓ Midjourney & DALL-E генерация</li>
-                        <li data-ru="✓ Выпускной экзамен и портфолио" data-uz="✓ Yakuniy attestatsiya va portfolio">✓ Выпускной экзамен и портфолио</li>
+                        <li data-ru="✓ 💻 Пользование ноутбуком включено" data-uz="✓ 💻 Noutbukdan foydalanish kiritilgan" style="color: #0891b2; font-weight: 700;">✓ 💻 Пользование ноутбуком включено</li>
                         <li data-ru="✓ 🤖 ИИ-наставник 24/7 БЕСПЛАТНО" data-uz="✓ 🤖 AI-mentor 24/7 BEPUL" style="color: #16a34a; font-weight: 700;">✓ 🤖 ИИ-наставник 24/7 БЕСПЛАТНО</li>
                     </ul>
-                    <button onclick="openPaymentModal('design')" class="btn-cyber-primary" style="margin-top: auto; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; background: linear-gradient(135deg, #0891b2, #0e7490); border: none;" data-ru="КУПИТЬ КУРС (65k)" data-uz="KURSNI SOTIB OLISH (65k)">КУПИТЬ КУРС (65k)</button>
+                    <button onclick="openPaymentModal('design')" class="btn-cyber-primary" style="margin-top: auto; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; background: linear-gradient(135deg, #0891b2, #0e7490); border: none;" data-ru="КУПИТЬ КУРС (60k)" data-uz="KURSNI SOTIB OLISH (60k)">КУПИТЬ КУРС (60k)</button>
                 </div>
 
-                <!-- Tier 3: Telegram Bots (85,000 UZS) -->
+                <!-- Tier 3: Telegram Bots (60,000 UZS) -->
                 <div class="cyber-deck" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-top: 4px solid #7c3aed; border-radius: 18px; padding: 2rem 1.5rem; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.04); transition: transform 0.25s, box-shadow 0.25s;">
                     <div class="cyber-deck-header" style="text-align: center; margin-bottom: 1.5rem;">
                         <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">🤖</span>
                         <h3 data-ru="Telegram Боты" data-uz="Telegram Botlar" data-en="Telegram Bots" style="color: #0f172a; font-size: 1.25rem; font-weight: 800; margin: 0 0 0.8rem;">Telegram Боты</h3>
-                        <div class="amount" style="color: #7c3aed; font-size: 2.1rem; font-weight: 900;">85,000 <span style="font-size: 0.85rem; color: #64748b; font-weight: 700;">UZS</span></div>
+                        <div class="amount" style="color: #7c3aed; font-size: 2.1rem; font-weight: 900;">60,000 <span style="font-size: 0.85rem; color: #64748b; font-weight: 700;">UZS</span></div>
                     </div>
                     <ul class="cyber-deck-features" style="list-style: none; padding: 0; margin: 0 0 1.8rem; display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.88rem; color: #475569;">
                         <li data-ru="✓ Полный курс по Telebot & Aiogram" data-uz="✓ Telebot & Aiogram to'liq kursi">✓ Полный курс по Telebot & Aiogram</li>
                         <li data-ru="✓ Базы данных, платежи и API" data-uz="✓ Ma'lumotlar bazasi, to'lovlar va API">✓ Базы данных, платежи и API</li>
-                        <li data-ru="✓ Выпускной экзамен и сертификат" data-uz="✓ Yakuniy attestatsiya va sertifikat">✓ Выпускной экзамен и сертификат</li>
+                        <li data-ru="✓ 💻 Пользование ноутбуком включено" data-uz="✓ 💻 Noutbukdan foydalanish kiritilgan" style="color: #7c3aed; font-weight: 700;">✓ 💻 Пользование ноутбуком включено</li>
                         <li data-ru="✓ 🤖 ИИ-наставник 24/7 БЕСПЛАТНО" data-uz="✓ 🤖 AI-mentor 24/7 BEPUL" style="color: #16a34a; font-weight: 700;">✓ 🤖 ИИ-наставник 24/7 БЕСПЛАТНО</li>
                     </ul>
-                    <button onclick="openPaymentModal('prog')" class="btn-cyber-primary" style="margin-top: auto; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; background: linear-gradient(135deg, #7c3aed, #6d28d9); border: none;" data-ru="КУПИТЬ КУРС (85k)" data-uz="KURSNI SOTIB OLISH (85k)">КУПИТЬ КУРС (85k)</button>
+                    <button onclick="openPaymentModal('prog')" class="btn-cyber-primary" style="margin-top: auto; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; background: linear-gradient(135deg, #7c3aed, #6d28d9); border: none;" data-ru="КУПИТЬ КУРС (60k)" data-uz="KURSNI SOTIB OLISH (60k)">КУПИТЬ КУРС (60k)</button>
                 </div>
 
-                <!-- Tier 4: SolidWorks 3D (95,000 UZS) -->
+                <!-- Tier 4: SolidWorks 3D (60,000 UZS) -->
                 <div class="cyber-deck" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-top: 4px solid #ea580c; border-radius: 18px; padding: 2rem 1.5rem; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.04); transition: transform 0.25s, box-shadow 0.25s;">
                     <div class="cyber-deck-header" style="text-align: center; margin-bottom: 1.5rem;">
                         <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">🏗️</span>
                         <h3 data-ru="3D SolidWorks" data-uz="3D SolidWorks" data-en="3D SolidWorks" style="color: #0f172a; font-size: 1.25rem; font-weight: 800; margin: 0 0 0.8rem;">3D SolidWorks</h3>
-                        <div class="amount" style="color: #ea580c; font-size: 2.1rem; font-weight: 900;">95,000 <span style="font-size: 0.85rem; color: #64748b; font-weight: 700;">UZS</span></div>
+                        <div class="amount" style="color: #ea580c; font-size: 2.1rem; font-weight: 900;">60,000 <span style="font-size: 0.85rem; color: #64748b; font-weight: 700;">UZS</span></div>
                     </div>
                     <ul class="cyber-deck-features" style="list-style: none; padding: 0; margin: 0 0 1.8rem; display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.88rem; color: #475569;">
                         <li data-ru="✓ Инженерное 3D моделирование" data-uz="✓ Professional 3D modellashtirish">✓ Инженерное 3D моделирование</li>
                         <li data-ru="✓ Сборка узлов и чертежи" data-uz="✓ Tugunlar yig'ish va muhandislik">✓ Сборка узлов и чертежи</li>
-                        <li data-ru="✓ Практические кейсы от инженера" data-uz="✓ Amaliy muhandislik loyihalari">✓ Практические кейсы от инженера</li>
+                        <li data-ru="✓ 💻 Пользование ноутбуком включено" data-uz="✓ 💻 Noutbukdan foydalanish kiritilgan" style="color: #ea580c; font-weight: 700;">✓ 💻 Пользование ноутбуком включено</li>
                         <li data-ru="✓ 🤖 ИИ-наставник 24/7 БЕСПЛАТНО" data-uz="✓ 🤖 AI-mentor 24/7 BEPUL" style="color: #16a34a; font-weight: 700;">✓ 🤖 ИИ-наставник 24/7 БЕСПЛАТНО</li>
                     </ul>
-                    <button onclick="openPaymentModal('3d')" class="btn-cyber-primary" style="margin-top: auto; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; background: linear-gradient(135deg, #ea580c, #c2410c); border: none;" data-ru="КУПИТЬ КУРС (95k)" data-uz="KURSNI SOTIB OLISH (95k)">КУПИТЬ КУРС (95k)</button>
+                    <button onclick="openPaymentModal('3d')" class="btn-cyber-primary" style="margin-top: auto; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; background: linear-gradient(135deg, #ea580c, #c2410c); border: none;" data-ru="КУПИТЬ КУРС (60k)" data-uz="KURSNI SOTIB OLISH (60k)">КУПИТЬ КУРС (60k)</button>
                 </div>
 
-                <!-- Tier 5: Driving License PDD (100,000 UZS) - Featured -->
+                <!-- Tier 5: Driving License PDD (60,000 UZS) - Featured -->
                 <div class="cyber-deck featured" style="background: #ffffff; border: 2.5px solid #2563eb; border-radius: 18px; padding: 2rem 1.5rem; display: flex; flex-direction: column; box-shadow: 0 15px 35px rgba(37, 99, 235, 0.15); position: relative; transition: transform 0.25s, box-shadow 0.25s;">
                     <div style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: #2563eb; color: #fff; padding: 0.3rem 1rem; border-radius: 20px; font-size: 0.72rem; font-weight: 900; letter-spacing: 1px; white-space: nowrap;">
                         🚗 ХИТ ПРОДАЖ / GAI IMTIHONI
@@ -488,15 +508,15 @@
                     <div class="cyber-deck-header" style="text-align: center; margin-bottom: 1.5rem; margin-top: 0.5rem;">
                         <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">🚗</span>
                         <h3 data-ru="Тесты на Права ПДД" data-uz="PDD Imtihon Testlari" data-en="Driving License PDD" style="color: #0f172a; font-size: 1.25rem; font-weight: 800; margin: 0 0 0.8rem;">Тесты на Права ПДД</h3>
-                        <div class="amount" style="color: #2563eb; font-size: 2.1rem; font-weight: 900;">100,000 <span style="font-size: 0.85rem; color: #64748b; font-weight: 700;">UZS</span></div>
+                        <div class="amount" style="color: #2563eb; font-size: 2.1rem; font-weight: 900;">60,000 <span style="font-size: 0.85rem; color: #64748b; font-weight: 700;">UZS</span></div>
                     </div>
                     <ul class="cyber-deck-features" style="list-style: none; padding: 0; margin: 0 0 1.8rem; display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.88rem; color: #475569;">
                         <li data-ru="✓ Все новые 1385 вопросов и 139 билетов" data-uz="✓ Barcha 1385 ta yangi savol va 139 bilet">✓ Все новые 1385 вопросов и 139 билетов</li>
                         <li data-ru="✓ ⚠️ Система «Работа над ошибками»" data-uz="✓ ⚠️ 'Xatolar ustida ishlash' tizimi">✓ ⚠️ Система «Работа над ошибками»</li>
-                        <li data-ru="✓ 🎓 Окончательный выпускной экзамен ГАИ" data-uz="✓ 🎓 Yakuniy rasmiy GAI imtihoni">✓ 🎓 Окончательный выпускной экзамен ГАИ</li>
+                        <li data-ru="✓ 💻 Пользование ноутбуком включено" data-uz="✓ 💻 Noutbukdan foydalanish kiritilgan" style="color: #2563eb; font-weight: 700;">✓ 💻 Пользование ноутбуком включено</li>
                         <li data-ru="✓ 🏆 Рейтинг среди автошкол Узбекистана" data-uz="✓ 🏆 O'zbekiston avtomaktablari reytingi">✓ 🏆 Рейтинг среди автошкол Узбекистана</li>
                     </ul>
-                    <button onclick="openPaymentModal('pdd')" class="btn-cyber-primary" style="margin-top: auto; padding: 0.85rem 1rem; border-radius: 10px; font-weight: 900; font-size: 0.95rem; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; box-shadow: 0 6px 20px rgba(37,99,235,0.35);" data-ru="🚗 КУПИТЬ ДОСТУП К ПДД (100k)" data-uz="🚗 PDD TESTLARINI SOTIB OLISH (100k)">🚗 КУПИТЬ ДОСТУП К ПДД (100k)</button>
+                    <button onclick="openPaymentModal('pdd')" class="btn-cyber-primary" style="margin-top: auto; padding: 0.85rem 1rem; border-radius: 10px; font-weight: 900; font-size: 0.95rem; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; box-shadow: 0 6px 20px rgba(37,99,235,0.35);" data-ru="🚗 КУПИТЬ ДОСТУП К ПДД (60k)" data-uz="🚗 PDD TESTLARINI SOTIB OLISH (60k)">🚗 КУПИТЬ ДОСТУП К ПДД (60k)</button>
                 </div>
 
             </div>
@@ -551,74 +571,152 @@
         </a>
     </div>
 
-    <!-- User Auth Modal (Register / Login) -->
+    <!-- User Auth Modal (Register / Login / Email Code / Password Recovery) -->
     <div id="auth-modal" class="cyber-modal">
-        <div class="cyber-modal-content">
+        <div class="cyber-modal-content" style="max-width: 540px;">
             <div class="cyber-modal-header">
-                <h3 id="auth-modal-title">🔑 SAYTGA KIRISH / RO'YXATDAN O'TISH</h3>
+                <h3 id="auth-modal-title" data-ru="🔑 ВХОД / РЕГИСТРАЦИЯ" data-uz="🔑 KIRISH / RO'YXATDAN O'TISH">🔑 ВХОД / РЕГИСТРАЦИЯ</h3>
                 <button class="cyber-modal-close" onclick="closeAuthModal()">&times;</button>
             </div>
-            <div class="cyber-modal-body">
-                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
-                    <button id="tab-login-btn" onclick="switchAuthTab('login')" class="btn-cyber-primary" style="flex: 1; padding: 0.6rem;">KIRISH (LOGIN)</button>
-                    <button id="tab-register-btn" onclick="switchAuthTab('register')" class="btn-cyber-outline" style="flex: 1; padding: 0.6rem;">RO'YXATDAN O'TISH</button>
+            <div class="cyber-modal-body" style="overflow-y: auto; max-height: 78vh;">
+                <div id="auth-tabs-row" style="display: flex; gap: 0.6rem; margin-bottom: 1.2rem; flex-wrap: wrap;">
+                    <button id="tab-login-btn" onclick="switchAuthTab('login')" class="btn-cyber-primary" style="flex: 1; padding: 0.6rem; font-size: 0.85rem;" data-ru="ВХОД" data-uz="KIRISH">ВХОД</button>
+                    <button id="tab-register-btn" onclick="switchAuthTab('register')" class="btn-cyber-outline" style="flex: 1; padding: 0.6rem; font-size: 0.85rem;" data-ru="РЕГИСТРАЦИЯ" data-uz="RO'YXATDAN O'TISH">РЕГИСТРАЦИЯ</button>
+                    <button id="tab-forgot-btn" onclick="switchAuthTab('forgot')" class="btn-cyber-outline" style="flex: 1; padding: 0.6rem; font-size: 0.8rem;" data-ru="🔑 ВОССТАНОВИТЬ" data-uz="🔑 PAROLNI TIKLASH">🔑 ВОССТАНОВИТЬ</button>
                 </div>
 
                 <!-- Form Login -->
                 <form id="auth-login-form" onsubmit="handleLoginSubmit(event)">
-                    <div style="margin-bottom: 1.2rem;">
-                        <label style="display: block; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 0.4rem; font-size: 0.85rem;">TELEFON RAQAM (yoki User ID):</label>
-                        <input type="text" id="login-phone" placeholder="+998901234567" required style="width: 100%; padding: 0.8rem; background: rgba(2, 2, 4, 0.8); border: 1px solid var(--primary); border-radius: 6px; color: #fff;">
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.35rem; font-size: 0.82rem;" data-ru="ПОЧТА (EMAIL) ИЛИ ТЕЛЕФОН:" data-uz="EMAIL YOKI TELEFON RAQAM:">ПОЧТА (EMAIL) ИЛИ ТЕЛЕФОН:</label>
+                        <input type="text" id="login-phone" placeholder="student@gmail.com или +998901234567" required style="width: 100%; padding: 0.75rem 0.9rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a;">
                     </div>
-                    <div style="margin-bottom: 1.5rem;">
-                        <label style="display: block; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 0.4rem; font-size: 0.85rem;">PAROL:</label>
-                        <input type="password" id="login-password" placeholder="••••••••" required style="width: 100%; padding: 0.8rem; background: rgba(2, 2, 4, 0.8); border: 1px solid var(--primary); border-radius: 6px; color: #fff;">
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.35rem; font-size: 0.82rem;" data-ru="ПАРОЛЬ:" data-uz="PAROL:">ПАРОЛЬ:</label>
+                        <input type="password" id="login-password" placeholder="••••••••" required style="width: 100%; padding: 0.75rem 0.9rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a;">
                     </div>
-                    <button type="submit" class="btn-cyber-primary">TIZIMGA KIRISH</button>
+                    <div style="text-align: right; margin-bottom: 1.2rem;">
+                        <button type="button" onclick="switchAuthTab('forgot')" style="background: none; border: none; color: #2563eb; font-weight: 700; font-size: 0.84rem; cursor: pointer; text-decoration: underline;" data-ru="Забыли пароль? Восстановить по почте →" data-uz="Parolni unutdingizmi? Email orqali tiklash →">Забыли пароль? Восстановить по почте →</button>
+                    </div>
+                    <button type="submit" class="btn-cyber-primary" data-ru="ВОЙТИ В ПЛАТФОРМУ" data-uz="TIZIMGA KIRISH">ВОЙТИ В ПЛАТФОРМУ</button>
                 </form>
 
-                <!-- Form Register -->
-                <form id="auth-register-form" onsubmit="handleRegisterSubmit(event)" style="display: none;">
-                    <div style="margin-bottom: 1rem;">
-                        <label style="display: block; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 0.4rem; font-size: 0.85rem;">ISMI-SHARIF (F.I.SH):</label>
-                        <input type="text" id="reg-name" placeholder="Abdulaziz Kamolov" required style="width: 100%; padding: 0.8rem; background: rgba(2, 2, 4, 0.8); border: 1px solid var(--primary); border-radius: 6px; color: #fff;">
+                <!-- Form Register (Step 1: Info + School + Email -> Step 2: 6-digit Code) -->
+                <form id="auth-register-form" onsubmit="handleRegisterStepSubmit(event)" style="display: none;">
+                    <div id="reg-step-1">
+                        <div style="margin-bottom: 0.85rem;">
+                            <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.3rem; font-size: 0.82rem;" data-ru="ИМЯ И ФАМИЛИЯ:" data-uz="ISMI-SHARIF (F.I.SH):">ИМЯ И ФАМИЛИЯ:</label>
+                            <input type="text" id="reg-name" placeholder="Иван Иванов / Abdulaziz Kamolov" required style="width: 100%; padding: 0.7rem 0.9rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a;">
+                        </div>
+
+                        <div style="margin-bottom: 0.85rem;">
+                            <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.3rem; font-size: 0.82rem;" data-ru="ВЫБЕРИТЕ ШКОЛУ (или добавьте свою):" data-uz="MAKTABINGIZNI TANLANG (yoki qo'shing):">ВЫБЕРИТЕ ШКОЛУ (или добавьте свою):</label>
+                            <select id="reg-school" onchange="toggleCustomSchoolInput()" style="width: 100%; padding: 0.7rem 0.9rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a; margin-bottom: 0.45rem;">
+                                <option value="">-- Выберите школу / Автошколу --</option>
+                            </select>
+                            <button type="button" onclick="toggleCustomSchoolMode()" id="btn-toggle-custom-school" style="background: #eff6ff; border: 1px dashed #2563eb; color: #2563eb; border-radius: 6px; padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; cursor: pointer;">➕ Добавить свою школу (если нет в списке)</button>
+                        </div>
+
+                        <div id="reg-new-school-box" style="display: none; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 0.85rem; margin-bottom: 0.85rem;">
+                            <div style="font-size: 0.78rem; font-weight: 800; color: #166534; margin-bottom: 0.5rem;">🏫 НОВАЯ ШКОЛА (вы попадёте прямо в неё в админке):</div>
+                            <input type="text" id="reg-new-school-name" placeholder="Название школы (например: Школа №5)" style="width: 100%; padding: 0.65rem 0.8rem; background: #ffffff; border: 1px solid #86efac; border-radius: 6px; color: #0f172a; margin-bottom: 0.5rem;">
+                            <input type="text" id="reg-new-school-city" placeholder="Город / Район (например: Ташкент)" style="width: 100%; padding: 0.65rem 0.8rem; background: #ffffff; border: 1px solid #86efac; border-radius: 6px; color: #0f172a;">
+                        </div>
+
+                        <div style="margin-bottom: 0.85rem;">
+                            <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.3rem; font-size: 0.82rem;" data-ru="EMAIL (ПОЧТА — придёт код подтверждения):" data-uz="EMAIL (POCHTA — tasdiqlash kodi keladi):">EMAIL (ПОЧТА — придёт код подтверждения):</label>
+                            <input type="email" id="reg-email" placeholder="example@gmail.com" required style="width: 100%; padding: 0.7rem 0.9rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a;">
+                        </div>
+
+                        <div style="margin-bottom: 0.85rem;">
+                            <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.3rem; font-size: 0.82rem;" data-ru="ТЕЛЕФОН:" data-uz="TELEFON RAQAM:">ТЕЛЕФОН:</label>
+                            <input type="text" id="reg-phone" placeholder="+998901234567" required style="width: 100%; padding: 0.7rem 0.9rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a;">
+                        </div>
+
+                        <div style="margin-bottom: 1.2rem;">
+                            <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.3rem; font-size: 0.82rem;" data-ru="ПРИДУМАЙТЕ ПАРОЛЬ:" data-uz="PAROL YARATING:">ПРИДУМАЙТЕ ПАРОЛЬ:</label>
+                            <input type="password" id="reg-password" placeholder="Минимум 4 символа" required style="width: 100%; padding: 0.7rem 0.9rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a;">
+                        </div>
+
+                        <button type="submit" id="btn-reg-send-code" class="btn-cyber-primary" data-ru="📩 ПОЛУЧИТЬ КОД НА ПОЧТУ" data-uz="📩 POCHTADAN KOD OLISH">📩 ПОЛУЧИТЬ КОД НА ПОЧТУ</button>
                     </div>
-                    <div style="margin-bottom: 1rem;">
-                        <label style="display: block; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">AVTOMAKTAB / MAKTABINGIZ:</label>
-                        <select id="reg-school" class="cyber-input" style="margin-bottom: 0;">
-                            <option value="">-- Avtomaktab / O'quv markazini tanlang --</option>
-                        </select>
+
+                    <div id="reg-step-2" style="display: none;">
+                        <div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; text-align: center;">
+                            <div style="font-size: 1.8rem; margin-bottom: 0.3rem;">📧</div>
+                            <strong style="color: #1e40af; display: block;">Введите 6-значный код подтверждения</strong>
+                            <span id="reg-verify-email-label" style="font-size: 0.82rem; color: #475569;">Отправлено с yuksakacademy644@gmail.com</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.35rem; font-size: 0.82rem;">КОД ИЗ ПИСЬМА:</label>
+                            <input type="text" id="reg-verify-code" maxlength="6" placeholder="123456" style="width: 100%; padding: 0.85rem; background: #f8fafc; border: 2px solid #2563eb; border-radius: 8px; color: #0f172a; font-size: 1.4rem; text-align: center; letter-spacing: 6px; font-weight: 800;">
+                        </div>
+                        <button type="button" onclick="handleRegisterVerifySubmit()" class="btn-cyber-primary" style="margin-bottom: 0.6rem;">✅ ПОДТВЕРДИТЬ КОД И ЗАРЕГИСТРИРОВАТЬСЯ</button>
+                        <div style="display: flex; gap: 0.6rem;">
+                            <button type="button" onclick="resendRegisterCode()" class="btn-cyber-outline" style="flex: 1; font-size: 0.8rem;">🔄 Отправить код повторно</button>
+                            <button type="button" onclick="backToRegisterStep1()" class="btn-cyber-outline" style="flex: 1; font-size: 0.8rem;">← Изменить данные</button>
+                        </div>
                     </div>
-                    <div style="margin-bottom: 1rem;">
-                        <label style="display: block; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 0.4rem; font-size: 0.85rem;">TELEFON RAQAM:</label>
-                        <input type="text" id="reg-phone" placeholder="+998901234567" required style="width: 100%; padding: 0.8rem; background: rgba(2, 2, 4, 0.8); border: 1px solid var(--primary); border-radius: 6px; color: #fff;">
+                </form>
+
+                <!-- Form Forgot Password / Email Recovery -->
+                <form id="auth-forgot-form" onsubmit="handleForgotSendCode(event)" style="display: none;">
+                    <div id="forgot-step-1">
+                        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 0.9rem; margin-bottom: 1rem; font-size: 0.84rem; color: #92400e;">
+                            🔐 Укажите ваш <strong>Email</strong> — мы отправим 6-значный код восстановления пароля с почты <strong>yuksakacademy644@gmail.com</strong>.
+                        </div>
+                        <div style="margin-bottom: 1.2rem;">
+                            <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.35rem; font-size: 0.82rem;">ВАША ПОЧТА (EMAIL):</label>
+                            <input type="email" id="forgot-email" placeholder="example@gmail.com" required style="width: 100%; padding: 0.75rem 0.9rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a;">
+                        </div>
+                        <button type="submit" class="btn-cyber-primary">📩 ВОССТАНОВИТЬ ПАРОЛЬ (ОТПРАВИТЬ КОД)</button>
                     </div>
-                    <div style="margin-bottom: 1.5rem;">
-                        <label style="display: block; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 0.4rem; font-size: 0.85rem;">PAROL YARATING:</label>
-                        <input type="password" id="reg-password" placeholder="••••••••" required style="width: 100%; padding: 0.8rem; background: rgba(2, 2, 4, 0.8); border: 1px solid var(--primary); border-radius: 6px; color: #fff;">
+
+                    <div id="forgot-step-2" style="display: none;">
+                        <div style="margin-bottom: 0.9rem;">
+                            <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.35rem; font-size: 0.82rem;">6-ЗНАЧНЫЙ КОД ВОССТАНОВЛЕНИЯ С ПОЧТЫ:</label>
+                            <input type="text" id="forgot-code" maxlength="6" placeholder="123456" style="width: 100%; padding: 0.8rem; background: #f8fafc; border: 2px solid #d97706; border-radius: 8px; color: #0f172a; font-size: 1.3rem; text-align: center; letter-spacing: 5px; font-weight: 800;">
+                        </div>
+                        <div style="margin-bottom: 1.1rem;">
+                            <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.35rem; font-size: 0.82rem;">НОВЫЙ ПАРОЛЬ:</label>
+                            <input type="password" id="forgot-new-password" placeholder="Минимум 4 символа" style="width: 100%; padding: 0.75rem 0.9rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a;">
+                        </div>
+                        <button type="button" onclick="handleForgotResetSubmit()" class="btn-cyber-primary" style="margin-bottom: 0.6rem;">✅ СОХРАНИТЬ НОВЫЙ ПАРОЛЬ</button>
+                        <button type="button" onclick="backToForgotStep1()" class="btn-cyber-outline" style="width: 100%; font-size: 0.82rem;">← Указать другую почту</button>
                     </div>
-                    <button type="submit" class="btn-cyber-primary">RO'YXATDAN O'TISH</button>
                 </form>
 
                 <!-- User Profile View (If already logged in) -->
                 <div id="auth-user-profile" style="display: none; text-align: center;">
                     <div style="font-size: 3rem; margin-bottom: 0.5rem;">👤</div>
-                    <h3 id="prof-user-name" style="color: #fff; margin-bottom: 0.3rem;">Foydalanuvchi</h3>
-                    <p id="prof-user-phone" style="color: var(--secondary); font-family: var(--font-mono); font-size: 0.9rem;">+998 00 000 00 00</p>
-                    <div style="margin: 1.5rem 0; padding: 1rem; background: rgba(0, 255, 102, 0.05); border: 1px solid rgba(0, 255, 102, 0.2); border-radius: 8px;">
-                        <p style="font-size: 0.85rem; color: var(--text-muted);">TARIF HOLATI:</p>
-                        <h4 id="prof-user-tariff" style="color: var(--primary); font-size: 1.2rem; margin-top: 0.2rem; font-weight: 700;">BEPUL (TARIFSIZ)</h4>
+                    <h3 id="prof-user-name" style="color: #0f172a; margin-bottom: 0.3rem;">Foydalanuvchi</h3>
+                    <p id="prof-user-phone" style="color: #2563eb; font-family: var(--font-mono); font-size: 0.9rem; margin-bottom: 0.2rem;">+998 00 000 00 00</p>
+                    <p id="prof-user-email" style="color: #64748b; font-size: 0.82rem;"></p>
+                    <div style="margin: 1.2rem 0; padding: 1rem; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px;">
+                        <p style="font-size: 0.82rem; color: #065f46; font-weight: 700;">ТАРИФ И ДОСТУП:</p>
+                        <h4 id="prof-user-tariff" style="color: #059669; font-size: 1.05rem; margin-top: 0.2rem; font-weight: 800;">БЕСПЛАТНЫЙ РЕЖИМ</h4>
                     </div>
 
                     <!-- School & Rating Overview in Profile -->
-                    <div style="margin-bottom: 1.2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; text-align: left;">
+                    <div style="margin-bottom: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; text-align: left;">
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.8rem;">
-                            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">MAKTAB:</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">ШКОЛА:</span>
                             <div id="prof-user-school" style="font-size: 0.85rem; font-weight: 700; color: #0f172a; margin-top: 2px;">Yuksak Academy</div>
                         </div>
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.8rem;">
-                            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">BALLAR (XP):</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">БАЛЛЫ (XP):</span>
                             <div id="prof-user-xp" style="font-size: 0.95rem; font-weight: 800; color: var(--primary); margin-top: 2px;">0 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Student Learning Progress in Profile -->
+                    <div style="margin-bottom: 1rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 1rem; text-align: left;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; color: #0f172a; margin-bottom: 0.4rem;">
+                            <span>📚 Мой прогресс обучения:</span>
+                            <span id="prof-progress-text" style="color: #2563eb;">0% (0 уроков)</span>
+                        </div>
+                        <div style="height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                            <div id="prof-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #2563eb, #10b981); transition: width 0.3s;"></div>
                         </div>
                     </div>
 
@@ -634,19 +732,19 @@
                     </div>
 
                     <!-- Personal Cabinet Test Results -->
-                    <div style="margin-bottom: 1.5rem; text-align: left; background: rgba(2, 2, 4, 0.8); border: 1px solid rgba(192, 132, 252, 0.3); border-radius: 8px; padding: 1rem;">
-                        <h4 style="color: #c084fc; font-size: 0.9rem; font-family: var(--font-mono); margin-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center;">
-                            <span>📊 MENING TEST NATIJALARIM</span>
-                            <button onclick="startRussianPlacementTest()" class="btn-cyber-action" style="border-color: #c084fc; color: #c084fc; font-size: 0.7rem; padding: 0.2rem 0.5rem;">📝 QAYTA TOPSHIRISH</button>
+                    <div style="margin-bottom: 1.5rem; text-align: left; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem;">
+                        <h4 style="color: #7c3aed; font-size: 0.9rem; font-family: var(--font-mono); margin-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center;">
+                            <span>📊 РЕЗУЛЬТАТЫ ТЕСТОВ</span>
+                            <button onclick="startRussianPlacementTest()" class="btn-cyber-action" style="border-color: #7c3aed; color: #7c3aed; font-size: 0.7rem; padding: 0.2rem 0.5rem;">📝 ПРОЙТИ ТЕСТ</button>
                         </h4>
-                        <div id="cabinet-test-results-list" style="max-height: 140px; overflow-y: auto; font-size: 0.82rem; color: #ddd;">
-                            <div style="color: var(--text-muted); text-align: center; padding: 0.5rem;">Test natijalari yo'q</div>
+                        <div id="cabinet-test-results-list" style="max-height: 140px; overflow-y: auto; font-size: 0.82rem; color: #334155;">
+                            <div style="color: var(--text-muted); text-align: center; padding: 0.5rem;">Пока нет результатов</div>
                         </div>
                     </div>
 
                     <div style="display: flex; gap: 1rem;">
-                        <button onclick="scrollToPricing(); closeAuthModal();" class="btn-cyber-primary" style="flex: 1;">💎 TARIF OLISH</button>
-                        <button onclick="handleLogout()" class="btn-cyber-outline" style="flex: 1; border-color: var(--accent); color: var(--accent);">CHIQISH</button>
+                        <button onclick="scrollToPricing(); closeAuthModal();" class="btn-cyber-primary" style="flex: 1;">💎 ТАРИФЫ (60k)</button>
+                        <button onclick="handleLogout()" class="btn-cyber-outline" style="flex: 1; border-color: var(--accent); color: var(--accent);">ВЫЙТИ</button>
                     </div>
                 </div>
 
@@ -836,7 +934,7 @@
         </div>
     </footer>
 
-    <script src="main.js?v=3.0"></script>
+    <script src="main.js?v=5.0"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

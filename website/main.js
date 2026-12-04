@@ -95,19 +95,19 @@ const terminalResponses = {
             `[02] Dizayn & Sun'iy Intellekt (AI)\n` +
             `[03] 3D Modellashtirish (SolidWorks)\n` +
             `[04] Rus Tili Kursi (A1-C1)\n` +
-            `>> Narxi: Oyiga 50,000 so'm | AI yordamchi 100% BEPUL!`,
+            `>> Narxi: Oyiga 60,000 so'm (Noutbukdan foydalanish + AI mentor BEPUL!)`,
         ru: `КУРСЫ ОБУЧЕНИЯ YUKSAK ACADEMY:\n` +
             `[01] Создание Telegram Ботов (Aiogram & Telebot)\n` +
             `[02] Дизайн & Искусственный Интеллект (AI)\n` +
             `[03] 3D Моделирование (SolidWorks)\n` +
             `[04] Курс Русского Языка (A1-C1)\n` +
-            `>> Стоимость: 50,000 сум в месяц | ИИ наставник 100% БЕСПЛАТНО!`,
+            `>> Стоимость: 60,000 сум/мес (вкл. пользование ноутбуком + ИИ наставник БЕСПЛАТНО!)`,
         en: `EDUCATIONAL COURSES YUKSAK ACADEMY:\n` +
             `[01] Telegram Bot Creation (Aiogram & Telebot)\n` +
             `[02] Design & Artificial Intelligence (AI)\n` +
             `[03] 3D Modeling (SolidWorks)\n` +
             `[04] Russian Language Course (A1-C1)\n` +
-            `>> Tuition: 50,000 UZS / month | AI Tutor 100% FREE!`
+            `>> Tuition: 60,000 UZS/month (Laptop usage + AI Tutor FREE!)`
     },
     pdd: {
         uz: `YO'L HARAKATI QOIDALARI TESTLARI:\n` +
@@ -151,19 +151,19 @@ const terminalResponses = {
             `- Server statusi: ONLAYN (100% Faol)\n` +
             `- Sun'iy intellekt (AI): 100% BEPUL VA CHEKSIZ\n` +
             `- PDD Test bazasi: 1385 SAVOL (139 BILET)\n` +
-            `- Ta'lim narxi: 50,000 UZS/oy\n` +
+            `- Ta'lim narxi: 60,000 UZS/oy (+ Noutbukdan foydalanish)\n` +
             `- Asoschi: KAMOLOV.A // Platforma tayyor.`,
         ru: `ПАРАМЕТРЫ СИСТЕМЫ // SYSTEM METRICS:\n` +
             `- Статус сервера: ОНЛАЙН (100% Активен)\n` +
             `- Искусственный Интеллект: 100% БЕСПЛАТНЫЙ 24/7\n` +
             `- База тестов ПДД: 1385 ВОПРОСОВ (139 БИЛЕТОВ)\n` +
-            `- Обучение: 50,000 UZS/месяц\n` +
+            `- Обучение: 60,000 UZS/месяц (+ пользование ноутбуком)\n` +
             `- Основатель: KAMOLOV.A // Платформа полностью готова.`,
         en: `SYSTEM METRICS // SYSTEM METRICS:\n` +
             `- Server status: ONLINE (100% Active)\n` +
             `- Artificial Intelligence: 100% FREE 24/7\n` +
             `- PDD Questions: 1385 QUESTIONS (139 TICKETS)\n` +
-            `- Tuition: 50,000 UZS/month\n` +
+            `- Tuition: 60,000 UZS/month (+ laptop usage included)\n` +
             `- Founder: KAMOLOV.A // Platform ready.`
     }
 };
@@ -279,29 +279,45 @@ window.openAuthModal = function() {
     
     const loginForm = document.getElementById('auth-login-form');
     const regForm = document.getElementById('auth-register-form');
+    const forgotForm = document.getElementById('auth-forgot-form');
+    const tabsRow = document.getElementById('auth-tabs-row');
     const profileView = document.getElementById('auth-user-profile');
+    const msgBox = document.getElementById('auth-msg-box');
+    if (msgBox) msgBox.innerHTML = '';
     
     if (currentUser) {
         if (loginForm) loginForm.style.display = 'none';
         if (regForm) regForm.style.display = 'none';
+        if (forgotForm) forgotForm.style.display = 'none';
+        if (tabsRow) tabsRow.style.display = 'none';
         if (profileView) profileView.style.display = 'block';
         
         const profName = document.getElementById('prof-user-name');
         const profPhone = document.getElementById('prof-user-phone');
+        const profEmail = document.getElementById('prof-user-email');
         const profTariff = document.getElementById('prof-user-tariff');
+        const profSchool = document.getElementById('prof-user-school');
+        const profXp = document.getElementById('prof-user-xp');
         
         if (profName) profName.textContent = currentUser.name;
         if (profPhone) profPhone.textContent = currentUser.phone || `ID: ${currentUser.id}`;
+        if (profEmail) profEmail.textContent = currentUser.email ? `📧 ${currentUser.email}` : '';
+        if (profSchool) profSchool.textContent = currentUser.school_name || 'Yuksak Academy';
+        if (profXp) profXp.textContent = `${currentUser.rating_points || 0} XP`;
         
-        let subText = "БЕСПЛАТНЫЙ РЕЖИМ (50,000 сум/мес для доступа к урокам)";
+        let subText = "БЕСПЛАТНЫЙ РЕЖИМ (60,000 сум/мес + пользование ноутбуком)";
         if (currentUser.sub && currentUser.sub !== 'none') {
             subText = `✅ ОБУЧЕНИЕ АКТИВНО (${currentUser.sub.toUpperCase()})`;
         } else if (currentUser.step === 'awaiting_payment') {
             subText = "⏳ ЧЕК НА ПРОВЕРКЕ АДМИНИСТРАТОРОМ";
         }
         if (profTariff) profTariff.textContent = subText;
+
+        if (typeof window.loadUserRating === 'function') window.loadUserRating(currentUser.id);
+        if (typeof window.loadUserProgress === 'function') window.loadUserProgress(currentUser.id);
     } else {
         if (profileView) profileView.style.display = 'none';
+        if (tabsRow) tabsRow.style.display = 'flex';
         window.switchAuthTab('login');
     }
 };
@@ -314,19 +330,42 @@ window.closeAuthModal = function() {
 window.switchAuthTab = function(tab) {
     const loginForm = document.getElementById('auth-login-form');
     const regForm = document.getElementById('auth-register-form');
+    const forgotForm = document.getElementById('auth-forgot-form');
     const loginBtn = document.getElementById('tab-login-btn');
     const regBtn = document.getElementById('tab-register-btn');
-    
-    if (tab === 'login') {
-        if (loginForm) loginForm.style.display = 'block';
-        if (regForm) regForm.style.display = 'none';
-        if (loginBtn) { loginBtn.className = 'btn-cyber-primary'; loginBtn.style.padding = '0.6rem 1rem'; }
-        if (regBtn) { regBtn.className = 'btn-cyber-outline'; regBtn.style.padding = '0.6rem 1rem'; }
-    } else {
-        if (loginForm) loginForm.style.display = 'none';
-        if (regForm) regForm.style.display = 'block';
-        if (regBtn) { regBtn.className = 'btn-cyber-primary'; regBtn.style.padding = '0.6rem 1rem'; }
-        if (loginBtn) { loginBtn.className = 'btn-cyber-outline'; loginBtn.style.padding = '0.6rem 1rem'; }
+    const forgotBtn = document.getElementById('tab-forgot-btn');
+    const msgBox = document.getElementById('auth-msg-box');
+    if (msgBox) msgBox.innerHTML = '';
+
+    if (loginForm) loginForm.style.display = (tab === 'login') ? 'block' : 'none';
+    if (regForm) regForm.style.display = (tab === 'register') ? 'block' : 'none';
+    if (forgotForm) forgotForm.style.display = (tab === 'forgot') ? 'block' : 'none';
+
+    [loginBtn, regBtn, forgotBtn].forEach(b => {
+        if (b) { b.className = 'btn-cyber-outline'; b.style.padding = '0.6rem 0.8rem'; }
+    });
+    const activeBtn = (tab === 'login') ? loginBtn : (tab === 'register' ? regBtn : forgotBtn);
+    if (activeBtn) { activeBtn.className = 'btn-cyber-primary'; activeBtn.style.padding = '0.6rem 0.8rem'; }
+};
+
+let customSchoolMode = false;
+window.toggleCustomSchoolMode = function(forceVal = null) {
+    const box = document.getElementById('reg-new-school-box');
+    const btn = document.getElementById('btn-toggle-custom-school');
+    const sel = document.getElementById('reg-school');
+    customSchoolMode = (forceVal !== null) ? forceVal : !customSchoolMode;
+    if (box) box.style.display = customSchoolMode ? 'block' : 'none';
+    if (btn) btn.textContent = customSchoolMode ? '← Выбрать из готового списка школ' : '➕ Добавить свою школу (если нет в списке)';
+    if (sel && customSchoolMode) sel.value = '__new__';
+    if (sel && !customSchoolMode && sel.value === '__new__') sel.value = '';
+};
+
+window.toggleCustomSchoolInput = function() {
+    const sel = document.getElementById('reg-school');
+    if (sel && sel.value === '__new__') {
+        window.toggleCustomSchoolMode(true);
+    } else if (sel && sel.value !== '__new__') {
+        window.toggleCustomSchoolMode(false);
     }
 };
 
@@ -337,7 +376,7 @@ window.handleLoginSubmit = async function(e) {
     const msgBox = document.getElementById('auth-msg-box');
     if (!phoneInput || !passwordInput) return;
     
-    const phone = phoneInput.value.trim();
+    const loginVal = phoneInput.value.trim();
     const password = passwordInput.value;
     
     if (msgBox) msgBox.innerHTML = '<span style="color: var(--primary);">⏳ Вход в систему...</span>';
@@ -346,7 +385,7 @@ window.handleLoginSubmit = async function(e) {
         const res = await fetch('/api/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phone, password })
+            body: JSON.stringify({ login: loginVal, phone: loginVal, password })
         });
         const data = await res.json();
         
@@ -355,7 +394,7 @@ window.handleLoginSubmit = async function(e) {
             localStorage.setItem('yuksak_user', JSON.stringify(currentUser));
             updateNavUserButton();
             if (msgBox) msgBox.innerHTML = '<span style="color: var(--success); font-weight: bold;">✅ Успешный вход!</span>';
-            setTimeout(() => { window.openAuthModal(); }, 500);
+            setTimeout(() => { window.openAuthModal(); }, 450);
         } else {
             if (msgBox) msgBox.innerHTML = `<span style="color: var(--accent); font-weight: bold;">❌ ${data.error || 'Ошибка входа'}</span>`;
         }
@@ -364,42 +403,177 @@ window.handleLoginSubmit = async function(e) {
     }
 };
 
-window.handleRegisterSubmit = async function(e) {
+let pendingRegData = null;
+window.handleRegisterStepSubmit = async function(e) {
     if (e) e.preventDefault();
-    const nameInput = document.getElementById('reg-name');
-    const phoneInput = document.getElementById('reg-phone');
-    const passwordInput = document.getElementById('reg-password');
-    const msgBox = document.getElementById('auth-msg-box');
-    if (!nameInput || !phoneInput || !passwordInput) return;
-    
-    const name = nameInput.value.trim();
-    const phone = phoneInput.value.trim();
-    const password = passwordInput.value;
+    const name = (document.getElementById('reg-name')?.value || '').trim();
+    const email = (document.getElementById('reg-email')?.value || '').trim().toLowerCase();
+    const phone = (document.getElementById('reg-phone')?.value || '').trim();
+    const password = document.getElementById('reg-password')?.value || '';
     const schoolSelect = document.getElementById('reg-school');
-    const school_id = schoolSelect ? schoolSelect.value : null;
-    
-    if (msgBox) msgBox.innerHTML = '<span style="color: var(--primary);">⏳ Регистрация...</span>';
-    
+    const school_id = (schoolSelect && schoolSelect.value && schoolSelect.value !== '__new__') ? schoolSelect.value : null;
+    const new_school_name = (document.getElementById('reg-new-school-name')?.value || '').trim();
+    const new_school_city = (document.getElementById('reg-new-school-city')?.value || '').trim();
+    const msgBox = document.getElementById('auth-msg-box');
+
+    if (!school_id && !new_school_name) {
+        if (msgBox) msgBox.innerHTML = '<span style="color: var(--accent); font-weight: bold;">❌ Выберите школу или нажмите «Добавить свою школу»!</span>';
+        return;
+    }
+
+    pendingRegData = { name, email, phone, password, school_id, new_school_name, new_school_city };
+    if (msgBox) msgBox.innerHTML = '<span style="color: var(--primary);">⏳ Отправка кода подтверждения на почту...</span>';
+
     try {
-        const res = await fetch('/api/register', {
+        const res = await fetch('/api/register/send_code', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, phone, password, school_id })
+            body: JSON.stringify(pendingRegData)
         });
         const data = await res.json();
-        
         if (data.success) {
-            currentUser = data.user;
-            localStorage.setItem('yuksak_user', JSON.stringify(currentUser));
-            updateNavUserButton();
-            if (msgBox) msgBox.innerHTML = '<span style="color: var(--success); font-weight: bold;">✅ Регистрация завершена!</span>';
-            setTimeout(() => { window.openAuthModal(); }, 500);
+            document.getElementById('reg-step-1').style.display = 'none';
+            document.getElementById('reg-step-2').style.display = 'block';
+            const lbl = document.getElementById('reg-verify-email-label');
+            if (lbl) lbl.textContent = `Код для ${email} (отправлено с yuksakacademy644@gmail.com)`;
+            if (msgBox) msgBox.innerHTML = `<span style="color: ${data.email_sent ? 'var(--success)' : '#d97706'}; font-weight: bold;">${data.message}</span>`;
         } else {
-            if (msgBox) msgBox.innerHTML = `<span style="color: var(--accent); font-weight: bold;">❌ ${data.error || 'Ошибка регистрации'}</span>`;
+            if (msgBox) msgBox.innerHTML = `<span style="color: var(--accent); font-weight: bold;">❌ ${data.error || 'Ошибка отправки кода'}</span>`;
         }
     } catch(err) {
         if (msgBox) msgBox.innerHTML = '<span style="color: var(--accent);">❌ Ошибка подключения к серверу.</span>';
     }
+};
+
+window.resendRegisterCode = function() {
+    if (pendingRegData) {
+        window.handleRegisterStepSubmit(null);
+    }
+};
+
+window.backToRegisterStep1 = function() {
+    document.getElementById('reg-step-2').style.display = 'none';
+    document.getElementById('reg-step-1').style.display = 'block';
+    const msgBox = document.getElementById('auth-msg-box');
+    if (msgBox) msgBox.innerHTML = '';
+};
+
+window.handleRegisterVerifySubmit = async function() {
+    const code = (document.getElementById('reg-verify-code')?.value || '').trim();
+    const email = (pendingRegData && pendingRegData.email) || (document.getElementById('reg-email')?.value || '').trim().toLowerCase();
+    const msgBox = document.getElementById('auth-msg-box');
+    if (!code) {
+        if (msgBox) msgBox.innerHTML = '<span style="color: var(--accent); font-weight: bold;">❌ Введите 6-значный код с почты!</span>';
+        return;
+    }
+
+    if (msgBox) msgBox.innerHTML = '<span style="color: var(--primary);">⏳ Проверка кода и создание аккаунта...</span>';
+    try {
+        const res = await fetch('/api/register/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...(pendingRegData || {}), email, code })
+        });
+        const data = await res.json();
+        if (data.success) {
+            currentUser = data.user;
+            localStorage.setItem('yuksak_user', JSON.stringify(currentUser));
+            updateNavUserButton();
+            window.loadSchoolsList();
+            window.loadLeaderboard();
+            try { localStorage.setItem('yuksak_sync_ping', String(Date.now())); } catch(e) {}
+            if (msgBox) msgBox.innerHTML = `<span style="color: var(--success); font-weight: bold;">✅ Регистрация завершена! Вы зачислены в: ${data.school_name || 'школу'}.</span>`;
+            setTimeout(() => { window.openAuthModal(); }, 600);
+        } else {
+            if (msgBox) msgBox.innerHTML = `<span style="color: var(--accent); font-weight: bold;">❌ ${data.error || 'Неверный код'}</span>`;
+        }
+    } catch(err) {
+        if (msgBox) msgBox.innerHTML = '<span style="color: var(--accent);">❌ Ошибка подключения к серверу.</span>';
+    }
+};
+
+window.handleForgotSendCode = async function(e) {
+    if (e) e.preventDefault();
+    const email = (document.getElementById('forgot-email')?.value || '').trim().toLowerCase();
+    const msgBox = document.getElementById('auth-msg-box');
+    if (!email) return;
+    if (msgBox) msgBox.innerHTML = '<span style="color: var(--primary);">⏳ Отправка кода восстановления...</span>';
+    try {
+        const res = await fetch('/api/password/send_reset_code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (data.success) {
+            document.getElementById('forgot-step-1').style.display = 'none';
+            document.getElementById('forgot-step-2').style.display = 'block';
+            if (msgBox) msgBox.innerHTML = `<span style="color: ${data.email_sent ? 'var(--success)' : '#d97706'}; font-weight: bold;">${data.message}</span>`;
+        } else {
+            if (msgBox) msgBox.innerHTML = `<span style="color: var(--accent); font-weight: bold;">❌ ${data.error || 'Не удалось отправить код'}</span>`;
+        }
+    } catch(err) {
+        if (msgBox) msgBox.innerHTML = '<span style="color: var(--accent);">❌ Ошибка подключения к серверу.</span>';
+    }
+};
+
+window.backToForgotStep1 = function() {
+    document.getElementById('forgot-step-2').style.display = 'none';
+    document.getElementById('forgot-step-1').style.display = 'block';
+    const msgBox = document.getElementById('auth-msg-box');
+    if (msgBox) msgBox.innerHTML = '';
+};
+
+window.handleForgotResetSubmit = async function() {
+    const email = (document.getElementById('forgot-email')?.value || '').trim().toLowerCase();
+    const code = (document.getElementById('forgot-code')?.value || '').trim();
+    const new_password = document.getElementById('forgot-new-password')?.value || '';
+    const msgBox = document.getElementById('auth-msg-box');
+
+    if (!code || !new_password) {
+        if (msgBox) msgBox.innerHTML = '<span style="color: var(--accent); font-weight: bold;">❌ Введите код и новый пароль!</span>';
+        return;
+    }
+
+    if (msgBox) msgBox.innerHTML = '<span style="color: var(--primary);">⏳ Обновление пароля...</span>';
+    try {
+        const res = await fetch('/api/password/reset', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, code, new_password })
+        });
+        const data = await res.json();
+        if (data.success) {
+            window.switchAuthTab('login');
+            document.getElementById('forgot-step-2').style.display = 'none';
+            document.getElementById('forgot-step-1').style.display = 'block';
+            const loginPhone = document.getElementById('login-phone');
+            if (loginPhone) loginPhone.value = email;
+            if (msgBox) msgBox.innerHTML = `<span style="color: var(--success); font-weight: bold;">${data.message}</span>`;
+        } else {
+            if (msgBox) msgBox.innerHTML = `<span style="color: var(--accent); font-weight: bold;">❌ ${data.error || 'Ошибка сброса пароля'}</span>`;
+        }
+    } catch(err) {
+        if (msgBox) msgBox.innerHTML = '<span style="color: var(--accent);">❌ Ошибка подключения к серверу.</span>';
+    }
+};
+
+window.loadUserProgress = async function(userId) {
+    if (!userId) return;
+    try {
+        const res = await fetch('/api/my_progress', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId })
+        });
+        const data = await res.json();
+        if (data.success) {
+            const textEl = document.getElementById('prof-progress-text');
+            const barEl = document.getElementById('prof-progress-bar');
+            if (textEl) textEl.textContent = `${data.progress_percent}% (${data.lessons_completed} из ${data.total_lessons} уроков)`;
+            if (barEl) barEl.style.width = `${data.progress_percent}%`;
+        }
+    } catch(e) {}
 };
 
 window.handleLogout = function() {
@@ -428,14 +602,28 @@ window.openPaymentModal = function(tariff = 'lang') {
     const titleTag = document.getElementById('pay-modal-tariff-title');
 
     const tariffInfo = {
-        'lang': { title: (currentLang === 'ru') ? "🇷🇺 Курс русского языка (50,000 сум)" : "🇷🇺 Rus Tili Kursi (50,000 so'm)", price: 50000 },
-        'design': { title: (currentLang === 'ru') ? "🎨 Дизайн & ИИ (65,000 сум)" : "🎨 Grafik Dizayn & AI (65,000 so'm)", price: 65000 },
-        'prog': { title: (currentLang === 'ru') ? "🤖 Telegram Боты (85,000 сум)" : "🤖 Telegram Botlar Yaratish (85,000 so'm)", price: 85000 },
-        '3d': { title: (currentLang === 'ru') ? "🏗️ SolidWorks 3D (95,000 сум)" : "🏗️ SolidWorks 3D Modellashtirish (95,000 so'm)", price: 95000 },
-        'pdd': { title: (currentLang === 'ru') ? "🚗 Тесты на Права ПДД (100,000 сум)" : "🚗 Yo'l Harakati Qoidalari (100,000 so'm)", price: 100000 }
+        'lang': { title: (currentLang === 'ru') ? "🇷🇺 Курс русского языка (60,000 сум + Ноутбук)" : "🇷🇺 Rus Tili Kursi (60,000 so'm + Noutbuk)", price: 60000 },
+        'design': { title: (currentLang === 'ru') ? "🎨 Дизайн & ИИ (60,000 сум + Ноутбук)" : "🎨 Grafik Dizayn & AI (60,000 so'm + Noutbuk)", price: 60000 },
+        'prog': { title: (currentLang === 'ru') ? "🤖 Telegram Боты (60,000 сум + Ноутбук)" : "🤖 Telegram Botlar Yaratish (60,000 so'm + Noutbuk)", price: 60000 },
+        '3d': { title: (currentLang === 'ru') ? "🏗️ SolidWorks 3D (60,000 сум + Ноутбук)" : "🏗️ SolidWorks 3D Modellashtirish (60,000 so'm + Noutbuk)", price: 60000 },
+        'pdd': { title: (currentLang === 'ru') ? "🚗 Тесты на Права ПДД (60,000 сум + Ноутбук)" : "🚗 Yo'l Harakati Qoidalari (60,000 so'm + Noutbuk)", price: 60000 }
     };
 
-    const info = tariffInfo[tariff] || { title: `Ta'lim kursi (${tariff})`, price: 50000 };
+    let info = tariffInfo[tariff];
+    if (!info && Array.isArray(window.loadedCoursesCache)) {
+        const dynamicCourse = window.loadedCoursesCache.find(c => c.id === tariff);
+        if (dynamicCourse) {
+            const cTitle = (currentLang === 'ru' && dynamicCourse.title_ru) ? dynamicCourse.title_ru : dynamicCourse.title;
+            const cPrice = (dynamicCourse.price || 60000).toLocaleString();
+            info = {
+                title: `${dynamicCourse.icon || '🎬'} ${cTitle} (${cPrice} сум + 💻 Ноутбук)`,
+                price: dynamicCourse.price || 60000
+            };
+        }
+    }
+    if (!info) {
+        info = { title: `Курс (${tariff}) — 60,000 сум + Ноутбук`, price: 60000 };
+    }
 
     if (titleTag) {
         titleTag.textContent = info.title;
@@ -489,10 +677,27 @@ window.handlePaymentSubmit = async function(e) {
 };
 
 // -------------------------------------------------------------
-// 6. Course Player Engine
+// 6. Course Player Engine (Live Sync Without Restart)
 // -------------------------------------------------------------
 let activeCourseData = null;
 let currentLessonIndex = 0;
+window.loadedCoursesCache = [];
+
+function renderLessonsPreviewHTML(course) {
+    const lessons = course.lessons || [];
+    if (lessons.length === 0) {
+        return `<div style="font-size: 0.78rem; color: #94a3b8; font-style: italic;">${currentLang === 'ru' ? 'Видеоуроки скоро появятся...' : 'Video darslar tez orada...'}</div>`;
+    }
+    const items = lessons.slice(0, 4).map((l, idx) => `
+        <button type="button" onclick="openCoursePlayer('${course.id}', ${idx})" style="display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+            <span>▶️</span><span>${l.title}</span>
+        </button>
+    `).join('');
+    const more = lessons.length > 4
+        ? `<span style="font-size: 0.74rem; color: #2563eb; font-weight: 800; padding: 0.25rem 0.4rem;">+${lessons.length - 4} ещё</span>`
+        : '';
+    return `<div style="display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center;">${items}${more}</div>`;
+}
 
 // Dynamic Courses Loader (loads real courses, high-res covers and video lessons from DB)
 window.loadDynamicCourses = async function() {
@@ -500,9 +705,20 @@ window.loadDynamicCourses = async function() {
     if (!container) return;
 
     try {
-        const res = await fetch('/api/courses');
+        const res = await fetch('/api/courses?_t=' + Date.now(), { cache: 'no-store' });
         const courses = await res.json();
         if (!courses || !Array.isArray(courses)) return;
+
+        window.loadedCoursesCache = courses;
+        const activeIds = new Set(courses.map(c => c.id));
+
+        // Remove previously dynamically appended cards if deleted in admin
+        container.querySelectorAll('.course-card-v3[data-dynamic-course="1"]').forEach(el => {
+            const cid = el.getAttribute('data-course-id');
+            if (cid && !activeIds.has(cid)) {
+                el.remove();
+            }
+        });
 
         // Default high-res covers map
         const coversMap = {
@@ -514,8 +730,10 @@ window.loadDynamicCourses = async function() {
 
         courses.forEach(c => {
             const countEl = document.getElementById(`cnt-${c.id}`);
+            const previewEl = document.getElementById(`lessons-preview-${c.id}`);
             const cardEl = document.getElementById(`course-card-${c.id}`);
             const cnt = (c.lessons && c.lessons.length) || 0;
+            const price = c.price || 60000;
 
             if (countEl) {
                 if (cnt > 0) {
@@ -531,16 +749,26 @@ window.loadDynamicCourses = async function() {
                 }
             }
 
-            // If a custom new course was created by admin, append its modern card
+            if (previewEl) {
+                previewEl.innerHTML = renderLessonsPreviewHTML(c);
+            }
+
+            if (cardEl) {
+                const priceEl = cardEl.querySelector('.course-price-val');
+                if (priceEl) priceEl.textContent = price.toLocaleString();
+            }
+
+            // If a custom new course was created by admin, append its modern card immediately
             if (!cardEl) {
                 const title = (currentLang === 'ru' && c.title_ru) ? c.title_ru : c.title;
                 const desc = (currentLang === 'ru' && c.description_ru) ? c.description_ru : c.description;
-                const price = c.price || 50000;
                 const cover = c.image_url || coversMap[c.id] || 'assets/yuksak_academy_course_programming_new_1778757384924.png';
 
                 const newCard = document.createElement('div');
                 newCard.className = 'course-card-v3';
                 newCard.id = `course-card-${c.id}`;
+                newCard.setAttribute('data-dynamic-course', '1');
+                newCard.setAttribute('data-course-id', c.id);
                 newCard.style.cssText = 'background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; opacity: 1 !important; visibility: visible !important;';
 
                 const finalExamBtn = (c.id !== '3d')
@@ -554,29 +782,34 @@ window.loadDynamicCourses = async function() {
                             <span style="background: #2563eb; color: #fff; padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px;">${c.icon || '🎬'} ${c.badge || 'ONLINE'}</span>
                             <span style="background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); color: #fff; padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.75rem; font-family: var(--font-mono); font-weight: 700;">${c.id.toUpperCase()}</span>
                         </div>
-                        <div style="position: relative; z-index: 2;">
-                            <span style="background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px;">⚡ Amaliy Kurs</span>
+                        <div style="position: relative; z-index: 2; display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                            <span style="background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px;">⚡ Практический курс</span>
+                            <span style="background: rgba(16, 185, 129, 0.9); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 6px;">💻 + Ноутбук</span>
                         </div>
                     </div>
                     <div class="course-body-v3" style="padding: 1.8rem; display: flex; flex-direction: column; flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
                             <span style="background: #eff6ff; color: #2563eb; padding: 0.3rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 800; font-family: var(--font-mono);">
-                                📹 <span id="cnt-${c.id}">${cnt > 0 ? cnt + ((currentLang === 'ru') ? ' видеоуроков' : ' ta dars') : ((currentLang === 'ru') ? 'Видеоуроки доступны' : 'Video darslar tizimda')}</span>
+                                📹 <span id="cnt-${c.id}">${cnt > 0 ? cnt + ((currentLang === 'ru') ? ' видеоуроков готово к просмотру' : ' ta video dars tayyor') : ((currentLang === 'ru') ? 'Видеоуроки доступны' : 'Video darslar tizimda')}</span>
                             </span>
                             <div style="text-align: right;">
-                                <span style="font-size: 1.35rem; font-weight: 900; color: #0f172a;">${price.toLocaleString()}</span>
+                                <span class="course-price-val" style="font-size: 1.35rem; font-weight: 900; color: #0f172a;">${price.toLocaleString()}</span>
                                 <span style="font-size: 0.8rem; font-weight: 700; color: #64748b;">UZS</span>
                             </div>
                         </div>
                         <h4 style="margin: 0 0 0.6rem; font-size: 1.35rem; font-weight: 800; color: #0f172a;">${title}</h4>
-                        <p style="color: #64748b; font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.4rem; min-height: 48px;">
+                        <p style="color: #64748b; font-size: 0.92rem; line-height: 1.6; margin-bottom: 0.9rem; min-height: 48px;">
                             ${desc || ((currentLang === 'ru') ? 'Практический видеокурс с интерактивным обучением и заданиями.' : 'Amaliy video kurs va topshiriqlar.')}
                         </p>
+                        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.9rem;">
+                            ${(currentLang === 'ru') ? `💻 Пользование ноутбуком включено в стоимость (${price.toLocaleString()} сум)` : `💻 Noutbukdan foydalanish narx ichiga kiritilgan (${price.toLocaleString()} so'm)`}
+                        </div>
+                        <div id="lessons-preview-${c.id}" style="margin-bottom: 1rem;">${renderLessonsPreviewHTML(c)}</div>
                         <div style="margin-top: auto; margin-bottom: 1.2rem;">
                             <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
                                 <button onclick="openCoursePlayer('${c.id}')" class="btn-cyber-primary" style="padding: 0.75rem 1.2rem; font-size: 0.88rem; font-weight: 800; background: linear-gradient(135deg, #2563eb, #1d4ed8); border-radius: 10px; box-shadow: 0 4px 15px rgba(37,99,235,0.25);">▶️ ${(currentLang === 'ru') ? 'СМОТРЕТЬ УРОКИ' : 'DARSLARGA KIRISH'}</button>
                                 ${finalExamBtn}
-                                <button onclick="openPaymentModal('${c.id}')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #2563eb; color: #2563eb; border-radius: 10px; font-weight: 800;">💳 ${(currentLang === 'ru') ? 'КУПИТЬ' : 'SOTIB OLISH'}</button>
+                                <button onclick="openPaymentModal('${c.id}')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #2563eb; color: #2563eb; border-radius: 10px; font-weight: 800;">💳 ${(currentLang === 'ru') ? `КУПИТЬ (${Math.round(price/1000)}k)` : `SOTIB OLISH (${Math.round(price/1000)}k)`}</button>
                             </div>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 1rem; font-size: 0.82rem;">
@@ -596,7 +829,7 @@ window.loadDynamicCourses = async function() {
     }
 };
 
-window.openCoursePlayer = async function(courseId) {
+window.openCoursePlayer = async function(courseId, startLessonIdx = 0) {
     if (!currentUser) {
         alert(currentLang === 'ru' ? "Для просмотра уроков войдите в аккаунт!" : "Darslarni ko'rish uchun avval tizimga kiring!");
         window.openAuthModal();
@@ -605,15 +838,15 @@ window.openCoursePlayer = async function(courseId) {
 
     if (!currentUser.sub || currentUser.sub === 'none') {
         const msg = currentLang === 'ru'
-            ? "Для доступа к урокам требуется активная подписка на курс (50,000 сум). Оплатите тариф в разделе ниже!"
-            : "Darslarni ochish uchun faol ta'lim tarifi (50,000 so'm) talab qilinadi. Tariflar bo'limidan to'lov qiling!";
+            ? "Для доступа к урокам требуется активная подписка на курс (60,000 сум, включая пользование ноутбуком). Оплатите тариф в разделе ниже!"
+            : "Darslarni ochish uchun faol ta'lim tarifi (60,000 so'm, noutbukdan foydalanish bilan) talab qilinadi. Tariflar bo'limidan to'lov qiling!";
         alert(msg);
         window.scrollToPricing();
         return;
     }
 
     try {
-        const res = await fetch('/api/courses');
+        const res = await fetch('/api/courses?_t=' + Date.now(), { cache: 'no-store' });
         const courses = await res.json();
         const found = courses.find(c => c.id === courseId) || courses[0];
 
@@ -625,7 +858,7 @@ window.openCoursePlayer = async function(courseId) {
         }
 
         activeCourseData = found;
-        currentLessonIndex = 0;
+        currentLessonIndex = Math.min(startLessonIdx || 0, found.lessons.length - 1);
 
         const titleEl = document.getElementById('player-course-title');
         if (titleEl) {
@@ -634,7 +867,7 @@ window.openCoursePlayer = async function(courseId) {
         }
 
         renderCourseLessons();
-        loadLessonDetails(0);
+        loadLessonDetails(currentLessonIndex);
 
         const modal = document.getElementById('course-player-modal');
         if (modal) modal.classList.add('active');
@@ -696,6 +929,19 @@ function loadLessonDetails(index) {
             video.removeAttribute('src');
             video.load();
         }
+    }
+
+    // Record student learning progress for this lesson
+    if (currentUser && currentUser.id && lesson.id && activeCourseData) {
+        fetch('/api/progress/lesson', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                user_id: currentUser.id,
+                course_id: activeCourseData.id,
+                lesson_id: lesson.id
+            })
+        }).catch(() => {});
     }
 }
 
@@ -1353,16 +1599,20 @@ window.loadSchoolsList = async function() {
     if (!select) return;
     
     try {
-        const res = await fetch('/api/schools');
+        const res = await fetch('/api/schools?_t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
         if (data.success && data.schools) {
-            select.innerHTML = '<option value="">-- Avtomaktab / O\'quv markazini tanlang --</option>';
-            data.schools.forEach(s => {
+            select.innerHTML = '<option value="">-- Выберите школу / Автошколу --</option>';
+            data.schools.forEach((s, idx) => {
                 const opt = document.createElement('option');
                 opt.value = s.id;
-                opt.textContent = `${s.name} (${s.city || 'O\'zbekiston'})`;
+                opt.textContent = `Школа №${idx + 1}: ${s.name} (${s.city || 'Узбекистан'})`;
                 select.appendChild(opt);
             });
+            const addOpt = document.createElement('option');
+            addOpt.value = '__new__';
+            addOpt.textContent = '➕ Добавить свою школу (нет в списке)';
+            select.appendChild(addOpt);
         }
     } catch(e) {}
 };
@@ -1610,5 +1860,33 @@ document.addEventListener('DOMContentLoaded', () => {
         window.openAuthModal();
     }
     
+    // 5. Real-time sync for admin-uploaded courses and videos without restarting anything
+    try {
+        const bc = new BroadcastChannel('yuksak_sync');
+        bc.onmessage = (ev) => {
+            if (ev.data && (ev.data.type === 'courses_updated' || ev.data.type === 'schools_updated')) {
+                window.loadDynamicCourses();
+                window.loadSchoolsList();
+            }
+        };
+    } catch (e) {}
+
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'yuksak_sync_ping') {
+            window.loadDynamicCourses();
+            window.loadSchoolsList();
+        }
+    });
+
+    window.addEventListener('focus', () => {
+        window.loadDynamicCourses();
+    });
+
+    setInterval(() => {
+        if (!document.hidden) {
+            window.loadDynamicCourses();
+        }
+    }, 5000);
+
     console.log('YUKSAK ACADEMY Platform Initialized. All Systems Operational.');
 });

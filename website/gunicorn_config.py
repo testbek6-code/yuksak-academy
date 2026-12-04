@@ -1,17 +1,16 @@
-import multiprocessing
+import os
 
-# Gunicorn Ultra High Performance Config for 1,000,000+ Concurrent Users
-bind = "0.0.0.0:5000"
-workers = multiprocessing.cpu_count() * 2 + 1
-worker_class = "gevent"
-worker_connections = 10000
-timeout = 30
-keepalive = 10
+# Render-ready Gunicorn config: binds dynamically to $PORT with low memory footprint
+port = os.environ.get("PORT", "5000")
+bind = f"0.0.0.0:{port}"
+workers = int(os.environ.get("WEB_CONCURRENCY", "2"))
+worker_class = "gthread"
+threads = 4
+timeout = 120
+keepalive = 5
 
-# Memory & Leak Protection
-max_requests = 10000
-max_requests_jitter = 1000
-preload_app = True
+max_requests = 2000
+max_requests_jitter = 200
 accesslog = "-"
 errorlog = "-"
 loglevel = "info"

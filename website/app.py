@@ -7,15 +7,24 @@ import json
 import time
 import sys
 import uuid
+import secrets
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 from functools import wraps
 from flask import Flask, render_template, request, Response, send_from_directory, redirect, jsonify
 from werkzeug.utils import secure_filename
 
+from dotenv import load_dotenv
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, '..', '.env'))
+
 # Add parent directory to import bot module
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.append(os.path.abspath(os.path.join(BASE_DIR, '..')))
 from bot import get_ai_resp
 
-app = Flask(__name__, static_folder='.', static_url_path='', template_folder='templates')
+app = Flask(__name__, static_folder=BASE_DIR, static_url_path='', template_folder=os.path.join(BASE_DIR, 'templates'))
 
 UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), 'uploads', 'receipts')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -101,6 +110,55 @@ def init_web_db():
         c.execute("ALTER TABLE users ADD COLUMN selected_tariff TEXT DEFAULT 'standard'")
     if "extra_ai" not in cols:
         c.execute("ALTER TABLE users ADD COLUMN extra_ai INTEGER DEFAULT 0")
+    if "email" not in cols:
+        c.execute("ALTER TABLE users ADD COLUMN email TEXT DEFAULT ''")
+    if "email_verified" not in cols:
+        c.execute("ALTER TABLE users ADD COLUMN email_verified INTEGER DEFAULT 0")
+    if "last_activity" not in cols:
+        c.execute("ALTER TABLE users ADD COLUMN last_activity TEXT DEFAULT ''")
+
+    # Create settings table if not exists and seed official sender email
+    c.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
+    c.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('smtp_email', 'yuksakacademy644@gmail.com')")
+
+    # Create email verification & password recovery codes table
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS email_codes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT NOT NULL,
+            code TEXT NOT NULL,
+            purpose TEXT NOT NULL,
+            payload_json TEXT DEFAULT '',
+            expires_at INTEGER NOT NULL,
+            used INTEGER DEFAULT 0,
+            sent_ok INTEGER DEFAULT 0,
+            error_msg TEXT DEFAULT '',
+            created_at TEXT DEFAULT ''
+        )
+    """)
+
+    # Create student lesson progress table
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS user_lesson_progress (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            course_id TEXT NOT NULL,
+            lesson_id INTEGER NOT NULL,
+            completed INTEGER DEFAULT 1,
+            updated_at TEXT NOT NULL,
+            UNIQUE(user_id, lesson_id)
+        )
+    """)
+
+    # Create schools table if not exists
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS schools (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            city TEXT DEFAULT '',
+            created_at TEXT DEFAULT ''
+        )
+    """)
 
     # Create courses table for dynamic courses
     c.execute("""
@@ -110,19 +168,24 @@ def init_web_db():
             title_ru TEXT DEFAULT '',
             description TEXT DEFAULT '',
             description_ru TEXT DEFAULT '',
-            price INTEGER DEFAULT 50000,
+            price INTEGER DEFAULT 60000,
             icon TEXT DEFAULT '🎬',
             badge TEXT DEFAULT 'ONLINE',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
 
-    # Ensure image_url column in courses table
+    # Ensure image_url and laptop_included columns in courses table
     c.execute("PRAGMA table_info(courses)")
     cols_c = [col[1] for col in c.fetchall()]
     if 'image_url' not in cols_c:
         try:
             c.execute("ALTER TABLE courses ADD COLUMN image_url TEXT DEFAULT ''")
+        except:
+            pass
+    if 'laptop_included' not in cols_c:
+        try:
+            c.execute("ALTER TABLE courses ADD COLUMN laptop_included INTEGER DEFAULT 1")
         except:
             pass
 
@@ -221,7 +284,7 @@ def optimize_high_concurrency(response):
 
 @app.route('/')
 def index():
-    return send_from_directory('.', 'index.html')
+    return send_from_directory(BASE_DIR, 'index.html')
 
 @app.route('/uploads/receipts/<filename>')
 def serve_receipt(filename):
@@ -247,63 +310,397 @@ def assistant_query():
     answer = get_ai_resp(question, lang)
     return jsonify({"answer": answer})
 
-# Registration Endpoint
-@app.route('/api/register', methods=['POST'])
-def api_register():
+DEFAULT_SENDER_EMAIL = "yuksakacademy644@gmail.com"
+
+def get_smtp_config():
+    conn = get_db_connection()
+    rows = conn.execute("SELECT key, value FROM settings WHERE key IN ('smtp_email', 'smtp_password')").fetchall()
+    conn.close()
+    cfg = {r['key']: r['value'] for r in rows}
+    sender_email = (cfg.get('smtp_email') or os.getenv("SMTP_EMAIL") or DEFAULT_SENDER_EMAIL).strip()
+    sender_pass = (cfg.get('smtp_password') or os.getenv("SMTP_PASSWORD") or os.getenv("GMAIL_APP_PASSWORD") or "").replace(" ", "").strip()
+    return sender_email, sender_pass
+
+def send_academy_email(to_email, subject, html_body, text_body):
+    sender_email, sender_pass = get_smtp_config()
+    if not sender_pass:
+        return False, "SMTP_NOT_CONFIGURED", f"Не задан пароль приложения Gmail для {sender_email}"
+
+    msg = MIMEMultipart('alternative')
+    msg['Subject'] = subject
+    msg['From'] = f"Yuksak Academy <{sender_email}>"
+    msg['To'] = to_email
+    msg.attach(MIMEText(text_body, 'plain', 'utf-8'))
+    msg.attach(MIMEText(html_body, 'html', 'utf-8'))
+
+    try:
+        with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=15) as server:
+            server.login(sender_email, sender_pass)
+            server.sendmail(sender_email, [to_email], msg.as_string())
+        return True, "SENT", ""
+    except Exception as ssl_err:
+        try:
+            with smtplib.SMTP('smtp.gmail.com', 587, timeout=15) as server:
+                server.ehlo()
+                server.starttls()
+                server.ehlo()
+                server.login(sender_email, sender_pass)
+                server.sendmail(sender_email, [to_email], msg.as_string())
+            return True, "SENT", ""
+        except Exception as tls_err:
+            print(f"[SMTP ERROR] {sender_email} -> {to_email}: {tls_err} (SSL: {ssl_err})")
+            return False, "SMTP_ERROR", str(tls_err)
+
+def resolve_or_create_school(conn, school_id, new_school_name='', new_school_city=''):
+    new_name = (new_school_name or '').strip()
+    new_city = (new_school_city or '').strip()
+    if new_name:
+        existing = conn.execute(
+            "SELECT id, name FROM schools WHERE LOWER(TRIM(name)) = LOWER(TRIM(?))",
+            (new_name,)
+        ).fetchone()
+        if existing:
+            return existing['id'], existing['name']
+        now = time.strftime('%Y-%m-%d %H:%M:%S')
+        cur = conn.cursor()
+        cur.execute("INSERT INTO schools (name, city, created_at) VALUES (?, ?, ?)", (new_name, new_city, now))
+        return cur.lastrowid, new_name
+    if school_id and str(school_id).strip().isdigit():
+        s_row = conn.execute("SELECT id, name FROM schools WHERE id=?", (int(school_id),)).fetchone()
+        if s_row:
+            return s_row['id'], s_row['name']
+    return None, ''
+
+# Step 1 Registration: Validate fields, save 6-digit code, send email via yuksakacademy644@gmail.com
+@app.route('/api/register/send_code', methods=['POST'])
+def api_register_send_code():
     data = request.get_json(silent=True) or {}
     name = data.get('name', '').strip()
+    email = data.get('email', '').strip().lower()
     phone = data.get('phone', '').strip()
     password = data.get('password', '').strip()
-    
-    if not name or not phone or not password:
-        return jsonify({"error": "Barcha maydonlarni to'ldiring / Заполните все поля"}), 400
-    
+    school_id = data.get('school_id')
+    new_school_name = data.get('new_school_name', '').strip()
+    new_school_city = data.get('new_school_city', '').strip()
+
+    if not name or not email or not phone or not password:
+        return jsonify({"error": "Заполните имя, почту, телефон и пароль / Barcha maydonlarni to'ldiring"}), 400
+    if '@' not in email or '.' not in email.split('@')[-1]:
+        return jsonify({"error": "Введите корректный Email адрес / To'g'ri email kiriting"}), 400
+    if len(password) < 4:
+        return jsonify({"error": "Пароль должен содержать минимум 4 символа"}), 400
+    if not school_id and not new_school_name:
+        return jsonify({"error": "Выберите школу из списка или добавьте свою школу"}), 400
+
     conn = get_db_connection()
-    existing = conn.execute("SELECT * FROM users WHERE phone=?", (phone,)).fetchone()
+    existing_phone = conn.execute("SELECT id FROM users WHERE phone=?", (phone,)).fetchone()
+    if existing_phone:
+        conn.close()
+        return jsonify({"error": "Этот номер телефона уже зарегистрирован / Ushbu raqam ro'yxatdan o'tgan"}), 400
+
+    existing_email = conn.execute("SELECT id FROM users WHERE LOWER(email)=LOWER(?) AND email != ''", (email,)).fetchone()
+    if existing_email:
+        conn.close()
+        return jsonify({"error": "Эта почта уже зарегистрирована / Ushbu email ro'yxatdan o'tgan"}), 400
+
+    code = str(secrets.randbelow(900000) + 100000)
+    expires_at = int(time.time()) + 900  # 15 minutes
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S')
+    payload = json.dumps({
+        "name": name,
+        "email": email,
+        "phone": phone,
+        "password": password,
+        "school_id": school_id,
+        "new_school_name": new_school_name,
+        "new_school_city": new_school_city
+    }, ensure_ascii=False)
+
+    subject = "Добро пожаловать в Yuksak Academy! Ваш код подтверждения"
+    html_body = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; background: #ffffff;">
+        <h2 style="color: #2563eb; margin-top: 0;">YUKSAK ACADEMY</h2>
+        <p style="color: #0f172a; font-size: 16px; font-weight: bold;">Добро пожаловать! Хорошо учитесь! Это от команды Yuksak Academy</p>
+        <p style="color: #475569; font-size: 14px;">Здравствуйте, <strong>{name}</strong>! Ваш 6-значный код подтверждения для регистрации:</p>
+        <div style="background: #eff6ff; border: 2px dashed #2563eb; border-radius: 10px; padding: 16px; text-align: center; margin: 20px 0;">
+            <span style="font-size: 30px; font-weight: 900; letter-spacing: 6px; color: #1d4ed8;">{code}</span>
+        </div>
+        <p style="color: #64748b; font-size: 12px;">Код действителен 15 минут. Если вы не регистрировались, просто проигнорируйте это письмо.</p>
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;">
+        <p style="color: #94a3b8; font-size: 11px;">Добро пожаловать! Хорошо учитесь! Это от команды Yuksak Academy (yuksakacademy644@gmail.com)</p>
+    </div>
+    """
+    text_body = f"Добро пожаловать! Хорошо учитесь! Это от команды Yuksak Academy. Ваш код подтверждения: {code}"
+
+    sent_ok, err_code, err_msg = send_academy_email(email, subject, html_body, text_body)
+    print(f"[REGISTER CODE] {email} -> code={code}, sent_ok={sent_ok}, status={err_code}")
+
+    conn.execute(
+        "INSERT INTO email_codes (email, code, purpose, payload_json, expires_at, used, sent_ok, error_msg, created_at) VALUES (?, ?, 'register', ?, ?, 0, ?, ?, ?)",
+        (email, code, payload, expires_at, 1 if sent_ok else 0, err_msg, now_str)
+    )
+    conn.commit()
+    conn.close()
+
+    sender_email, _ = get_smtp_config()
+    if sent_ok:
+        return jsonify({
+            "success": True,
+            "email_sent": True,
+            "smtp_configured": True,
+            "message": f"✅ Код подтверждения отправлен на {email} (от {sender_email}). Введите код ниже!"
+        })
+    elif err_code == "SMTP_NOT_CONFIGURED":
+        return jsonify({
+            "success": True,
+            "email_sent": False,
+            "smtp_configured": False,
+            "message": f"⚠️ Код создан, но для отправки с {sender_email} нужно указать пароль приложения Gmail в Админ-панели (вкладка «Почта yuksakacademy644@gmail.com»). Введите код из Админ-панели."
+        })
+    else:
+        return jsonify({
+            "success": False,
+            "email_sent": False,
+            "error": f"Не удалось отправить письмо с {sender_email}: {err_msg}"
+        }), 500
+
+# Step 2 Registration (and direct verify): Verify 6-digit code, create school if custom, register user into school
+@app.route('/api/register/verify', methods=['POST'])
+@app.route('/api/register', methods=['POST'])
+def api_register_verify():
+    data = request.get_json(silent=True) or {}
+    email = data.get('email', '').strip().lower()
+    code = data.get('code', '').strip()
+
+    if not email or not code:
+        return jsonify({"error": "Введите Email и 6-значный код подтверждения"}), 400
+
+    conn = get_db_connection()
+    now_ts = int(time.time())
+    code_row = conn.execute(
+        "SELECT * FROM email_codes WHERE LOWER(email)=LOWER(?) AND code=? AND purpose='register' AND used=0 AND expires_at >= ? ORDER BY id DESC LIMIT 1",
+        (email, code, now_ts)
+    ).fetchone()
+
+    if not code_row:
+        conn.close()
+        return jsonify({"error": "Неверный или просроченный код подтверждения / Kod noto'g'ri yoki eskirgan"}), 400
+
+    saved_payload = {}
+    try:
+        saved_payload = json.loads(code_row['payload_json'] or '{}')
+    except Exception:
+        saved_payload = {}
+
+    name = (data.get('name') or saved_payload.get('name') or '').strip()
+    phone = (data.get('phone') or saved_payload.get('phone') or '').strip()
+    password = (data.get('password') or saved_payload.get('password') or '').strip()
+    school_id = data.get('school_id') or saved_payload.get('school_id')
+    new_school_name = (data.get('new_school_name') or saved_payload.get('new_school_name') or '').strip()
+    new_school_city = (data.get('new_school_city') or saved_payload.get('new_school_city') or '').strip()
+
+    if not name or not phone or not password:
+        conn.close()
+        return jsonify({"error": "Недостаточно данных для завершения регистрации"}), 400
+
+    existing = conn.execute("SELECT id FROM users WHERE phone=? OR (LOWER(email)=LOWER(?) AND email != '')", (phone, email)).fetchone()
     if existing:
         conn.close()
-        return jsonify({"error": "Ushbu telefon raqami ro'yxatdan o'tgan / Этот номер уже зарегистрирован"}), 400
-    
+        return jsonify({"error": "Пользователь с таким телефоном или почтой уже существует"}), 400
+
+    final_school_id, final_school_name = resolve_or_create_school(conn, school_id, new_school_name, new_school_city)
     user_id = str(int(time.time() * 1000) % 100000000)
-    school_id = data.get('school_id')
-    school_name = ''
-    if school_id:
-        s_row = conn.execute("SELECT name FROM schools WHERE id=?", (school_id,)).fetchone()
-        if s_row:
-            school_name = s_row['name']
-    
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S')
+
     conn.execute(
-        "INSERT INTO users (id, name, phone, password, step, sub, lang, school_id, school_name, rating_points, tests_passed) VALUES (?, ?, ?, ?, 'main', 'none', 'uz', ?, ?, 0, 0)",
-        (user_id, name, phone, password, school_id, school_name)
+        "INSERT INTO users (id, name, phone, email, email_verified, password, step, sub, lang, school_id, school_name, rating_points, tests_passed, last_activity) VALUES (?, ?, ?, ?, 1, ?, 'main', 'none', 'ru', ?, ?, 0, 0, ?)",
+        (user_id, name, phone, email, password, final_school_id, final_school_name, now_str)
     )
+    conn.execute("UPDATE email_codes SET used=1 WHERE id=?", (code_row['id'],))
     conn.commit()
     user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
     conn.close()
-    
-    return jsonify({"success": True, "user": dict(user)})
 
-# Login Endpoint
+    return jsonify({"success": True, "user": dict(user), "school_id": final_school_id, "school_name": final_school_name})
+
+# Login Endpoint (Supports Email, Phone or User ID)
 @app.route('/api/login', methods=['POST'])
 def api_login():
     data = request.get_json(silent=True) or {}
-    phone = data.get('phone', '').strip()
+    login_id = (data.get('login') or data.get('phone') or data.get('email') or '').strip()
     password = data.get('password', '').strip()
     
-    if not phone or not password:
-        return jsonify({"error": "Telefon va parolni kiriting"}), 400
+    if not login_id or not password:
+        return jsonify({"error": "Введите Email / телефон и пароль"}), 400
     
     conn = get_db_connection()
-    user = conn.execute("SELECT * FROM users WHERE phone=? OR id=?", (phone, phone)).fetchone()
-    conn.close()
+    user = conn.execute(
+        "SELECT * FROM users WHERE phone=? OR LOWER(email)=LOWER(?) OR id=?",
+        (login_id, login_id, login_id)
+    ).fetchone()
     
     if not user:
-        return jsonify({"error": "Foydalanuvchi topilmadi / Пользователь не найден"}), 404
+        conn.close()
+        return jsonify({"error": "Пользователь не найден / Foydalanuvchi topilmadi"}), 404
     
     user_dict = dict(user)
     if user_dict.get('password') and user_dict['password'] != password:
-        return jsonify({"error": "Parol noto'g'ri / Неверный пароль"}), 401
+        conn.close()
+        return jsonify({"error": "Неверный пароль / Parol noto'g'ri"}), 401
+
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S')
+    conn.execute("UPDATE users SET last_activity=? WHERE id=?", (now_str, user_dict['id']))
+    conn.commit()
+    conn.close()
+    user_dict['last_activity'] = now_str
     
     return jsonify({"success": True, "user": user_dict})
+
+# Password Recovery Step 1: Send 6-digit recovery code to user's email from yuksakacademy644@gmail.com
+@app.route('/api/password/send_reset_code', methods=['POST'])
+def api_password_send_reset_code():
+    data = request.get_json(silent=True) or {}
+    email = data.get('email', '').strip().lower()
+    if not email or '@' not in email:
+        return jsonify({"error": "Введите корректный Email адрес"}), 400
+
+    conn = get_db_connection()
+    user = conn.execute("SELECT id, name, email FROM users WHERE LOWER(email)=LOWER(?)", (email,)).fetchone()
+    if not user:
+        conn.close()
+        return jsonify({"error": "Аккаунт с такой почтой не найден / Bunday email topilmadi"}), 404
+
+    code = str(secrets.randbelow(900000) + 100000)
+    expires_at = int(time.time()) + 900
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S')
+
+    subject = "Восстановление пароля — Код от команды Yuksak Academy"
+    html_body = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; background: #ffffff;">
+        <h2 style="color: #2563eb; margin-top: 0;">YUKSAK ACADEMY — Сброс пароля</h2>
+        <p style="color: #0f172a; font-size: 16px; font-weight: bold;">Добро пожаловать! Хорошо учитесь! Это от команды Yuksak Academy</p>
+        <p style="color: #475569; font-size: 14px;">Здравствуйте, <strong>{user['name']}</strong>! Ваш 6-значный код для восстановления пароля:</p>
+        <div style="background: #fef3c7; border: 2px dashed #d97706; border-radius: 10px; padding: 16px; text-align: center; margin: 20px 0;">
+            <span style="font-size: 30px; font-weight: 900; letter-spacing: 6px; color: #b45309;">{code}</span>
+        </div>
+        <p style="color: #64748b; font-size: 12px;">Код действителен 15 минут. Никому не передавайте его.</p>
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;">
+        <p style="color: #94a3b8; font-size: 11px;">Добро пожаловать! Хорошо учитесь! Это от команды Yuksak Academy (yuksakacademy644@gmail.com)</p>
+    </div>
+    """
+    text_body = f"Добро пожаловать! Хорошо учитесь! Это от команды Yuksak Academy. Код восстановления пароля: {code}"
+
+    sent_ok, err_code, err_msg = send_academy_email(email, subject, html_body, text_body)
+    print(f"[RESET CODE] {email} -> code={code}, sent_ok={sent_ok}, status={err_code}")
+
+    conn.execute(
+        "INSERT INTO email_codes (email, code, purpose, payload_json, expires_at, used, sent_ok, error_msg, created_at) VALUES (?, ?, 'reset', '', ?, 0, ?, ?, ?)",
+        (email, code, expires_at, 1 if sent_ok else 0, err_msg, now_str)
+    )
+    conn.commit()
+    conn.close()
+
+    sender_email, _ = get_smtp_config()
+    if sent_ok:
+        return jsonify({
+            "success": True,
+            "email_sent": True,
+            "smtp_configured": True,
+            "message": f"✅ Код восстановления отправлен на {email} (с почты {sender_email})."
+        })
+    elif err_code == "SMTP_NOT_CONFIGURED":
+        return jsonify({
+            "success": True,
+            "email_sent": False,
+            "smtp_configured": False,
+            "message": f"⚠️ Код восстановления создан, но для отправки с {sender_email} укажите пароль приложения Gmail в Админ-панели (раздел «Почта yuksakacademy644@gmail.com»)."
+        })
+    else:
+        return jsonify({
+            "success": False,
+            "email_sent": False,
+            "error": f"Ошибка отправки письма: {err_msg}"
+        }), 500
+
+# Password Recovery Step 2: Verify code & set new password
+@app.route('/api/password/reset', methods=['POST'])
+def api_password_reset():
+    data = request.get_json(silent=True) or {}
+    email = data.get('email', '').strip().lower()
+    code = data.get('code', '').strip()
+    new_password = data.get('new_password', '').strip()
+
+    if not email or not code or not new_password:
+        return jsonify({"error": "Заполните почту, код и новый пароль"}), 400
+    if len(new_password) < 4:
+        return jsonify({"error": "Новый пароль должен содержать минимум 4 символа"}), 400
+
+    conn = get_db_connection()
+    now_ts = int(time.time())
+    code_row = conn.execute(
+        "SELECT * FROM email_codes WHERE LOWER(email)=LOWER(?) AND code=? AND purpose='reset' AND used=0 AND expires_at >= ? ORDER BY id DESC LIMIT 1",
+        (email, code, now_ts)
+    ).fetchone()
+
+    if not code_row:
+        conn.close()
+        return jsonify({"error": "Неверный или просроченный код восстановления"}), 400
+
+    conn.execute("UPDATE users SET password=? WHERE LOWER(email)=LOWER(?)", (new_password, email))
+    conn.execute("UPDATE email_codes SET used=1 WHERE id=?", (code_row['id'],))
+    conn.commit()
+    conn.close()
+
+    return jsonify({"success": True, "message": "✅ Пароль успешно обновлён! Войдите с новым паролем."})
+
+# Student Learning Progress Tracking API
+@app.route('/api/progress/lesson', methods=['POST'])
+def api_record_lesson_progress():
+    data = request.get_json(silent=True) or {}
+    user_id = str(data.get('user_id', '')).strip()
+    course_id = str(data.get('course_id', '')).strip()
+    lesson_id = data.get('lesson_id')
+    if not user_id or not lesson_id:
+        return jsonify({"success": False}), 400
+
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S')
+    conn = get_db_connection()
+    conn.execute("""
+        INSERT INTO user_lesson_progress (user_id, course_id, lesson_id, completed, updated_at)
+        VALUES (?, ?, ?, 1, ?)
+        ON CONFLICT(user_id, lesson_id) DO UPDATE SET completed=1, updated_at=excluded.updated_at
+    """, (user_id, course_id, int(lesson_id), now_str))
+    conn.execute("UPDATE users SET last_activity=? WHERE id=?", (now_str, user_id))
+    conn.commit()
+    cnt = conn.execute("SELECT count(*) FROM user_lesson_progress WHERE user_id=?", (user_id,)).fetchone()[0]
+    conn.close()
+    return jsonify({"success": True, "lessons_completed": cnt})
+
+@app.route('/api/my_progress', methods=['POST'])
+def api_my_progress():
+    data = request.get_json(silent=True) or {}
+    user_id = str(data.get('user_id', '')).strip()
+    if not user_id:
+        return jsonify({"success": False}), 400
+
+    conn = get_db_connection()
+    total_lessons = conn.execute("SELECT count(*) FROM lessons").fetchone()[0] or 0
+    rows = conn.execute("SELECT lesson_id, course_id, updated_at FROM user_lesson_progress WHERE user_id=?", (user_id,)).fetchall()
+    u = conn.execute("SELECT rating_points, tests_passed, school_name FROM users WHERE id=?", (user_id,)).fetchone()
+    conn.close()
+
+    completed_count = len(rows)
+    pct = min(100, round((completed_count / total_lessons) * 100)) if total_lessons > 0 else 0
+    return jsonify({
+        "success": True,
+        "lessons_completed": completed_count,
+        "total_lessons": total_lessons,
+        "progress_percent": pct,
+        "completed_lesson_ids": [r['lesson_id'] for r in rows],
+        "rating_points": (u['rating_points'] or 0) if u else 0,
+        "tests_passed": (u['tests_passed'] or 0) if u else 0,
+        "school_name": (u['school_name'] or '') if u else ''
+    })
 
 # Get User Profile Endpoint
 @app.route('/api/me', methods=['POST'])
@@ -377,9 +774,10 @@ def api_courses():
             "title_ru": row['title_ru'] or row['title'],
             "description": row['description'] or '',
             "description_ru": row['description_ru'] or row['description'] or '',
-            "price": row['price'] or 50000,
+            "price": row['price'] or 60000,
             "icon": row['icon'] or '🎬',
             "image_url": row['image_url'] if 'image_url' in row.keys() else '',
+            "laptop_included": bool(row['laptop_included']) if 'laptop_included' in row.keys() else True,
             "badge": row['badge'] or 'ONLINE',
             "modules_count": 0,
             "lessons": []
@@ -410,15 +808,16 @@ def admin_add_course():
     description = request.form.get('description', '').strip()
     description_ru = request.form.get('description_ru', '').strip() or description
     try:
-        price = int(request.form.get('price', 50000) or 50000)
+        price = int(request.form.get('price', 60000) or 60000)
     except:
-        price = 50000
+        price = 60000
     icon = request.form.get('icon', '🎬').strip() or '🎬'
     badge = request.form.get('badge', 'ONLINE').strip() or 'ONLINE'
+    laptop_included = 1 if request.form.get('laptop_included', '1') in ('1', 'true', 'on', 'yes') else 0
 
+    course_id = re.sub(r'[^a-zA-Z0-9_\-]', '', course_id)
     if not course_id:
         course_id = f"course_{uuid.uuid4().hex[:6]}"
-    course_id = re.sub(r'[^a-zA-Z0-9_\-]', '', course_id)
 
     image_url = request.form.get('image_url', '').strip()
     cover_file = request.files.get('cover_file')
@@ -433,11 +832,29 @@ def admin_add_course():
     if title and course_id:
         conn = get_db_connection()
         conn.execute("""
-            INSERT OR REPLACE INTO courses (id, title, title_ru, description, description_ru, price, icon, badge, image_url)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (course_id, title, title_ru, description, description_ru, price, icon, badge, image_url))
+            INSERT OR REPLACE INTO courses (id, title, title_ru, description, description_ru, price, icon, badge, image_url, laptop_included)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (course_id, title, title_ru, description, description_ru, price, icon, badge, image_url, laptop_included))
         conn.commit()
         conn.close()
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.accept_mimetypes.best == 'application/json':
+        return jsonify({
+            "success": True,
+            "message": "Курс успешно создан и сразу появился на платформе!",
+            "course": {
+                "id": course_id,
+                "title": title,
+                "title_ru": title_ru,
+                "description": description,
+                "description_ru": description_ru,
+                "price": price,
+                "icon": icon,
+                "badge": badge,
+                "image_url": image_url,
+                "laptop_included": bool(laptop_included)
+            }
+        })
 
     return redirect('/admin#courses-mgr')
 
@@ -486,15 +903,31 @@ def admin_add_lesson():
 
     if title and course_id:
         conn = get_db_connection()
-        conn.execute(
+        cur = conn.cursor()
+        cur.execute(
             "INSERT INTO lessons (course_id, title, duration, video_url, summary, assignment) VALUES (?,?,?,?,?,?)",
             (course_id, title, duration, video_url, summary, assignment)
         )
+        lesson_id = cur.lastrowid
         conn.commit()
         conn.close()
+    else:
+        lesson_id = None
 
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.accept_mimetypes.best == 'application/json':
-        return jsonify({"success": True, "message": "Video dars muvaffaqiyatli yuklandi!", "video_url": video_url})
+        return jsonify({
+            "success": True,
+            "message": "Видеоурок успешно загружен и сразу доступен на платформе!",
+            "lesson": {
+                "id": lesson_id,
+                "course_id": course_id,
+                "title": title,
+                "duration": duration,
+                "video_url": video_url,
+                "summary": summary,
+                "assignment": assignment
+            }
+        })
 
     return redirect('/admin#lessons')
 
@@ -704,13 +1137,82 @@ def admin_panel():
     hacker_logs = conn.execute("SELECT * FROM hacker_logs ORDER BY id DESC LIMIT 15").fetchall()
     
     users = conn.execute("SELECT * FROM users ORDER BY rowid DESC LIMIT 50").fetchall()
-    schools_list = conn.execute("""
-        SELECT s.*, count(u.id) as student_count 
-        FROM schools s 
-        LEFT JOIN users u ON s.id = u.school_id 
-        GROUP BY s.id 
-        ORDER BY s.id DESC
-    """).fetchall()
+    total_platform_lessons = conn.execute("SELECT count(*) FROM lessons").fetchone()[0] or 0
+    raw_schools = conn.execute("SELECT * FROM schools ORDER BY id ASC").fetchall()
+    schools_list = []
+    schools_chart_labels = []
+    schools_chart_arrived = []
+    schools_chart_studying = []
+
+    for idx, s in enumerate(raw_schools, start=1):
+        school_students = conn.execute("""
+            SELECT u.*, 
+                   COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.user_id = u.id), 0) as paid_amount,
+                   COALESCE((SELECT COUNT(*) FROM user_lesson_progress lp WHERE lp.user_id = u.id), 0) as lessons_completed,
+                   COALESCE((SELECT COUNT(DISTINCT lp.course_id) FROM user_lesson_progress lp WHERE lp.user_id = u.id), 0) as courses_started
+            FROM users u
+            WHERE u.school_id = ?
+            ORDER BY u.rowid DESC
+        """, (s['id'],)).fetchall()
+
+        students_dicts = []
+        for st in school_students:
+            sd = dict(st)
+            lc = sd.get('lessons_completed') or 0
+            sd['progress_percent'] = min(100, round((lc / total_platform_lessons) * 100)) if total_platform_lessons > 0 else 0
+            students_dicts.append(sd)
+
+        arrived_count = len(students_dicts)
+        studying_count = sum(
+            1 for st in students_dicts
+            if not st.get('banned') and (
+                (st.get('sub') and st.get('sub') not in ('none', '', None))
+                or (st.get('tests_passed') or 0) > 0
+                or (st.get('lessons_completed') or 0) > 0
+            )
+        )
+        paid_studying_count = sum(
+            1 for st in students_dicts
+            if not st.get('banned') and st.get('sub') and st.get('sub') not in ('none', '', None)
+        )
+        awaiting_count = sum(
+            1 for st in students_dicts
+            if not st.get('banned') and st.get('step') == 'awaiting_payment'
+        )
+        banned_in_school = sum(1 for st in students_dicts if st.get('banned'))
+        total_xp = sum((st.get('rating_points') or 0) for st in students_dicts)
+        total_tests = sum((st.get('tests_passed') or 0) for st in students_dicts)
+        total_revenue = sum((st.get('paid_amount') or 0) for st in students_dicts)
+        total_lessons_watched = sum((st.get('lessons_completed') or 0) for st in students_dicts)
+        avg_progress = round(sum(st['progress_percent'] for st in students_dicts) / arrived_count) if arrived_count > 0 else 0
+        study_percent = round((studying_count / arrived_count) * 100) if arrived_count > 0 else 0
+
+        s_dict = dict(s)
+        s_dict.update({
+            "school_number": idx,
+            "student_count": arrived_count,
+            "arrived_count": arrived_count,
+            "studying_count": studying_count,
+            "paid_studying_count": paid_studying_count,
+            "awaiting_count": awaiting_count,
+            "banned_count": banned_in_school,
+            "not_studying_count": max(0, arrived_count - studying_count - banned_in_school),
+            "total_xp": total_xp,
+            "total_tests": total_tests,
+            "total_revenue": total_revenue,
+            "total_lessons_watched": total_lessons_watched,
+            "avg_progress": avg_progress,
+            "study_percent": study_percent,
+            "students": students_dicts
+        })
+        schools_list.append(s_dict)
+        schools_chart_labels.append(f"Школа #{idx}: {s['name'][:22]}")
+        schools_chart_arrived.append(arrived_count)
+        schools_chart_studying.append(studying_count)
+
+    unassigned_users = conn.execute(
+        "SELECT id, name, phone, sub, rating_points FROM users WHERE school_id IS NULL OR school_id = '' ORDER BY rowid DESC"
+    ).fetchall()
     extra_buyers = conn.execute("SELECT count(*) FROM users WHERE extra_ai > 0").fetchone()[0]
     
     # Detailed courses & video lessons registry
@@ -738,17 +1240,28 @@ def admin_panel():
     """).fetchall()
     
     # Analytics & Chart breakdown metrics
-    sub_standard = conn.execute("SELECT count(*) FROM users WHERE sub='standard'").fetchone()[0]
-    sub_platinum = conn.execute("SELECT count(*) FROM users WHERE sub='platinum'").fetchone()[0]
-    sub_free = conn.execute("SELECT count(*) FROM users WHERE sub='none' OR sub IS NULL").fetchone()[0]
+    sub_paid = conn.execute("SELECT count(*) FROM users WHERE sub IS NOT NULL AND sub != 'none' AND sub != ''").fetchone()[0]
+    sub_awaiting = conn.execute("SELECT count(*) FROM users WHERE (sub='none' OR sub IS NULL) AND step='awaiting_payment'").fetchone()[0]
+    sub_free = conn.execute("SELECT count(*) FROM users WHERE (sub='none' OR sub IS NULL) AND step!='awaiting_payment'").fetchone()[0]
     
-    rev_standard = conn.execute("SELECT sum(amount) FROM payments WHERE tariff='standard'").fetchone()[0] or 0
-    rev_platinum = conn.execute("SELECT sum(amount) FROM payments WHERE tariff='platinum'").fetchone()[0] or 0
+    rev_courses = conn.execute("SELECT sum(amount) FROM payments WHERE tariff != 'russian_test'").fetchone()[0] or 0
+    rev_tests = conn.execute("SELECT sum(amount) FROM payments WHERE tariff = 'russian_test'").fetchone()[0] or 0
     
+    recent_email_codes = conn.execute(
+        "SELECT id, email, code, purpose, used, sent_ok, error_msg, created_at FROM email_codes ORDER BY id DESC LIMIT 20"
+    ).fetchall()
+
     conn.close()
+
+    smtp_email, smtp_pass = get_smtp_config()
     
-    chart_sub_data = [sub_standard, sub_platinum, sub_free]
-    chart_rev_data = [rev_standard, rev_platinum]
+    chart_sub_data = [sub_paid, sub_awaiting, sub_free]
+    chart_rev_data = [rev_courses, rev_tests]
+    schools_chart_data = {
+        "labels": schools_chart_labels,
+        "arrived": schools_chart_arrived,
+        "studying": schools_chart_studying
+    }
     
     return render_template('admin.html', 
                            users_count=users_count, 
@@ -763,16 +1276,52 @@ def admin_panel():
                            test_results=test_results_raw,
                            chart_sub_data=chart_sub_data,
                            chart_rev_data=chart_rev_data,
-                           schools_list=schools_list)
+                           schools_list=schools_list,
+                           schools_chart_data=schools_chart_data,
+                           unassigned_users=[dict(u) for u in unassigned_users],
+                           total_platform_lessons=total_platform_lessons,
+                           smtp_email=smtp_email,
+                           smtp_configured=bool(smtp_pass),
+                           recent_email_codes=[dict(ec) for ec in recent_email_codes])
+
+@app.route('/admin/save_smtp_settings', methods=['POST'])
+@requires_auth
+def admin_save_smtp_settings():
+    smtp_email = (request.form.get('smtp_email') or DEFAULT_SENDER_EMAIL).strip()
+    smtp_password = (request.form.get('smtp_password') or '').replace(' ', '').strip()
+    conn = get_db_connection()
+    conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('smtp_email', ?)", (smtp_email,))
+    if smtp_password:
+        conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('smtp_password', ?)", (smtp_password,))
+    conn.commit()
+    conn.close()
+    return redirect('/admin#email-settings')
+
+@app.route('/admin/test_email', methods=['POST'])
+@requires_auth
+def admin_test_email():
+    to_email = (request.form.get('test_email') or '').strip()
+    if to_email:
+        send_academy_email(
+            to_email,
+            "Тест почты — Yuksak Academy",
+            "<h3>✅ Почта Yuksak Academy работает!</h3><p>Отправка кодов регистрации и восстановления пароля с yuksakacademy644@gmail.com настроена успешно.</p>",
+            "Почта Yuksak Academy (yuksakacademy644@gmail.com) работает успешно!"
+        )
+    return redirect('/admin#email-settings')
 
 @app.route('/grant_access', methods=['POST'])
 @requires_auth
 def grant_access():
     user_id = request.form.get('user_id')
-    action = request.form.get('action')
+    action = request.form.get('action', 'standard')
     
     conn = get_db_connection()
-    if action in ['standard', 'platinum', 'russian_test']:
+    if action == 'extra100':
+        conn.execute("UPDATE users SET extra_ai = extra_ai + 100 WHERE id=?", (user_id,))
+    elif action == 'extra200':
+        conn.execute("UPDATE users SET extra_ai = extra_ai + 200 WHERE id=?", (user_id,))
+    else:
         expire_date = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(time.time() + 30 * 86400))
         conn.execute("UPDATE users SET sub=?, sub_expire=?, unlocked='[]', ai_count=0, step='main' WHERE id=?", (action, expire_date, user_id))
         
@@ -781,21 +1330,17 @@ def grant_access():
         if action == 'russian_test':
             amount = 20000
         else:
-            amount = 50000
+            amount = 60000
             
         pay_date = time.strftime('%Y-%m-%d %H:%M:%S')
         conn.execute("INSERT INTO payments (user_id, amount, date, phone, tariff) VALUES (?,?,?,?,?)", (user_id, amount, pay_date, phone, action))
-    elif action == 'extra100':
-        conn.execute("UPDATE users SET extra_ai = extra_ai + 100 WHERE id=?", (user_id,))
-    elif action == 'extra200':
-        conn.execute("UPDATE users SET extra_ai = extra_ai + 200 WHERE id=?", (user_id,))
         
     conn.commit()
     conn.close()
     
     send_telegram_msg(user_id, f"✅ Tabriklaymiz! Sizga Yuksak Academy saytida **{action.upper()}** tarifi faollashtirildi!")
     
-    return redirect('/admin')
+    return redirect(request.referrer or '/admin')
 
 @app.route('/unban', methods=['POST'])
 @requires_auth
@@ -846,7 +1391,7 @@ def fake_payment():
 
 # Create required folders on server startup
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-os.makedirs('templates', exist_ok=True)
+os.makedirs(os.path.join(BASE_DIR, 'templates'), exist_ok=True)
 
 
 # =========================================================================
@@ -855,7 +1400,7 @@ os.makedirs('templates', exist_ok=True)
 @app.route('/api/schools', methods=['GET'])
 def api_get_schools():
     conn = get_db_connection()
-    schools = conn.execute("SELECT id, name, city FROM schools ORDER BY name ASC").fetchall()
+    schools = conn.execute("SELECT id, name, city FROM schools ORDER BY id ASC").fetchall()
     conn.close()
     return jsonify({"success": True, "schools": [dict(s) for s in schools]})
 
@@ -873,7 +1418,7 @@ def admin_add_school():
         except:
             pass
         conn.close()
-    return redirect('/admin')
+    return redirect('/admin#schools-management')
 
 @app.route('/admin/delete_school', methods=['POST'])
 @requires_auth
@@ -881,10 +1426,61 @@ def admin_delete_school():
     school_id = request.form.get('school_id')
     if school_id:
         conn = get_db_connection()
+        conn.execute("UPDATE users SET school_id = NULL, school_name = '' WHERE school_id = ?", (school_id,))
         conn.execute("DELETE FROM schools WHERE id=?", (school_id,))
         conn.commit()
         conn.close()
-    return redirect('/admin')
+    return redirect('/admin#schools-management')
+
+@app.route('/admin/add_student_to_school', methods=['POST'])
+@requires_auth
+def admin_add_student_to_school():
+    school_id = request.form.get('school_id')
+    name = request.form.get('name', '').strip()
+    phone = request.form.get('phone', '').strip()
+    password = request.form.get('password', '123456').strip() or '123456'
+    status_mode = request.form.get('status_mode', 'studying')
+
+    if school_id and name and phone:
+        conn = get_db_connection()
+        s_row = conn.execute("SELECT id, name FROM schools WHERE id=?", (school_id,)).fetchone()
+        if s_row:
+            existing = conn.execute("SELECT id FROM users WHERE phone=?", (phone,)).fetchone()
+            sub_val = 'standard' if status_mode == 'studying' else 'none'
+            expire_val = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(time.time() + 30 * 86400)) if status_mode == 'studying' else ''
+            if existing:
+                conn.execute(
+                    "UPDATE users SET school_id=?, school_name=?, sub=?, sub_expire=? WHERE id=?",
+                    (s_row['id'], s_row['name'], sub_val, expire_val, existing['id'])
+                )
+            else:
+                uid = str(int(time.time() * 1000) % 100000000)
+                conn.execute(
+                    "INSERT INTO users (id, name, phone, password, step, sub, sub_expire, lang, school_id, school_name, rating_points, tests_passed) VALUES (?, ?, ?, ?, 'main', ?, ?, 'ru', ?, ?, 0, 0)",
+                    (uid, name, phone, password, sub_val, expire_val, s_row['id'], s_row['name'])
+                )
+                if status_mode == 'studying':
+                    conn.execute(
+                        "INSERT INTO payments (user_id, amount, date, phone, tariff) VALUES (?,?,?,?,?)",
+                        (uid, 60000, time.strftime('%Y-%m-%d %H:%M:%S'), phone, 'standard')
+                    )
+            conn.commit()
+        conn.close()
+    return redirect(f'/admin#school-card-{school_id}')
+
+@app.route('/admin/assign_student_school', methods=['POST'])
+@requires_auth
+def admin_assign_student_school():
+    user_id = request.form.get('user_id', '').strip()
+    school_id = request.form.get('school_id', '').strip()
+    if user_id and school_id:
+        conn = get_db_connection()
+        s_row = conn.execute("SELECT id, name FROM schools WHERE id=?", (school_id,)).fetchone()
+        if s_row:
+            conn.execute("UPDATE users SET school_id=?, school_name=? WHERE id=?", (s_row['id'], s_row['name'], user_id))
+            conn.commit()
+        conn.close()
+    return redirect(f'/admin#school-card-{school_id}')
 
 # =========================================================================
 # STUDENT RATING & LEADERBOARD API
@@ -1171,5 +1767,5 @@ def api_submit_final_exam():
 if __name__ == '__main__':
     print("YUKSAK ACADEMY Web Server starting on http://localhost:5000")
     print("Admin Panel available at http://localhost:5000/admin")
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=False, threaded=True, use_reloader=False)
 

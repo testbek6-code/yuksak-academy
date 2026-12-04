@@ -9,3 +9,7 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.10.11
+      - key: SMTP_EMAIL
+        value: yuksakacademy644@gmail.com
+      - key: SMTP_PASSWORD
+        sync: false
