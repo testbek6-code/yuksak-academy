@@ -1878,5 +1878,89 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 5000);
 
+    // 6. Hidden 10-click Owner Trigger on Navbar Logo ("YUKSAK [ACADEMY]")
+    const brandLogo = document.getElementById('navbar-brand-logo');
+    if (brandLogo) {
+        let logoClicks = 0;
+        let lastClickAt = 0;
+        brandLogo.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const now = Date.now();
+            if (now - lastClickAt > 2500) {
+                logoClicks = 0;
+            }
+            lastClickAt = now;
+            logoClicks++;
+            if (logoClicks >= 10) {
+                logoClicks = 0;
+                try {
+                    const res = await fetch('/api/admin_status?_t=' + Date.now(), { cache: 'no-store' });
+                    const data = await res.json();
+                    if (data && data.authorized) {
+                        window.location.href = '/admin';
+                        return;
+                    }
+                } catch (err) {}
+                openHiddenOwnerModal();
+            }
+        });
+    }
+
     console.log('YUKSAK ACADEMY Platform Initialized. All Systems Operational.');
 });
+
+function openHiddenOwnerModal() {
+    let overlay = document.getElementById('owner-gate-overlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'owner-gate-overlay';
+        overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.72);backdrop-filter:blur(6px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem;';
+        overlay.innerHTML = `
+            <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:1.8rem;box-shadow:0 25px 50px rgba(0,0,0,0.3);border:1px solid #cbd5e1;font-family:inherit;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                    <h3 style="margin:0;color:#0f172a;font-size:1.15rem;font-weight:800;">🔐 Вход владельца</h3>
+                    <button type="button" id="owner-gate-close" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#64748b;">&times;</button>
+                </div>
+                <form id="owner-gate-form">
+                    <input type="text" id="owner-adm-user" placeholder="Логин" required style="width:100%;padding:0.7rem 0.9rem;margin-bottom:0.7rem;border:1.5px solid #cbd5e1;border-radius:8px;font-size:0.9rem;color:#0f172a;background:#f8fafc;">
+                    <input type="password" id="owner-adm-pass" placeholder="Пароль" required style="width:100%;padding:0.7rem 0.9rem;margin-bottom:0.7rem;border:1.5px solid #cbd5e1;border-radius:8px;font-size:0.9rem;color:#0f172a;background:#f8fafc;">
+                    <input type="password" id="owner-adm-key" placeholder="Секретный код (ADMIN_KEY)" required style="width:100%;padding:0.7rem 0.9rem;margin-bottom:0.9rem;border:1.5px solid #cbd5e1;border-radius:8px;font-size:0.9rem;color:#0f172a;background:#f8fafc;">
+                    <div id="owner-gate-msg" style="font-size:0.82rem;margin-bottom:0.8rem;font-weight:700;"></div>
+                    <button type="submit" style="width:100%;padding:0.8rem;border:none;border-radius:10px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:800;font-size:0.92rem;cursor:pointer;">ВОЙТИ В АДМИН-ПАНЕЛЬ</button>
+                </form>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+        document.getElementById('owner-gate-close').onclick = () => overlay.remove();
+        overlay.addEventListener('click', (ev) => { if (ev.target === overlay) overlay.remove(); });
+        document.getElementById('owner-gate-form').onsubmit = async (ev) => {
+            ev.preventDefault();
+            const msg = document.getElementById('owner-gate-msg');
+            msg.style.color = '#2563eb';
+            msg.textContent = '⏳ Проверка доступа...';
+            try {
+                const res = await fetch('/api/admin_unlock', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('owner-adm-user').value.trim(),
+                        password: document.getElementById('owner-adm-pass').value.trim(),
+                        key: document.getElementById('owner-adm-key').value.trim()
+                    })
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    msg.style.color = '#16a34a';
+                    msg.textContent = '✅ Доступ открыт! Переход...';
+                    window.location.href = data.redirect || '/admin';
+                } else {
+                    msg.style.color = '#dc2626';
+                    msg.textContent = '❌ ' + ((data && data.error) || 'Ошибка входа');
+                }
+            } catch (err) {
+                msg.style.color = '#dc2626';
+                msg.textContent = '❌ Ошибка соединения с сервером';
+            }
+        };
+    }
+}

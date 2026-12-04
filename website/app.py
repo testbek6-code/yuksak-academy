@@ -9,6 +9,8 @@ import time
 import sys
 import uuid
 import secrets
+import hmac
+import hashlib
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -299,6 +301,17 @@ try:
 except Exception as e:
     print("Web DB Init error:", e)
 
+def _admin_session_token():
+    if not ADMIN_USER or not ADMIN_PASS:
+        return ""
+    secret_material = f"{ADMIN_KEY}:{ADMIN_PASS}".encode('utf-8')
+    return hmac.new(secret_material, ADMIN_USER.encode('utf-8'), hashlib.sha256).hexdigest()
+
+def _has_valid_admin_session():
+    tok = _admin_session_token()
+    cookie_tok = request.cookies.get('yuksak_adm_session', '')
+    return bool(tok and cookie_tok and secrets.compare_digest(cookie_tok, tok))
+
 def check_auth(username, password):
     if not ADMIN_USER or not ADMIN_PASS:
         return False
@@ -315,6 +328,8 @@ def requires_auth(f):
     def decorated(*args, **kwargs):
         if not ADMIN_USER or not ADMIN_PASS:
             return "Not Found", 404
+        if _has_valid_admin_session():
+            return f(*args, **kwargs)
         if ADMIN_KEY:
             cookie_key = request.cookies.get('yuksak_adm_gate', '')
             query_key = request.args.get('key', '')
@@ -332,6 +347,31 @@ def admin_secret_gate(key):
         return "Not Found", 404
     resp = redirect('/admin')
     resp.set_cookie('yuksak_adm_gate', ADMIN_KEY, httponly=True, samesite='Lax', max_age=30*86400)
+    return resp
+
+@app.route('/api/admin_status', methods=['GET'])
+def api_admin_status():
+    return jsonify({"authorized": _has_valid_admin_session()})
+
+@app.route('/api/admin_unlock', methods=['POST'])
+def api_admin_unlock():
+    if not ADMIN_USER or not ADMIN_PASS:
+        return jsonify({"success": False, "error": "Админ-доступ не настроен в Environment сервера"}), 404
+    data = request.get_json(silent=True) or {}
+    username = (data.get('username') or '').strip()
+    password = (data.get('password') or '').strip()
+    key = (data.get('key') or '').strip()
+
+    if ADMIN_KEY and not secrets.compare_digest(key, ADMIN_KEY):
+        return jsonify({"success": False, "error": "Неверный секретный код"}), 401
+    if not check_auth(username, password):
+        return jsonify({"success": False, "error": "Неверный логин или пароль"}), 401
+
+    resp = jsonify({"success": True, "redirect": "/admin"})
+    tok = _admin_session_token()
+    resp.set_cookie('yuksak_adm_session', tok, httponly=True, samesite='Lax', max_age=30*86400)
+    if ADMIN_KEY:
+        resp.set_cookie('yuksak_adm_gate', ADMIN_KEY, httponly=True, samesite='Lax', max_age=30*86400)
     return resp
 
 @app.after_request
