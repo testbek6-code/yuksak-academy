@@ -590,12 +590,12 @@
                             <input type="text" id="reg-name" placeholder="Иван Иванов / Abdulaziz Kamolov" required style="width: 100%; padding: 0.7rem 0.9rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a;">
                         </div>
 
-                        <div style="margin-bottom: 0.85rem;">
-                            <label style="display: block; color: #475569; font-weight: 700; margin-bottom: 0.3rem; font-size: 0.82rem;" data-ru="ВЫБЕРИТЕ ШКОЛУ (или добавьте свою):" data-uz="MAKTABINGIZNI TANLANG (yoki qo'shing):">ВЫБЕРИТЕ ШКОЛУ (или добавьте свою):</label>
-                            <select id="reg-school" onchange="toggleCustomSchoolInput()" style="width: 100%; padding: 0.7rem 0.9rem; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a; margin-bottom: 0.45rem;">
+                        <div style="margin-bottom: 0.85rem; background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 0.8rem;">
+                            <label style="display: block; color: #1e40af; font-weight: 800; margin-bottom: 0.35rem; font-size: 0.82rem;" data-ru="🏫 ВЫБЕРИТЕ ВАШУ ШКОЛУ (обязательно):" data-uz="🏫 MAKTABINGIZNI TANLANG (majburiy):">🏫 ВЫБЕРИТЕ ВАШУ ШКОЛУ (обязательно):</label>
+                            <select id="reg-school" required onchange="toggleCustomSchoolInput()" style="width: 100%; padding: 0.7rem 0.9rem; background: #ffffff; border: 1.5px solid #2563eb; border-radius: 8px; color: #0f172a; margin-bottom: 0.45rem; font-weight: 600;">
                                 <option value="">-- Выберите школу / Автошколу --</option>
                             </select>
-                            <button type="button" onclick="toggleCustomSchoolMode()" id="btn-toggle-custom-school" style="background: #eff6ff; border: 1px dashed #2563eb; color: #2563eb; border-radius: 6px; padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; cursor: pointer;">➕ Добавить свою школу (если нет в списке)</button>
+                            <button type="button" onclick="toggleCustomSchoolMode()" id="btn-toggle-custom-school" style="background: #ffffff; border: 1px dashed #2563eb; color: #2563eb; border-radius: 6px; padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; cursor: pointer;">➕ Добавить свою школу (если нет в списке)</button>
                         </div>
 
                         <div id="reg-new-school-box" style="display: none; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 0.85rem; margin-bottom: 0.85rem;">
@@ -915,7 +915,7 @@
         </div>
     </footer>
 
-    <script src="main.js?v=7.0"></script>
+    <script src="main.js?v=8.0"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

@@ -336,6 +336,9 @@ window.switchAuthTab = function(tab) {
     });
     const activeBtn = (tab === 'login') ? loginBtn : (tab === 'register' ? regBtn : forgotBtn);
     if (activeBtn) { activeBtn.className = 'btn-cyber-primary'; activeBtn.style.padding = '0.6rem 0.8rem'; }
+    if (tab === 'register' && typeof window.loadSchoolsList === 'function') {
+        window.loadSchoolsList();
+    }
 };
 
 let customSchoolMode = false;
@@ -1587,6 +1590,7 @@ window.finishPddTest = function() {
 window.loadSchoolsList = async function() {
     const select = document.getElementById('reg-school');
     if (!select) return;
+    const prevVal = select.value;
     
     try {
         const res = await fetch('/api/schools?_t=' + Date.now(), { cache: 'no-store' });
@@ -1603,6 +1607,9 @@ window.loadSchoolsList = async function() {
             addOpt.value = '__new__';
             addOpt.textContent = '➕ Добавить свою школу (нет в списке)';
             select.appendChild(addOpt);
+            if (prevVal && Array.from(select.options).some(o => o.value === prevVal)) {
+                select.value = prevVal;
+            }
         }
     } catch(e) {}
 };
