@@ -17,6 +17,7 @@ from email.mime.multipart import MIMEMultipart
 from functools import wraps
 from flask import Flask, render_template, request, Response, send_from_directory, redirect, jsonify
 from werkzeug.utils import secure_filename
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from dotenv import load_dotenv
 
@@ -166,9 +167,22 @@ def init_web_db():
     if "last_activity" not in cols:
         c.execute("ALTER TABLE users ADD COLUMN last_activity TEXT DEFAULT ''")
 
-    # Create settings table if not exists and seed official sender email
+    # Create settings table if not exists and seed official sender email & director signing key
     c.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
     c.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('smtp_email', 'yuksakacademy644@gmail.com')")
+    c.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('director_secret', ?)", (secrets.token_hex(32),))
+
+    # Create school directors table (each director is strictly bound to one school_id)
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS directors (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            school_id INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            login TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            created_at TEXT DEFAULT ''
+        )
+    """)
 
     # Create email verification & password recovery codes table
     c.execute("""
@@ -1237,6 +1251,78 @@ def api_pdd_exam():
         })
     return jsonify({"success": True, "total": len(questions), "questions": questions})
 
+def build_school_stats(conn, s, school_number, total_platform_lessons):
+    """Compute isolated statistics and student list for a single school."""
+    school_students = conn.execute("""
+        SELECT u.*, 
+               COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.user_id = u.id), 0) as paid_amount,
+               COALESCE((SELECT COUNT(*) FROM user_lesson_progress lp WHERE lp.user_id = u.id), 0) as lessons_completed,
+               COALESCE((SELECT COUNT(DISTINCT lp.course_id) FROM user_lesson_progress lp WHERE lp.user_id = u.id), 0) as courses_started
+        FROM users u
+        WHERE u.school_id = ?
+        ORDER BY u.rowid DESC
+    """, (s['id'],)).fetchall()
+
+    students_dicts = []
+    for st in school_students:
+        sd = dict(st)
+        lc = sd.get('lessons_completed') or 0
+        sd['progress_percent'] = min(100, round((lc / total_platform_lessons) * 100)) if total_platform_lessons > 0 else 0
+        students_dicts.append(sd)
+
+    arrived_count = len(students_dicts)
+    studying_count = sum(
+        1 for st in students_dicts
+        if not st.get('banned') and (
+            (st.get('sub') and st.get('sub') not in ('none', '', None))
+            or (st.get('tests_passed') or 0) > 0
+            or (st.get('lessons_completed') or 0) > 0
+        )
+    )
+    paid_studying_count = sum(
+        1 for st in students_dicts
+        if not st.get('banned') and st.get('sub') and st.get('sub') not in ('none', '', None)
+    )
+    awaiting_count = sum(
+        1 for st in students_dicts
+        if not st.get('banned') and st.get('step') == 'awaiting_payment'
+    )
+    banned_in_school = sum(1 for st in students_dicts if st.get('banned'))
+    total_xp = sum((st.get('rating_points') or 0) for st in students_dicts)
+    total_tests = sum((st.get('tests_passed') or 0) for st in students_dicts)
+    total_revenue = sum((st.get('paid_amount') or 0) for st in students_dicts)
+    total_lessons_watched = sum((st.get('lessons_completed') or 0) for st in students_dicts)
+    avg_progress = round(sum(st['progress_percent'] for st in students_dicts) / arrived_count) if arrived_count > 0 else 0
+    study_percent = round((studying_count / arrived_count) * 100) if arrived_count > 0 else 0
+
+    school_directors = [
+        dict(d) for d in conn.execute(
+            "SELECT id, school_id, name, login, created_at FROM directors WHERE school_id = ? ORDER BY id ASC",
+            (s['id'],)
+        ).fetchall()
+    ]
+
+    s_dict = dict(s)
+    s_dict.update({
+        "school_number": school_number,
+        "student_count": arrived_count,
+        "arrived_count": arrived_count,
+        "studying_count": studying_count,
+        "paid_studying_count": paid_studying_count,
+        "awaiting_count": awaiting_count,
+        "banned_count": banned_in_school,
+        "not_studying_count": max(0, arrived_count - studying_count - banned_in_school),
+        "total_xp": total_xp,
+        "total_tests": total_tests,
+        "total_revenue": total_revenue,
+        "total_lessons_watched": total_lessons_watched,
+        "avg_progress": avg_progress,
+        "study_percent": study_percent,
+        "students": students_dicts,
+        "directors": school_directors
+    })
+    return s_dict
+
 @app.route('/admin')
 @requires_auth
 def admin_panel():
@@ -1255,70 +1341,11 @@ def admin_panel():
     schools_chart_studying = []
 
     for idx, s in enumerate(raw_schools, start=1):
-        school_students = conn.execute("""
-            SELECT u.*, 
-                   COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.user_id = u.id), 0) as paid_amount,
-                   COALESCE((SELECT COUNT(*) FROM user_lesson_progress lp WHERE lp.user_id = u.id), 0) as lessons_completed,
-                   COALESCE((SELECT COUNT(DISTINCT lp.course_id) FROM user_lesson_progress lp WHERE lp.user_id = u.id), 0) as courses_started
-            FROM users u
-            WHERE u.school_id = ?
-            ORDER BY u.rowid DESC
-        """, (s['id'],)).fetchall()
-
-        students_dicts = []
-        for st in school_students:
-            sd = dict(st)
-            lc = sd.get('lessons_completed') or 0
-            sd['progress_percent'] = min(100, round((lc / total_platform_lessons) * 100)) if total_platform_lessons > 0 else 0
-            students_dicts.append(sd)
-
-        arrived_count = len(students_dicts)
-        studying_count = sum(
-            1 for st in students_dicts
-            if not st.get('banned') and (
-                (st.get('sub') and st.get('sub') not in ('none', '', None))
-                or (st.get('tests_passed') or 0) > 0
-                or (st.get('lessons_completed') or 0) > 0
-            )
-        )
-        paid_studying_count = sum(
-            1 for st in students_dicts
-            if not st.get('banned') and st.get('sub') and st.get('sub') not in ('none', '', None)
-        )
-        awaiting_count = sum(
-            1 for st in students_dicts
-            if not st.get('banned') and st.get('step') == 'awaiting_payment'
-        )
-        banned_in_school = sum(1 for st in students_dicts if st.get('banned'))
-        total_xp = sum((st.get('rating_points') or 0) for st in students_dicts)
-        total_tests = sum((st.get('tests_passed') or 0) for st in students_dicts)
-        total_revenue = sum((st.get('paid_amount') or 0) for st in students_dicts)
-        total_lessons_watched = sum((st.get('lessons_completed') or 0) for st in students_dicts)
-        avg_progress = round(sum(st['progress_percent'] for st in students_dicts) / arrived_count) if arrived_count > 0 else 0
-        study_percent = round((studying_count / arrived_count) * 100) if arrived_count > 0 else 0
-
-        s_dict = dict(s)
-        s_dict.update({
-            "school_number": idx,
-            "student_count": arrived_count,
-            "arrived_count": arrived_count,
-            "studying_count": studying_count,
-            "paid_studying_count": paid_studying_count,
-            "awaiting_count": awaiting_count,
-            "banned_count": banned_in_school,
-            "not_studying_count": max(0, arrived_count - studying_count - banned_in_school),
-            "total_xp": total_xp,
-            "total_tests": total_tests,
-            "total_revenue": total_revenue,
-            "total_lessons_watched": total_lessons_watched,
-            "avg_progress": avg_progress,
-            "study_percent": study_percent,
-            "students": students_dicts
-        })
+        s_dict = build_school_stats(conn, s, idx, total_platform_lessons)
         schools_list.append(s_dict)
         schools_chart_labels.append(f"Школа #{idx}: {s['name'][:22]}")
-        schools_chart_arrived.append(arrived_count)
-        schools_chart_studying.append(studying_count)
+        schools_chart_arrived.append(s_dict['arrived_count'])
+        schools_chart_studying.append(s_dict['studying_count'])
 
     unassigned_users = conn.execute(
         "SELECT id, name, phone, sub, rating_points FROM users WHERE school_id IS NULL OR school_id = '' ORDER BY rowid DESC"
@@ -1554,10 +1581,141 @@ def admin_delete_school():
     if school_id:
         conn = get_db_connection()
         conn.execute("UPDATE users SET school_id = NULL, school_name = '' WHERE school_id = ?", (school_id,))
+        conn.execute("DELETE FROM directors WHERE school_id=?", (school_id,))
         conn.execute("DELETE FROM schools WHERE id=?", (school_id,))
         conn.commit()
         conn.close()
     return redirect('/admin#schools-management')
+
+# =========================================================================
+# SCHOOL DIRECTORS MANAGEMENT (ADMIN) & ISOLATED DIRECTOR PORTAL (/director)
+# =========================================================================
+def _get_director_secret(conn):
+    row = conn.execute("SELECT value FROM settings WHERE key='director_secret'").fetchone()
+    if row and row['value']:
+        return row['value']
+    sec = secrets.token_hex(32)
+    conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('director_secret', ?)", (sec,))
+    conn.commit()
+    return sec
+
+def _sign_director_cookie(director_id, school_id, secret):
+    payload = f"{director_id}:{school_id}"
+    sig = hmac.new(secret.encode('utf-8'), payload.encode('utf-8'), hashlib.sha256).hexdigest()
+    return f"{payload}:{sig}"
+
+def _verify_director_cookie(cookie_val, secret):
+    if not cookie_val:
+        return None
+    parts = cookie_val.split(':')
+    if len(parts) != 3:
+        return None
+    dir_id_s, school_id_s, sig = parts
+    expected = hmac.new(secret.encode('utf-8'), f"{dir_id_s}:{school_id_s}".encode('utf-8'), hashlib.sha256).hexdigest()
+    if not secrets.compare_digest(sig, expected):
+        return None
+    try:
+        return int(dir_id_s), int(school_id_s)
+    except ValueError:
+        return None
+
+@app.route('/admin/save_director', methods=['POST'])
+@requires_auth
+def admin_save_director():
+    school_id = request.form.get('school_id', '').strip()
+    name = request.form.get('name', '').strip()
+    login = request.form.get('login', '').strip()
+    password = request.form.get('password', '').strip()
+
+    if school_id and name and login and password:
+        conn = get_db_connection()
+        now_str = time.strftime('%Y-%m-%d %H:%M:%S')
+        pw_hash = generate_password_hash(password)
+        existing = conn.execute("SELECT id FROM directors WHERE LOWER(login)=LOWER(?)", (login,)).fetchone()
+        if existing:
+            conn.execute(
+                "UPDATE directors SET school_id=?, name=?, login=?, password_hash=? WHERE id=?",
+                (int(school_id), name, login, pw_hash, existing['id'])
+            )
+        else:
+            conn.execute(
+                "INSERT INTO directors (school_id, name, login, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+                (int(school_id), name, login, pw_hash, now_str)
+            )
+        conn.commit()
+        conn.close()
+    return redirect(f'/admin#school-card-{school_id}')
+
+@app.route('/admin/delete_director', methods=['POST'])
+@requires_auth
+def admin_delete_director():
+    director_id = request.form.get('director_id', '').strip()
+    school_id = request.form.get('school_id', '').strip()
+    if director_id:
+        conn = get_db_connection()
+        conn.execute("DELETE FROM directors WHERE id=?", (int(director_id),))
+        conn.commit()
+        conn.close()
+    return redirect(f'/admin#school-card-{school_id}')
+
+@app.route('/director', methods=['GET'])
+def director_portal():
+    conn = get_db_connection()
+    secret = _get_director_secret(conn)
+    verified = _verify_director_cookie(request.cookies.get('yuksak_dir_session', ''), secret)
+
+    if not verified:
+        conn.close()
+        return render_template('director.html', director=None, school=None, error=request.args.get('err', ''))
+
+    dir_id, school_id = verified
+    dir_row = conn.execute("SELECT id, school_id, name, login FROM directors WHERE id=? AND school_id=?", (dir_id, school_id)).fetchone()
+    school_row = conn.execute("SELECT * FROM schools WHERE id=?", (school_id,)).fetchone()
+    if not dir_row or not school_row:
+        conn.close()
+        resp = redirect('/director')
+        resp.delete_cookie('yuksak_dir_session')
+        return resp
+
+    total_platform_lessons = conn.execute("SELECT count(*) FROM lessons").fetchone()[0] or 0
+    school_stats = build_school_stats(conn, school_row, school_row['id'], total_platform_lessons)
+    conn.close()
+
+    return render_template(
+        'director.html',
+        director=dict(dir_row),
+        school=school_stats,
+        total_platform_lessons=total_platform_lessons,
+        error=''
+    )
+
+@app.route('/director/login', methods=['POST'])
+def director_login():
+    login = (request.form.get('login') or '').strip()
+    password = (request.form.get('password') or '').strip()
+
+    if not login or not password:
+        return render_template('director.html', director=None, school=None, error='Введите логин и пароль')
+
+    conn = get_db_connection()
+    dir_row = conn.execute("SELECT * FROM directors WHERE LOWER(login)=LOWER(?)", (login,)).fetchone()
+    if not dir_row or not check_password_hash(dir_row['password_hash'], password):
+        conn.close()
+        return render_template('director.html', director=None, school=None, error='Неверный логин или пароль директора')
+
+    secret = _get_director_secret(conn)
+    token = _sign_director_cookie(dir_row['id'], dir_row['school_id'], secret)
+    conn.close()
+
+    resp = redirect('/director')
+    resp.set_cookie('yuksak_dir_session', token, httponly=True, samesite='Lax', max_age=30*86400)
+    return resp
+
+@app.route('/director/logout', methods=['POST'])
+def director_logout():
+    resp = redirect('/director')
+    resp.delete_cookie('yuksak_dir_session')
+    return resp
 
 @app.route('/admin/add_student_to_school', methods=['POST'])
 @requires_auth

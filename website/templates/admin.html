@@ -1164,6 +1164,39 @@
                         </div>
                     </div>
 
+                    <!-- Director Personal Cabinet & Password Manager for This School -->
+                    <div style="background: #f5f3ff; border: 1.5px solid #ddd6fe; border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.7rem;">
+                            <span style="font-size: 0.84rem; font-weight: 800; color: #5b21b6;">👔 Директор Школы №{{ s.school_number }} (видит только учеников этой школы):</span>
+                            <a href="/director" target="_blank" style="font-size: 0.78rem; color: #2563eb; font-weight: 700; text-decoration: underline;">🔗 Открыть вход для директора (/director)</a>
+                        </div>
+
+                        {% if s.directors and s.directors|length > 0 %}
+                        <div style="display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.75rem;">
+                            {% for d in s.directors %}
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; background: #ffffff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 0.5rem 0.8rem;">
+                                <div style="font-size: 0.82rem; color: #0f172a;">
+                                    ✅ <strong>{{ d.name }}</strong> · Логин: <code style="background: #eff6ff; color: #1d4ed8; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 700;">{{ d.login }}</code> <span style="color: #64748b; font-size: 0.74rem;">(пароль установлен)</span>
+                                </div>
+                                <form action="/admin/delete_director" method="POST" style="margin: 0;" onsubmit="return confirm('Удалить доступ директора {{ d.name }}?');">
+                                    <input type="hidden" name="director_id" value="{{ d.id }}">
+                                    <input type="hidden" name="school_id" value="{{ s.id }}">
+                                    <button type="submit" class="btn-cyber-action reject" style="padding: 0.22rem 0.55rem; font-size: 0.72rem;">🗑️ Удалить</button>
+                                </form>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <form action="/admin/save_director" method="POST" style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin: 0;">
+                            <input type="hidden" name="school_id" value="{{ s.id }}">
+                            <input type="text" name="name" placeholder="ФИО директора" required class="cyber-input" style="flex: 1.2; min-width: 140px; margin-bottom: 0; padding: 0.42rem 0.7rem;">
+                            <input type="text" name="login" placeholder="Логин (напр. dir_school{{ s.school_number }})" required class="cyber-input" style="flex: 1; min-width: 130px; margin-bottom: 0; padding: 0.42rem 0.7rem;">
+                            <input type="text" name="password" placeholder="Задайте пароль директора" required class="cyber-input" style="flex: 1; min-width: 140px; margin-bottom: 0; padding: 0.42rem 0.7rem;">
+                            <button type="submit" class="btn-cyber-action" style="padding: 0.46rem 0.9rem; border-color: #6d28d9; color: #6d28d9;">🔑 Создать / Обновить пароль</button>
+                        </form>
+                    </div>
+
                     <!-- Quick Add Student Directly to This School -->
                     <form action="/admin/add_student_to_school" method="POST" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 1.2rem; display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: center;">
                         <input type="hidden" name="school_id" value="{{ s.id }}">
