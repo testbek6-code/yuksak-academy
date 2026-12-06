@@ -208,11 +208,8 @@ def init_web_db():
         c.execute("ALTER TABLE directors ADD COLUMN plain_password TEXT DEFAULT ''")
     except Exception:
         pass
-
-    # Remove deprecated Graphic Design & AI courses from database on startup
     try:
-        c.execute("DELETE FROM lessons WHERE course_id IN ('design', 'grafikdizaynai')")
-        c.execute("DELETE FROM courses WHERE id IN ('design', 'grafikdizaynai') OR LOWER(title) LIKE '%grafik dizayn%' OR LOWER(title_ru) LIKE '%графический дизайн%'")
+        c.execute("DELETE FROM courses WHERE LOWER(id) IN ('design', 'grafikdizaynai') OR LOWER(title) LIKE '%grafik dizayn%' OR LOWER(title_ru) LIKE '%графический дизайн%'")
     except Exception:
         pass
 
