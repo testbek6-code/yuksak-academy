@@ -596,7 +596,6 @@ window.openPaymentModal = function(tariff = 'lang') {
 
     const tariffInfo = {
         'lang': { title: (currentLang === 'ru') ? "🇷🇺 Курс русского языка (60,000 сум + Ноутбук)" : "🇷🇺 Rus Tili Kursi (60,000 so'm + Noutbuk)", price: 60000 },
-        'design': { title: (currentLang === 'ru') ? "🎨 Дизайн & ИИ (60,000 сум + Ноутбук)" : "🎨 Grafik Dizayn & AI (60,000 so'm + Noutbuk)", price: 60000 },
         'prog': { title: (currentLang === 'ru') ? "🤖 Telegram Боты (60,000 сум + Ноутбук)" : "🤖 Telegram Botlar Yaratish (60,000 so'm + Noutbuk)", price: 60000 },
         '3d': { title: (currentLang === 'ru') ? "🏗️ SolidWorks 3D (60,000 сум + Ноутбук)" : "🏗️ SolidWorks 3D Modellashtirish (60,000 so'm + Noutbuk)", price: 60000 },
         'pdd': { title: (currentLang === 'ru') ? "🚗 Тесты на Права ПДД (60,000 сум + Ноутбук)" : "🚗 Yo'l Harakati Qoidalari (60,000 so'm + Noutbuk)", price: 60000 }
@@ -1820,7 +1819,6 @@ window.startFinalExam = async function(courseId) {
             const titlesMap = {
                 'pdd': (pddLang === 'ru') ? "🎓 ОКОНЧАТЕЛЬНЫЙ ЭКЗАМЕН ГАИ ПО ВОЖДЕНИЮ" : "🎓 YAKUNIY GAI HAYDOVCHILIK IMTIHONI",
                 'prog': (pddLang === 'ru') ? "🎓 ВЫПУСКНОЙ ТЕСТ: РАЗРАБОТЧИК TELEGRAM БОТОВ" : "🎓 YAKUNIY ATTESTATSIYA: TELEGRAM BOT DASTURCHISI",
-                'design': (pddLang === 'ru') ? "🎓 ВЫПУСКНОЙ ТЕСТ: ДИЗАЙН & ИИ" : "🎓 YAKUNIY ATTESTATSIYA: GRAFIK DIZAYN & AI",
                 'lang': (pddLang === 'ru') ? "🎓 ИТОГОВЫЙ АТТЕСТАЦИОННЫЙ ТЕСТ: РУССКИЙ ЯЗЫК" : "🎓 YAKUNIY ATTESTATSIYA: RUS TILI (A1-C1)"
             };
             if (title) title.textContent = titlesMap[courseId] || "🎓 YAKUNIY ATTESTATSIYA IMTIHONI";

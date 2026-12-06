@@ -200,9 +200,21 @@ def init_web_db():
             name TEXT NOT NULL,
             login TEXT NOT NULL UNIQUE,
             password_hash TEXT NOT NULL,
+            plain_password TEXT DEFAULT '',
             created_at TEXT DEFAULT ''
         )
     """)
+    try:
+        c.execute("ALTER TABLE directors ADD COLUMN plain_password TEXT DEFAULT ''")
+    except Exception:
+        pass
+
+    # Remove deprecated Graphic Design & AI courses from database on startup
+    try:
+        c.execute("DELETE FROM lessons WHERE course_id IN ('design', 'grafikdizaynai')")
+        c.execute("DELETE FROM courses WHERE id IN ('design', 'grafikdizaynai') OR LOWER(title) LIKE '%grafik dizayn%' OR LOWER(title_ru) LIKE '%графический дизайн%'")
+    except Exception:
+        pass
 
     # Create email verification & password recovery codes table
     c.execute("""
@@ -1458,7 +1470,7 @@ def build_school_stats(conn, s, school_number, total_platform_lessons):
 
     school_directors = [
         dict(d) for d in conn.execute(
-            "SELECT id, school_id, name, login, created_at FROM directors WHERE school_id = ? ORDER BY id ASC",
+            "SELECT id, school_id, name, login, plain_password, created_at FROM directors WHERE school_id = ? ORDER BY id ASC",
             (s['id'],)
         ).fetchall()
     ]
@@ -1798,13 +1810,13 @@ def admin_save_director():
         existing = conn.execute("SELECT id FROM directors WHERE LOWER(login)=LOWER(?)", (login,)).fetchone()
         if existing:
             conn.execute(
-                "UPDATE directors SET school_id=?, name=?, login=?, password_hash=? WHERE id=?",
-                (int(school_id), name, login, pw_hash, existing['id'])
+                "UPDATE directors SET school_id=?, name=?, login=?, password_hash=?, plain_password=? WHERE id=?",
+                (int(school_id), name, login, pw_hash, password, existing['id'])
             )
         else:
             conn.execute(
-                "INSERT INTO directors (school_id, name, login, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-                (int(school_id), name, login, pw_hash, now_str)
+                "INSERT INTO directors (school_id, name, login, password_hash, plain_password, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (int(school_id), name, login, pw_hash, password, now_str)
             )
         conn.commit()
         conn.close()
