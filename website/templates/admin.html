@@ -1175,7 +1175,7 @@
                             {% for d in s.directors %}
                             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; background: #ffffff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 0.5rem 0.8rem;">
                                 <div style="font-size: 0.82rem; color: #0f172a;">
-                                    ✅ <strong>{{ d.name }}</strong> · Логин: <code style="background: #eff6ff; color: #1d4ed8; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 700;">{{ d.login }}</code> · Ключ: <code style="background: #f5f3ff; color: #6d28d9; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 700;">{{ d.plain_password or '(пересоздайте для показа)' }}</code>
+                                    ✅ <strong>{{ d.name }}</strong> · Логин: <code style="background: #eff6ff; color: #1d4ed8; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 700;">{{ d.login }}</code> <span style="color: #64748b; font-size: 0.74rem;">(пароль установлен)</span>
                                 </div>
                                 <form action="/admin/delete_director" method="POST" style="margin: 0;" onsubmit="return confirm('Удалить доступ директора {{ d.name }}?');">
                                     <input type="hidden" name="director_id" value="{{ d.id }}">
