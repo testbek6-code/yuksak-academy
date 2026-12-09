@@ -1912,19 +1912,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     console.log('YUKSAK ACADEMY Platform Initialized. All Systems Operational.');
-
-    // Show hero terminal only for authorized admin
-    const adminTerminal = document.getElementById('admin-terminal-visual');
-    if (adminTerminal) {
-        fetch('/api/admin_status?_t=' + Date.now(), { cache: 'no-store' })
-            .then(res => res.json())
-            .then(data => {
-                if (data && data.authorized) {
-                    adminTerminal.style.display = '';
-                }
-            })
-            .catch(() => {});
-    }
 });
 
 function openHiddenOwnerModal() {
