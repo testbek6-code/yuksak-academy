@@ -285,6 +285,62 @@ def init_web_db():
         )
     """)
 
+    # One-time migration: remove SolidWorks 3D course, its lessons, progress, and uploaded video files
+    if not c.execute("SELECT value FROM settings WHERE key = 'migration_remove_3d_course_v1'").fetchone():
+        try:
+            target_ids = {'3d'}
+            try:
+                rows = c.execute(
+                    "SELECT id FROM courses WHERE LOWER(id) = '3d' OR LOWER(title) LIKE '%solidworks%' OR LOWER(title_ru) LIKE '%solidworks%'"
+                ).fetchall()
+                for r in rows:
+                    if r[0]:
+                        target_ids.add(str(r[0]).strip().lower())
+            except Exception:
+                pass
+
+            for cid in target_ids:
+                try:
+                    lesson_rows = c.execute(
+                        "SELECT video_url FROM lessons WHERE LOWER(course_id) = ?",
+                        (cid,)
+                    ).fetchall()
+                    for lr in lesson_rows:
+                        vurl = lr[0] or ''
+                        if vurl.startswith('/uploads/videos/'):
+                            fname = os.path.basename(vurl)
+                            if fname:
+                                fpath = os.path.join(UPLOAD_VIDEOS_FOLDER, fname)
+                                if os.path.isfile(fpath):
+                                    try:
+                                        os.remove(fpath)
+                                    except Exception:
+                                        pass
+                except Exception:
+                    pass
+
+                for tbl in ('user_lesson_progress', 'course_final_questions', 'lessons'):
+                    try:
+                        c.execute(f"DELETE FROM {tbl} WHERE LOWER(course_id) = ?", (cid,))
+                    except Exception:
+                        pass
+
+                try:
+                    c.execute("DELETE FROM courses WHERE LOWER(id) = ?", (cid,))
+                except Exception:
+                    pass
+
+            try:
+                c.execute(
+                    "DELETE FROM courses WHERE LOWER(title) LIKE '%solidworks%' OR LOWER(title_ru) LIKE '%solidworks%'"
+                )
+            except Exception:
+                pass
+
+            c.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('migration_remove_3d_course_v1', '1')")
+        except Exception as e:
+            print(f"[MIGRATION] remove_3d_course_v1 failed: {e}")
+
     # Create Russian level test tables
     c.execute("""
         CREATE TABLE IF NOT EXISTS russian_test_questions (
@@ -2092,19 +2148,13 @@ def api_get_mistakes():
     return jsonify({"success": True, "count": len(questions), "questions": questions})
 
 # =========================================================================
-# FINAL QUALIFICATION CERTIFICATION EXAM API (Except 3D Modeling)
+# FINAL QUALIFICATION CERTIFICATION EXAM API
 # =========================================================================
 @app.route('/api/final_exam/<course_id>', methods=['GET'])
 def api_final_exam(course_id):
     user_id = request.args.get('user_id', '')
     lang = request.args.get('lang', 'uz')
     
-    if course_id == '3d':
-        return jsonify({
-            "success": False, 
-            "error": "3D Modellashtirish kursi uchun yakuniy test mavjud emas / Для курса 3D Моделирование финальный тест исключён"
-        }), 400
-        
     conn = get_db_connection()
     
     # Check rating eligibility if user_id provided

@@ -83,20 +83,17 @@ const terminalResponses = {
         uz: `YUKSAK ACADEMY O'QUV KURSLARI:\n` +
             `[01] Telegram Botlar Yaratish (Aiogram & Telebot)\n` +
             `[02] Dizayn & Sun'iy Intellekt (AI)\n` +
-            `[03] 3D Modellashtirish (SolidWorks)\n` +
-            `[04] Rus Tili Kursi (A1-C1)\n` +
+            `[03] Rus Tili Kursi (A1-C1)\n` +
             `>> Narxi: Oyiga 60,000 so'm (Noutbukdan foydalanish + AI mentor BEPUL!)`,
         ru: `КУРСЫ ОБУЧЕНИЯ YUKSAK ACADEMY:\n` +
             `[01] Создание Telegram Ботов (Aiogram & Telebot)\n` +
             `[02] Дизайн & Искусственный Интеллект (AI)\n` +
-            `[03] 3D Моделирование (SolidWorks)\n` +
-            `[04] Курс Русского Языка (A1-C1)\n` +
+            `[03] Курс Русского Языка (A1-C1)\n` +
             `>> Стоимость: 60,000 сум/мес (вкл. пользование ноутбуком + ИИ наставник БЕСПЛАТНО!)`,
         en: `EDUCATIONAL COURSES YUKSAK ACADEMY:\n` +
             `[01] Telegram Bot Creation (Aiogram & Telebot)\n` +
             `[02] Design & Artificial Intelligence (AI)\n` +
-            `[03] 3D Modeling (SolidWorks)\n` +
-            `[04] Russian Language Course (A1-C1)\n` +
+            `[03] Russian Language Course (A1-C1)\n` +
             `>> Tuition: 60,000 UZS/month (Laptop usage + AI Tutor FREE!)`
     },
     pdd: {
@@ -597,7 +594,6 @@ window.openPaymentModal = function(tariff = 'lang') {
     const tariffInfo = {
         'lang': { title: (currentLang === 'ru') ? "🇷🇺 Курс русского языка (60,000 сум + Ноутбук)" : "🇷🇺 Rus Tili Kursi (60,000 so'm + Noutbuk)", price: 60000 },
         'prog': { title: (currentLang === 'ru') ? "🤖 Telegram Боты (60,000 сум + Ноутбук)" : "🤖 Telegram Botlar Yaratish (60,000 so'm + Noutbuk)", price: 60000 },
-        '3d': { title: (currentLang === 'ru') ? "🏗️ SolidWorks 3D (60,000 сум + Ноутбук)" : "🏗️ SolidWorks 3D Modellashtirish (60,000 so'm + Noutbuk)", price: 60000 },
         'pdd': { title: (currentLang === 'ru') ? "🚗 Тесты на Права ПДД (60,000 сум + Ноутбук)" : "🚗 Yo'l Harakati Qoidalari (60,000 so'm + Noutbuk)", price: 60000 }
     };
 
@@ -716,7 +712,6 @@ window.loadDynamicCourses = async function() {
         const coversMap = {
             'prog': 'assets/yuksak_academy_course_programming_new_1778757384924.png',
             'design': 'assets/yuksak_academy_course_accounting_new_1778757408226.png',
-            '3d': 'assets/yuksak_academy_course_3d_modeling_1778756816898.png',
             'lang': 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&q=80&w=800'
         };
 
@@ -763,9 +758,7 @@ window.loadDynamicCourses = async function() {
                 newCard.setAttribute('data-course-id', c.id);
                 newCard.style.cssText = 'background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; opacity: 1 !important; visibility: visible !important;';
 
-                const finalExamBtn = (c.id !== '3d')
-                    ? `<button onclick="startFinalExam('${c.id}')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #cbd5e1; border-radius: 10px; font-weight: 700;">🎓 ${(currentLang === 'ru') ? 'ИТОГОВЫЙ ТЕСТ (300 XP)' : 'YAKUNIY TEST (300 XP)'}</button>`
-                    : '';
+                const finalExamBtn = `<button onclick="startFinalExam('${c.id}')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #cbd5e1; border-radius: 10px; font-weight: 700;">🎓 ${(currentLang === 'ru') ? 'ИТОГОВЫЙ ТЕСТ (300 XP)' : 'YAKUNIY TEST (300 XP)'}</button>`;
 
                 newCard.innerHTML = `
                     <div class="course-header-v3" style="height: 190px; background-image: url('${cover}'); background-size: cover; background-position: center; position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 1.2rem;">
@@ -1751,18 +1744,11 @@ window.openPddMistakes = async function() {
 };
 
 // =============================================================
-// 13. FINAL QUALIFICATION CERTIFICATION EXAM (All except 3D)
+// 13. FINAL QUALIFICATION CERTIFICATION EXAM
 // =============================================================
 let pddActiveCourseId = 'pdd';
 
 window.startFinalExam = async function(courseId) {
-    if (courseId === '3d') {
-        alert(currentLang === 'ru' 
-            ? "Для курса 3D Моделирование финальный тест исключён. Обучение построено на практических инженерных проектах." 
-            : "SolidWorks 3D modellashtirish kursi uchun yakuniy test mavjud emas. Kurs amaliy loyihalarga asoslangan.");
-        return;
-    }
-    
     if (!currentUser) {
         alert(currentLang === 'ru' 
             ? "Для сдачи Окончательного Аттестационного Экзамена войдите в систему!" 
