@@ -40,6 +40,12 @@ window.updateLanguage = function(lang) {
     if (typeof window.loadDynamicCourses === 'function') {
         window.loadDynamicCourses();
     }
+    if (typeof window.loadHomeworkDashboard === 'function') {
+        window.loadHomeworkDashboard();
+    }
+    if (typeof window.loadLeaderboard === 'function') {
+        window.loadLeaderboard();
+    }
 };
 
 if (langBtn) {
@@ -293,11 +299,17 @@ window.openAuthModal = function() {
         if (profPhone) profPhone.textContent = currentUser.phone || `ID: ${currentUser.id}`;
         if (profEmail) profEmail.textContent = currentUser.email ? `📧 ${currentUser.email}` : '';
         if (profSchool) profSchool.textContent = currentUser.school_name || 'Yuksak Academy';
-        if (profXp) profXp.textContent = `${currentUser.rating_points || 0} XP`;
+        if (profXp) {
+            const p = currentUser.rating_points || 0;
+            const lv = getClientLevelInfo(p);
+            profXp.textContent = `${p} / ${EXAM_MAX_POINTS} XP · ${getLevelLabel(lv)}`;
+        }
         
-        let subText = "БЕСПЛАТНЫЙ РЕЖИМ (60,000 сум/мес + пользование ноутбуком)";
+        let subText = "БЕСПЛАТНЫЙ РЕЖИМ (60,000 сум/курс или все 4 — 230,000 сум/мес)";
         if (currentUser.sub && currentUser.sub !== 'none') {
-            subText = `✅ ОБУЧЕНИЕ АКТИВНО (${currentUser.sub.toUpperCase()})`;
+            subText = (currentUser.sub === 'bundle_all')
+                ? "✅ ВСЕ 4 КУРСА АКТИВНЫ (230,000 сум/мес)"
+                : `✅ ОБУЧЕНИЕ АКТИВНО (${currentUser.sub.toUpperCase()})`;
         } else if (currentUser.step === 'awaiting_payment') {
             subText = "⏳ ЧЕК НА ПРОВЕРКЕ АДМИНИСТРАТОРОМ";
         }
@@ -386,6 +398,8 @@ window.handleLoginSubmit = async function(e) {
             currentUser = data.user;
             localStorage.setItem('yuksak_user', JSON.stringify(currentUser));
             updateNavUserButton();
+            if (typeof window.loadHomeworkDashboard === 'function') window.loadHomeworkDashboard();
+            if (typeof window.loadLeaderboard === 'function') window.loadLeaderboard();
             if (msgBox) msgBox.innerHTML = '<span style="color: var(--success); font-weight: bold;">✅ Успешный вход!</span>';
             setTimeout(() => { window.openAuthModal(); }, 450);
         } else {
@@ -573,6 +587,8 @@ window.handleLogout = function() {
     currentUser = null;
     localStorage.removeItem('yuksak_user');
     updateNavUserButton();
+    if (typeof window.loadHomeworkDashboard === 'function') window.loadHomeworkDashboard();
+    if (typeof window.loadLeaderboard === 'function') window.loadLeaderboard();
     window.openAuthModal();
 };
 
@@ -595,10 +611,14 @@ window.openPaymentModal = function(tariff = 'lang') {
     const titleTag = document.getElementById('pay-modal-tariff-title');
 
     const tariffInfo = {
-        'lang': { title: (currentLang === 'ru') ? "🇷🇺 Курс русского языка (60,000 сум + Ноутбук)" : "🇷🇺 Rus Tili Kursi (60,000 so'm + Noutbuk)", price: 60000 },
+        'bundle_all': {
+            title: (currentLang === 'ru') ? "🎁 Все 4 курса на 1 месяц со скидкой (230,000 сум)" : (currentLang === 'en') ? "🎁 All 4 Courses — 1 Month Discount (230,000 UZS)" : "🎁 Barcha 4 ta kurs 1 oyga chegirma bilan (230,000 so'm)",
+            price: 230000
+        },
+        'lang': { title: (currentLang === 'ru') ? "🇷🇺 Курс русского языка (60,000 сум)" : (currentLang === 'en') ? "🇷🇺 Russian Language Course (60,000 UZS)" : "🇷🇺 Rus Tili Kursi (60,000 so'm)", price: 60000 },
         'english': { title: (currentLang === 'ru') ? "🇬🇧 Курс английского языка (60,000 сум)" : (currentLang === 'en') ? "🇬🇧 English Language Course (60,000 UZS)" : "🇬🇧 Ingliz Tili Kursi (60,000 so'm)", price: 60000 },
-        'prog': { title: (currentLang === 'ru') ? "🤖 Telegram Боты (60,000 сум + Ноутбук)" : "🤖 Telegram Botlar Yaratish (60,000 so'm + Noutbuk)", price: 60000 },
-        'pdd': { title: (currentLang === 'ru') ? "🚗 Тесты на Права ПДД (60,000 сум + Ноутбук)" : "🚗 Yo'l Harakati Qoidalari (60,000 so'm + Noutbuk)", price: 60000 }
+        'prog': { title: (currentLang === 'ru') ? "🤖 Telegram Боты (60,000 сум)" : (currentLang === 'en') ? "🤖 Telegram Bots Course (60,000 UZS)" : "🤖 Telegram Botlar Yaratish (60,000 so'm)", price: 60000 },
+        'pdd': { title: (currentLang === 'ru') ? "🚗 Тесты на Права ПДД (60,000 сум)" : (currentLang === 'en') ? "🚗 Driving Rules PDD Tests (60,000 UZS)" : "🚗 Yo'l Harakati Qoidalari PDD (60,000 so'm)", price: 60000 }
     };
 
     let info = tariffInfo[tariff];
@@ -763,7 +783,10 @@ window.loadDynamicCourses = async function() {
                 newCard.setAttribute('data-course-id', c.id);
                 newCard.style.cssText = 'background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; opacity: 1 !important; visibility: visible !important;';
 
-                const finalExamBtn = `<button onclick="startFinalExam('${c.id}')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #cbd5e1; border-radius: 10px; font-weight: 700;">🎓 ${(currentLang === 'ru') ? 'ИТОГОВЫЙ ТЕСТ (300 XP)' : 'YAKUNIY TEST (300 XP)'}</button>`;
+                const hwBtn = ['lang', 'english', 'prog', 'pdd'].includes(c.id)
+                    ? `<button onclick="openCourseHomework('${c.id}')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #10b981; color: #059669; border-radius: 10px; font-weight: 800;">📝 ${(currentLang === 'ru') ? 'ДЗ (/10)' : 'UYGA VAZIFA (/10)'}</button>`
+                    : '';
+                const finalExamBtn = `<button onclick="startFinalExam('${c.id}')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #cbd5e1; border-radius: 10px; font-weight: 700;">🎓 ${(currentLang === 'ru') ? 'ЭКЗАМЕН (400–1000)' : 'IMTIHON (400–1000)'}</button>`;
 
                 newCard.innerHTML = `
                     <div class="course-header-v3" style="height: 190px; background-image: url('${cover}'); background-size: cover; background-position: center; position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 1.2rem;">
@@ -798,6 +821,7 @@ window.loadDynamicCourses = async function() {
                         <div style="margin-top: auto; margin-bottom: 1.2rem;">
                             <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
                                 <button onclick="openCoursePlayer('${c.id}')" class="btn-cyber-primary" style="padding: 0.75rem 1.2rem; font-size: 0.88rem; font-weight: 800; background: linear-gradient(135deg, #2563eb, #1d4ed8); border-radius: 10px; box-shadow: 0 4px 15px rgba(37,99,235,0.25);">▶️ ${(currentLang === 'ru') ? 'СМОТРЕТЬ УРОКИ' : 'DARSLARGA KIRISH'}</button>
+                                ${hwBtn}
                                 ${finalExamBtn}
                                 <button onclick="openPaymentModal('${c.id}')" class="btn-cyber-outline" style="padding: 0.75rem 0.95rem; font-size: 0.82rem; border-color: #2563eb; color: #2563eb; border-radius: 10px; font-weight: 800;">💳 ${(currentLang === 'ru') ? `КУПИТЬ (${Math.round(price/1000)}k)` : `SOTIB OLISH (${Math.round(price/1000)}k)`}</button>
                             </div>
@@ -908,7 +932,19 @@ function loadLessonDetails(index) {
 
     if (titleEl) titleEl.textContent = lesson.title;
     if (summaryEl) summaryEl.textContent = lesson.summary || ((currentLang === 'ru') ? "Описание урока отсутствует." : "Darslik tavsifi ko'rsatilmagan.");
-    if (taskEl) taskEl.textContent = lesson.assignment || ((currentLang === 'ru') ? "Практическое задание отсутствует." : "Topshiriq ko'rsatilmagan.");
+    if (taskEl) taskEl.textContent = lesson.assignment || ((currentLang === 'ru') ? "Пройдите интерактивное домашнее задание ниже и получите оценку до 10 баллов!" : "Quyidagi interaktiv uyga vazifani yeching va 10 ballgacha baho oling!");
+
+    const hwBtn = document.getElementById('player-hw-launch-btn');
+    if (hwBtn && activeCourseData) {
+        const hasHw = ['lang', 'english', 'prog', 'pdd'].includes(activeCourseData.id);
+        hwBtn.style.display = hasHw ? 'inline-flex' : 'none';
+        const hwNum = (index % 5) + 1;
+        hwBtn.textContent = (currentLang === 'ru')
+            ? `📝 Решить ДЗ №${hwNum} к этому уроку (0–10)`
+            : (currentLang === 'en')
+                ? `📝 Solve HW #${hwNum} for this lesson (0–10)`
+                : `📝 ${hwNum}-uyga vazifani yechish (0–10)`;
+    }
 
     const video = document.getElementById('player-video');
     if (video) {
@@ -1491,14 +1527,112 @@ window.prevPddQuestion = function() {
     }
 };
 
-// 9.6 Finish Test & Render Results
-window.finishPddTest = function() {
-    // Reward XP points to student upon test completion
+// 9.6 Finish Test & Render Results (supports Final Exam 0-1000 scale & PDD)
+window.finishPddTest = async function() {
+    if (pddTimerInterval) {
+        clearInterval(pddTimerInterval);
+        pddTimerInterval = null;
+    }
+
+    const body = document.getElementById('pdd-modal-body');
+    const title = document.getElementById('pdd-modal-title');
+    if (!body) return;
+
+    const total = pddQuestions.length || 1;
+    const percentage = Math.round((pddScore / total) * 100);
+
+    // Handle Final Qualification Exam on the 1000-point scale (400+ pass/norm, 1000 max excellent)
+    if (pddMode === 'final_course') {
+        const answersMap = {};
+        pddQuestions.forEach((q, idx) => {
+            if (q && q.id !== undefined && pddUserAnswers[idx] !== undefined) {
+                answersMap[String(q.id)] = pddUserAnswers[idx];
+            }
+        });
+        body.innerHTML = '<div style="text-align: center; padding: 2.5rem; color: var(--primary);">⏳ Подсчёт экзаменационного балла (шкала 0–1000)...</div>';
+        try {
+            const res = await fetch('/api/submit_final_exam', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: currentUser ? currentUser.id : '',
+                    course_id: pddActiveCourseId,
+                    answers: answersMap,
+                    score: pddScore,
+                    total: total
+                })
+            });
+            const data = await res.json();
+            const examScore = (data.exam_score !== undefined) ? data.exam_score : Math.round((pddScore / total) * 1000);
+            const isPassed = Boolean(data.passed);
+            const grade10 = (data.grade_10 !== undefined) ? data.grade_10 : Math.round((pddScore / total) * 10);
+            const statusLbl = (currentLang === 'ru') ? (data.label_ru || (isPassed ? 'Сдал' : 'Не сдал'))
+                : (currentLang === 'en') ? (data.label_en || (isPassed ? 'Passed' : 'Failed'))
+                    : (data.label_uz || (isPassed ? "O'tdi" : "Topshira olmadi"));
+            const badgeColor = data.badge_color || (isPassed ? '#059669' : '#dc2626');
+
+            if (currentUser && data.new_rating_points !== undefined) {
+                currentUser.rating_points = data.new_rating_points;
+                localStorage.setItem('yuksak_user', JSON.stringify(currentUser));
+                window.loadLeaderboard();
+                if (typeof window.loadUserRating === 'function') window.loadUserRating(currentUser.id);
+                if (typeof window.loadHomeworkDashboard === 'function') window.loadHomeworkDashboard(pddActiveCourseId);
+            }
+
+            if (title) title.textContent = (currentLang === 'ru') ? "🎓 РЕЗУЛЬТАТ ИТОГОВОГО ЭКЗАМЕНА" : "🎓 YAKUNIY IMTIHON NATIJASI";
+
+            body.innerHTML = `
+                <div style="text-align: center; padding: 1.8rem 1rem;">
+                    <div style="font-size: 3.8rem; margin-bottom: 0.5rem;">${isPassed ? '🏆' : '😔'}</div>
+                    <h2 style="font-size: 1.7rem; margin-bottom: 0.4rem; color: ${badgeColor}; font-weight: 900;">
+                        ${examScore} / 1000 ${(currentLang === 'ru') ? 'БАЛЛОВ' : 'BALL'}
+                    </h2>
+                    <div style="display: inline-block; background: ${badgeColor}18; color: ${badgeColor}; border: 1.5px solid ${badgeColor}; padding: 0.35rem 1rem; border-radius: 20px; font-weight: 800; font-size: 0.95rem; margin-bottom: 1rem;">
+                        ${statusLbl} · ${(currentLang === 'ru') ? 'Оценка' : 'Baho'}: ${grade10} / 10
+                    </div>
+                    <p style="color: #475569; font-size: 0.94rem; max-width: 520px; margin: 0 auto 1.4rem; line-height: 1.55;">
+                        ${isPassed
+                            ? ((currentLang === 'ru')
+                                ? `Поздравляем! Вы сдали экзамен (проходной: 400–450 баллов, максимум: 1000). ${data.xp_earned ? `В рейтинг начислено +${data.xp_earned} XP!` : ''}`
+                                : `Tabriklaymiz! Imtihondan o'tdingiz (o'tish: 400–450 ball, maksimum: 1000). ${data.xp_earned ? `Reytingga +${data.xp_earned} XP qo'shildi!` : ''}`)
+                            : ((currentLang === 'ru')
+                                ? `Вы набрали меньше 400 баллов — экзамен не сдан. Проходной минимум: 400–450 баллов, отличный максимум: 1000. Потренируйтесь в ДЗ и сдайте снова!`
+                                : `Siz 400 balldan kam to'pladingiz — imtihon topshirilmadi. O'tish bali: 400–450, maksimum: 1000. Uyga vazifalarni yechib qaytadan topshiring!`)}
+                    </p>
+                    ${data.certificate_code ? `<div style="background: #ecfdf5; border: 1px dashed #10b981; border-radius: 10px; padding: 0.8rem 1rem; margin: 0 auto 1.3rem; max-width: 360px; font-family: var(--font-mono); color: #065f46; font-weight: 800;">📜 Сертификат: ${data.certificate_code}</div>` : ''}
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; max-width: 480px; margin: 0 auto 1.5rem;">
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem;">
+                            <div style="font-size: 1.5rem; font-weight: 900; color: #059669;">${pddScore}/${total}</div>
+                            <div style="font-size: 0.78rem; color: #64748b;">${(currentLang === 'ru') ? 'Верно' : "To'g'ri"}</div>
+                        </div>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem;">
+                            <div style="font-size: 1.5rem; font-weight: 900; color: ${badgeColor};">${examScore}</div>
+                            <div style="font-size: 0.78rem; color: #64748b;">/ 1000</div>
+                        </div>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem;">
+                            <div style="font-size: 1.5rem; font-weight: 900; color: #2563eb;">${data.level_info ? 'Ур. ' + data.level_info.level : '-'}</div>
+                            <div style="font-size: 0.78rem; color: #64748b;">${(currentLang === 'ru') ? 'Уровень' : 'Daraja'}</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 0.8rem; flex-wrap: wrap;">
+                        <button onclick="window.startFinalExam('${pddActiveCourseId}')" class="btn-cyber-primary" style="width: auto; padding: 0.75rem 1.4rem;">🔄 ${(currentLang === 'ru') ? 'Пересдать экзамен' : 'Qayta topshirish'}</button>
+                        <button onclick="window.closePddModal(); window.scrollToLeaderboard();" class="btn-cyber-outline" style="width: auto; padding: 0.75rem 1.4rem;">🏆 ${(currentLang === 'ru') ? 'Рейтинг учеников' : 'Reyting'}</button>
+                    </div>
+                </div>
+            `;
+            return;
+        } catch (err) {
+            body.innerHTML = '<div style="color: #dc2626; text-align: center; padding: 2rem;">Ошибка при сохранении результата экзамена.</div>';
+            return;
+        }
+    }
+
+    // Regular PDD training exam / ticket practice
+    const pddScore1000 = Math.round((pddScore / total) * 1000);
+    const grade10 = Math.round((pddScore / total) * 10);
     if (currentUser && pddScore > 0) {
-        const totalQ = (pddQuestions && pddQuestions.length) ? pddQuestions.length : 20;
-        const passedTest = (pddScore >= Math.ceil(totalQ * 0.85));
-        const earnedXP = (pddScore * 10) + (passedTest ? 50 : 0);
-        
+        const passedTest = (pddScore1000 >= 400);
+        const earnedXP = pddScore * 10;
         fetch('/api/reward_points', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1509,70 +1643,54 @@ window.finishPddTest = function() {
             })
         }).then(res => res.json()).then(data => {
             if (data.success) {
-                if (currentUser) {
-                    currentUser.rating_points = data.new_points;
-                    currentUser.tests_passed = data.tests_passed;
-                    localStorage.setItem('yuksak_user', JSON.stringify(currentUser));
-                }
+                currentUser.rating_points = data.new_points;
+                currentUser.tests_passed = data.tests_passed;
+                localStorage.setItem('yuksak_user', JSON.stringify(currentUser));
                 window.loadLeaderboard();
-                if (typeof window.loadUserRating === 'function') {
-                    window.loadUserRating(currentUser.id);
-                }
+                if (typeof window.loadUserRating === 'function') window.loadUserRating(currentUser.id);
+                if (typeof window.loadHomeworkDashboard === 'function') window.loadHomeworkDashboard();
             }
         }).catch(() => {});
     }
-    if (pddTimerInterval) {
-        clearInterval(pddTimerInterval);
-        pddTimerInterval = null;
-    }
-    
-    const body = document.getElementById('pdd-modal-body');
-    const title = document.getElementById('pdd-modal-title');
-    if (!body) return;
-    
-    const total = pddQuestions.length;
-    const percentage = Math.round((pddScore / total) * 100);
-    // Passing score in Uzbekistan driving license exam is 18 out of 20 (90%)
-    const isPassed = (total === 20) ? (pddScore >= 18) : (percentage >= 85);
-    
+
+    const isPassed = (pddScore1000 >= 400);
+    const isGaiReady = (total === 20) ? (pddScore >= 18) : (percentage >= 90);
     if (title) title.textContent = (pddLang === 'ru') ? "📊 РЕЗУЛЬТАТЫ ТЕСТА ПДД" : "📊 PDD TESTI NATIJALARI";
-    
+
     body.innerHTML = `
         <div style="text-align: center; padding: 2rem 1rem;">
-            <div style="font-size: 4rem; margin-bottom: 0.8rem;">${isPassed ? '🎉' : '⚠️'}</div>
-            
-            <h2 style="font-size: 1.8rem; margin-bottom: 0.6rem; color: ${isPassed ? 'var(--success)' : 'var(--accent)'}; font-weight: 900;">
-                ${isPassed 
-                    ? ((pddLang === 'ru') ? 'ЭКЗАМЕН СДАН УСПЕШНО!' : "IMTIHONDAN MUVAFFAQIYATLI O'TDINGIZ!") 
-                    : ((pddLang === 'ru') ? 'ЭКЗАМЕН НЕ СДАН' : "IMTIHON TOPSHIRILMADI")}
+            <div style="font-size: 3.8rem; margin-bottom: 0.6rem;">${isPassed ? '🎉' : '⚠️'}</div>
+            <h2 style="font-size: 1.7rem; margin-bottom: 0.5rem; color: ${isPassed ? '#059669' : '#dc2626'}; font-weight: 900;">
+                ${pddScore1000} / 1000 · ${isPassed
+                    ? ((pddLang === 'ru') ? 'ПРОЙДЕНО!' : "O'TDINGIZ!")
+                    : ((pddLang === 'ru') ? 'НЕ СДАНО' : "TOPSHIRILMADI")}
             </h2>
-            
-            <p style="color: var(--text-muted); font-size: 1rem; max-width: 500px; margin: 0 auto 1.8rem;">
-                ${isPassed 
-                    ? ((pddLang === 'ru') ? 'Поздравляем! Вы отлично знаете Правила Дорожного Движения и готовы к экзамену в ГАИ.' : "Tabriklaymiz! Siz Yo'l Harakati Qoidalarini a'lo darajada bilasiz va GAI imtihoniga to'liq tayyorsiz.") 
-                    : ((pddLang === 'ru') ? 'Для успешной сдачи экзамена в ГАИ требуется не менее 18 правильных ответов из 20 (90%). Попробуйте еще раз!' : "GAI imtihonidan o'tish uchun 20 tadan kamida 18 ta to'g'ri javob talab etiladi (90%). Qaytadan mashq qiling!")}
+            <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 500px; margin: 0 auto 1.4rem;">
+                ${isGaiReady
+                    ? ((pddLang === 'ru') ? 'Отлично! Вы готовы даже к строгому экзамену ГАИ (900+/1000).' : "A'lo! Siz qat'iy GAI imtihoniga ham to'liq tayyorsiz (900+/1000).")
+                    : isPassed
+                        ? ((pddLang === 'ru') ? 'Проходной порог платформы пройден (400–450+). Для ГАИ стремитесь к 18/20 (900/1000)!' : "Platforma o'tish bali bajarildi (400–450+). GAI uchun 18/20 (900/1000) ga intiling!")
+                        : ((pddLang === 'ru') ? 'Ниже 400 баллов — тест не сдан. Повторите билеты и попробуйте снова!' : "400 balldan kam — test topshirilmadi. Biletlarni takrorlab qayta yeching!")}
             </p>
-            
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 480px; margin: 0 auto 2rem;">
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.2rem;">
-                    <div style="font-size: 1.8rem; font-weight: 900; color: var(--success);">${pddScore}</div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted);">${(pddLang === 'ru') ? 'Верно' : "To'g'ri"}</div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 480px; margin: 0 auto 1.8rem;">
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.1rem;">
+                    <div style="font-size: 1.6rem; font-weight: 900; color: #059669;">${pddScore}/${total}</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">${(pddLang === 'ru') ? 'Верно' : "To'g'ri"}</div>
                 </div>
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.2rem;">
-                    <div style="font-size: 1.8rem; font-weight: 900; color: var(--accent);">${total - pddScore}</div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted);">${(pddLang === 'ru') ? 'Ошибок' : "Xato"}</div>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.1rem;">
+                    <div style="font-size: 1.6rem; font-weight: 900; color: #2563eb;">${grade10}/10</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">${(pddLang === 'ru') ? 'Оценка' : 'Baho'}</div>
                 </div>
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.2rem;">
-                    <div style="font-size: 1.8rem; font-weight: 900; color: var(--primary);">${percentage}%</div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted);">${(pddLang === 'ru') ? 'Процент' : 'Foiz'}</div>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.1rem;">
+                    <div style="font-size: 1.6rem; font-weight: 900; color: #7c3aed;">${pddScore1000}</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">/ 1000</div>
                 </div>
             </div>
-            
             <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
-                <button onclick="${pddMode === 'exam' ? 'window.startPddExam()' : `window.loadPddBilet(${pddActiveBilet})`}" class="btn-cyber-primary" style="padding: 0.8rem 1.8rem;">
+                <button onclick="${pddMode === 'exam' ? 'window.startPddExam()' : `window.loadPddBilet(${pddActiveBilet})`}" class="btn-cyber-primary" style="width: auto; padding: 0.8rem 1.6rem;">
                     🔄 ${(pddLang === 'ru') ? 'Пройти заново' : 'Qaytadan topshirish'}
                 </button>
-                <button onclick="window.openPddTicketPicker()" class="btn-cyber-outline" style="padding: 0.8rem 1.8rem;">
+                <button onclick="window.openPddTicketPicker()" class="btn-cyber-outline" style="width: auto; padding: 0.8rem 1.6rem;">
                     📋 ${(pddLang === 'ru') ? 'Выбрать другой билет' : 'Boshqa bilet tanlash'}
                 </button>
             </div>
@@ -1611,59 +1729,105 @@ window.loadSchoolsList = async function() {
     } catch(e) {}
 };
 
+const EXAM_PASS_POINTS = 400;
+const EXAM_MAX_POINTS = 1000;
+
+function getClientLevelInfo(pts) {
+    const p = Number(pts || 0);
+    if (p >= 1000) return { level: 6, label_ru: 'Уровень 6 — Отличник', label_uz: "6-daraja — A'lochi", label_en: 'Level 6 — Master', color: '#059669' };
+    if (p >= 800) return { level: 5, label_ru: 'Уровень 5 — Продвинутый', label_uz: "5-daraja — Ilg'or", label_en: 'Level 5 — Advanced', color: '#2563eb' };
+    if (p >= 600) return { level: 4, label_ru: 'Уровень 4 — Хорошист', label_uz: '4-daraja — Yaxshi', label_en: 'Level 4 — Good', color: '#7c3aed' };
+    if (p >= 400) return { level: 3, label_ru: 'Уровень 3 — Допуск к экзамену', label_uz: '3-daraja — Imtihonga ruxsat', label_en: 'Level 3 — Qualified', color: '#0d9488' };
+    if (p >= 200) return { level: 2, label_ru: 'Уровень 2 — Ученик', label_uz: "2-daraja — O'quvchi", label_en: 'Level 2 — Learner', color: '#d97706' };
+    return { level: 1, label_ru: 'Уровень 1 — Новичок', label_uz: "1-daraja — Boshlang'ich", label_en: 'Level 1 — Beginner', color: '#64748b' };
+}
+
+function getLevelLabel(lvl) {
+    if (!lvl) return 'Уровень 1';
+    if (currentLang === 'en') return lvl.label_en || lvl.label_ru;
+    if (currentLang === 'uz') return lvl.label_uz || lvl.label_ru;
+    return lvl.label_ru;
+}
+
 window.loadLeaderboard = async function() {
     const tbody = document.getElementById('leaderboard-tbody');
     const xpEl = document.getElementById('banner-user-xp');
+    const lvlEl = document.getElementById('banner-user-level');
+    const barEl = document.getElementById('banner-user-bar');
     const statusEl = document.getElementById('banner-user-status');
-    
+
     if (currentUser) {
-        if (xpEl) xpEl.textContent = `${currentUser.rating_points || 0} XP`;
+        const pts = currentUser.rating_points || 0;
+        const lvl = getClientLevelInfo(pts);
+        if (xpEl) xpEl.textContent = `${pts} / ${EXAM_MAX_POINTS} XP`;
+        if (lvlEl) {
+            lvlEl.textContent = getLevelLabel(lvl);
+            lvlEl.style.color = lvl.color;
+            lvlEl.style.borderColor = lvl.color;
+        }
+        if (barEl) barEl.style.width = `${Math.min(100, Math.round((pts / EXAM_MAX_POINTS) * 100))}%`;
         if (statusEl) {
-            const pts = currentUser.rating_points || 0;
-            if (pts >= 300) {
-                statusEl.innerHTML = '<span style="color: var(--success); font-weight: 700;">✅ TABRIKLAYMIZ! Siz Yakuniy Attestatsiya Imtihoniga to\'liq tayyorsiz (300+ XP to\'plandi)!</span>';
+            if (pts >= EXAM_PASS_POINTS) {
+                statusEl.innerHTML = (currentLang === 'ru')
+                    ? `<span style="color: #059669; font-weight: 700;">✅ Поздравляем! Уровень открыт — вы допущены к экзамену (400–450+ норм, максимум 1000)!</span>`
+                    : (currentLang === 'en')
+                        ? `<span style="color: #059669; font-weight: 700;">✅ Congratulations! You are qualified for the Final Exam (400–450+ norm, 1000 max)!</span>`
+                        : `<span style="color: #059669; font-weight: 700;">✅ Tabriklaymiz! Siz Yakuniy Imtihonga ruxsat oldingiz (400–450+ normal, maksimum 1000)!</span>`;
             } else {
-                statusEl.innerHTML = `Yakuniy imtihonga kirish uchun yana <strong>${300 - pts} XP</strong> ball to\'plang (kamida 300 XP kerak).`;
+                const need = EXAM_PASS_POINTS - pts;
+                statusEl.innerHTML = (currentLang === 'ru')
+                    ? `До допуска к экзамену осталось <strong>${need} XP</strong> (проходной: 400–450 баллов, максимум: 1000).`
+                    : (currentLang === 'en')
+                        ? `Earn <strong>${need} more XP</strong> to unlock the Final Exam (pass: 400–450, max: 1000).`
+                        : `Yakuniy imtihonga kirish uchun yana <strong>${need} XP</strong> to'plang (o'tish: 400–450, maksimum: 1000).`;
             }
         }
     }
-    
+
     if (!tbody) return;
-    
+
     try {
-        const res = await fetch('/api/leaderboard');
+        const res = await fetch('/api/leaderboard?_t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
-        
+
         if (data.success && data.students && data.students.length > 0) {
             tbody.innerHTML = '';
             data.students.forEach(st => {
                 const isMe = (currentUser && String(currentUser.id) === String(st.id));
                 const tr = document.createElement('tr');
                 if (isMe) tr.style.background = '#eff6ff';
-                
+
                 let rankBadge = `#${st.rank}`;
                 if (st.rank === 1) rankBadge = '🥇 #1';
                 else if (st.rank === 2) rankBadge = '🥈 #2';
                 else if (st.rank === 3) rankBadge = '🥉 #3';
-                
+
+                const lvl = st.level_info || getClientLevelInfo(st.rating_points);
+                const examHtml = st.best_exam_score > 0
+                    ? (st.exam_passed
+                        ? `<span class="cyber-badge" style="background: #ecfdf5; color: #065f46; border: 1px solid #10b981;">🏆 ${st.best_exam_score}/1000</span>`
+                        : `<span class="cyber-badge" style="background: #fef2f2; color: #991b1b; border: 1px solid #ef4444;">❌ ${st.best_exam_score}/1000</span>`)
+                    : (st.ready_for_final
+                        ? `<span class="cyber-badge" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #60a5fa;">✅ ${(currentLang === 'ru') ? 'ДОПУЩЕН' : 'RUXSAT'}</span>`
+                        : `<span class="cyber-badge" style="background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1;">🔒 ${EXAM_PASS_POINTS} XP</span>`);
+
                 tr.innerHTML = `
-                    <td style="padding: 1rem 1.5rem; font-weight: 800; color: var(--primary);">${rankBadge}</td>
-                    <td style="padding: 1rem 1.5rem;">
-                        <strong style="color: #0f172a;">${st.name} ${isMe ? '<span style="color: var(--primary); font-size: 0.8rem;">(SIZ)</span>' : ''}</strong>
+                    <td style="padding: 1rem 1.2rem; font-weight: 800; color: var(--primary);">${rankBadge}</td>
+                    <td style="padding: 1rem 1.2rem;">
+                        <strong style="color: #0f172a;">${st.name} ${isMe ? '<span style="color: var(--primary); font-size: 0.78rem;">(SIZ)</span>' : ''}</strong>
                     </td>
-                    <td style="padding: 1rem 1.5rem; color: #475569;">${st.school_name}</td>
-                    <td style="padding: 1rem 1.5rem; text-align: center; font-weight: 800; color: var(--primary); font-size: 1.05rem;">${st.rating_points} XP</td>
-                    <td style="padding: 1rem 1.5rem; text-align: center; color: #64748b;">${st.tests_passed} ta</td>
-                    <td style="padding: 1rem 1.5rem; text-align: center;">
-                        ${st.ready_for_final 
-                            ? '<span class="cyber-badge cyber-badge-green" style="background: #ecfdf5; color: #065f46; border: 1px solid #10b981;">✅ RUXSAT ETILGAN</span>' 
-                            : '<span class="cyber-badge" style="background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1;">🔒 300 XP kutilmoqda</span>'}
+                    <td style="padding: 1rem 1.2rem; color: #475569; font-size: 0.9rem;">${st.school_name}</td>
+                    <td style="padding: 1rem 1.2rem; text-align: center;">
+                        <span style="display: inline-block; background: ${lvl.color}18; color: ${lvl.color}; border: 1px solid ${lvl.color}; padding: 0.2rem 0.6rem; border-radius: 14px; font-size: 0.76rem; font-weight: 800; white-space: nowrap;">${getLevelLabel(lvl)}</span>
                     </td>
+                    <td style="padding: 1rem 1.2rem; text-align: center; font-weight: 800; color: var(--primary); font-size: 1rem;">${st.rating_points} / ${EXAM_MAX_POINTS}</td>
+                    <td style="padding: 1rem 1.2rem; text-align: center; color: #475569; font-size: 0.88rem; font-weight: 700;">${st.hw_passed || 0} ДЗ · ${st.avg_hw_grade || 0}/10</td>
+                    <td style="padding: 1rem 1.2rem; text-align: center;">${examHtml}</td>
                 `;
                 tbody.appendChild(tr);
             });
         } else {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">Hozircha reyting ma\'lumotlari yo\'q. Birinchi bo\'lib test yeching!</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">Hozircha reyting ma\'lumotlari yo\'q. Birinchi bo\'lib uyga vazifa yeching!</td></tr>';
         }
     } catch(e) {}
 };
@@ -1671,27 +1835,39 @@ window.loadLeaderboard = async function() {
 window.loadUserRating = async function(userId) {
     if (!userId) return;
     try {
-        const res = await fetch(`/api/user_rating/${userId}`);
+        const res = await fetch(`/api/user_rating/${userId}?_t=` + Date.now(), { cache: 'no-store' });
         const data = await res.json();
         if (data.success) {
             const schoolEl = document.getElementById('prof-user-school');
             const xpEl = document.getElementById('prof-user-xp');
             const statusEl = document.getElementById('prof-final-exam-status');
-            
+            const lvl = data.level_info || getClientLevelInfo(data.rating_points);
+
+            if (currentUser) {
+                currentUser.rating_points = data.rating_points;
+                currentUser.tests_passed = data.tests_passed;
+                localStorage.setItem('yuksak_user', JSON.stringify(currentUser));
+            }
+
             if (schoolEl) schoolEl.textContent = data.school_name || "Yuksak Academy";
-            if (xpEl) xpEl.textContent = `${data.rating_points || 0} XP (O\'rin: #${data.rank})`;
-            
+            if (xpEl) xpEl.textContent = `${data.rating_points || 0} / ${EXAM_MAX_POINTS} XP · ${getLevelLabel(lvl)} (#${data.rank})`;
+
             if (statusEl) {
                 if (data.ready_for_final) {
                     statusEl.style.background = '#ecfdf5';
                     statusEl.style.borderColor = '#10b981';
                     statusEl.style.color = '#065f46';
-                    statusEl.innerHTML = '🎉 <strong>YAKUNIY IMTIHONGA TAYYORSIZ!</strong> Siz 300+ XP ball to\'pladingiz va barcha yakuniy attestatsiya imtihonlariga kirish ruxsatiga egasiz!';
+                    statusEl.innerHTML = (currentLang === 'ru')
+                        ? `🎉 <strong>ВЫ ДОПУЩЕНЫ К ЭКЗАМЕНУ!</strong> ${getLevelLabel(lvl)} · ДЗ сдано: ${data.hw_completed || 0} (ср. балл: ${data.avg_hw_grade || 0}/10). ${data.best_exam_score ? `Лучший экзамен: ${data.best_exam_score}/1000.` : 'Сдайте экзамен (400+ норм, 1000 отлично)!'}`
+                        : `🎉 <strong>IMTIHONGA RUXSAT BOR!</strong> ${getLevelLabel(lvl)} · Vazifalar: ${data.hw_completed || 0} (o'rtacha: ${data.avg_hw_grade || 0}/10).`;
                 } else {
+                    const need = Math.max(0, EXAM_PASS_POINTS - (data.rating_points || 0));
                     statusEl.style.background = '#eff6ff';
                     statusEl.style.borderColor = '#bfdbfe';
                     statusEl.style.color = '#1e3a8a';
-                    statusEl.innerHTML = `🔒 Yakuniy imtihonga kirish uchun yana <strong>${300 - data.rating_points} XP</strong> to\'plang (hozir: ${data.rating_points} XP). Testlarni yechib ball oling!`;
+                    statusEl.innerHTML = (currentLang === 'ru')
+                        ? `🔒 До допуска к экзамену нужно ещё <strong>${need} XP</strong> (сейчас: ${data.rating_points || 0} / ${EXAM_MAX_POINTS} XP, ${getLevelLabel(lvl)}). Решайте домашние задания (/10)!`
+                        : `🔒 Imtihonga kirish uchun yana <strong>${need} XP</strong> kerak (hozir: ${data.rating_points || 0} / ${EXAM_MAX_POINTS} XP).`;
                 }
             }
         }
@@ -1701,6 +1877,340 @@ window.loadUserRating = async function(userId) {
 window.scrollToLeaderboard = function() {
     const el = document.getElementById('leaderboard');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.scrollToHomework = function() {
+    const el = document.getElementById('homework-section');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+};
+
+// =============================================================
+// 11.5 INTERACTIVE HOMEWORK SYSTEM (10-Point Grade, All 4 Courses)
+// =============================================================
+window.activeHwCourseId = 'lang';
+let hwCoursesCache = [];
+let activeHwSet = null;
+let activeHwQuestions = [];
+let activeHwAnswers = {};
+let activeHwIndex = 0;
+
+window.openCourseHomework = async function(courseId) {
+    window.activeHwCourseId = courseId;
+    await window.loadHomeworkDashboard(courseId);
+    window.scrollToHomework();
+};
+
+window.openLessonHomework = async function() {
+    if (!activeCourseData) return;
+    const cid = activeCourseData.id;
+    const hwNum = (currentLessonIndex % 5) + 1;
+    const setId = `${cid}_hw${hwNum}`;
+    window.closeCoursePlayer();
+    window.activeHwCourseId = cid;
+    await window.startHomework(setId);
+};
+
+window.loadHomeworkDashboard = async function(preferredCourseId = '') {
+    const tabsEl = document.getElementById('hw-course-tabs');
+    const gridEl = document.getElementById('hw-sets-grid');
+    if (!tabsEl || !gridEl) return;
+
+    const uid = currentUser ? currentUser.id : '';
+    try {
+        const res = await fetch(`/api/homework/courses?user_id=${encodeURIComponent(uid)}&lang=${encodeURIComponent(currentLang)}&_t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.success || !Array.isArray(data.courses)) return;
+
+        hwCoursesCache = data.courses;
+
+        // Pick student's enrolled direction automatically on first load if no preferred tab given
+        if (preferredCourseId && hwCoursesCache.some(c => c.id === preferredCourseId)) {
+            window.activeHwCourseId = preferredCourseId;
+        } else if (!hwCoursesCache.some(c => c.id === window.activeHwCourseId)) {
+            const enrolledCourse = hwCoursesCache.find(c => c.enrolled);
+            window.activeHwCourseId = enrolledCourse ? enrolledCourse.id : 'lang';
+        }
+
+        // Render direction tabs
+        tabsEl.innerHTML = hwCoursesCache.map(c => {
+            const isActive = (c.id === window.activeHwCourseId);
+            const enrolledTag = c.enrolled
+                ? ` <span style="background: ${isActive ? 'rgba(255,255,255,0.28)' : '#ecfdf5'}; color: ${isActive ? '#fff' : '#059669'}; padding: 0.1rem 0.45rem; border-radius: 10px; font-size: 0.7rem; font-weight: 800;">${currentLang === 'ru' ? 'ВАШ КУРС' : (currentLang === 'en' ? 'YOURS' : 'SIZNIKI')}</span>`
+                : '';
+            return `
+                <button type="button" onclick="window.loadHomeworkDashboard('${c.id}')" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.65rem 1.1rem; border-radius: 12px; font-size: 0.88rem; font-weight: 800; cursor: pointer; transition: all 0.2s; border: 1.5px solid ${isActive ? c.color : '#cbd5e1'}; background: ${isActive ? c.color : '#ffffff'}; color: ${isActive ? '#ffffff' : '#0f172a'}; box-shadow: ${isActive ? '0 6px 18px ' + c.color + '33' : 'none'};">
+                    <span>${c.icon}</span><span>${c.title}</span>${enrolledTag}
+                </button>
+            `;
+        }).join('');
+
+        // Update level & XP banner
+        const lvl = data.level_info || getClientLevelInfo(data.user_rating || 0);
+        const pts = data.user_rating || 0;
+        const lvlBadge = document.getElementById('hw-user-level-badge');
+        const xpTxt = document.getElementById('hw-user-xp-text');
+        const xpBar = document.getElementById('hw-user-xp-bar');
+        const statsLine = document.getElementById('hw-course-stats-line');
+        const examBtn = document.getElementById('hw-start-final-exam-btn');
+
+        if (lvlBadge) {
+            lvlBadge.textContent = getLevelLabel(lvl);
+            lvlBadge.style.color = lvl.color;
+            lvlBadge.style.borderColor = lvl.color;
+            lvlBadge.style.background = `${lvl.color}14`;
+        }
+        if (xpTxt) xpTxt.textContent = `${pts} / ${EXAM_MAX_POINTS} XP`;
+        if (xpBar) xpBar.style.width = `${Math.min(100, Math.round((pts / EXAM_MAX_POINTS) * 100))}%`;
+
+        const activeCourse = hwCoursesCache.find(c => c.id === window.activeHwCourseId) || hwCoursesCache[0];
+        if (statsLine && activeCourse) {
+            const bestExamTxt = activeCourse.best_exam_score > 0
+                ? `${activeCourse.best_exam_score}/1000`
+                : (currentLang === 'ru' ? 'не сдан' : 'topshirilmagan');
+            statsLine.textContent = (currentLang === 'ru')
+                ? `${activeCourse.icon} ${activeCourse.title} · Сдано ДЗ: ${activeCourse.completed_count}/${activeCourse.total_sets} · Ср. оценка: ${activeCourse.avg_grade}/10 · Экзамен: ${bestExamTxt} (400–450+ норм, 1000 отлично)`
+                : (currentLang === 'en')
+                    ? `${activeCourse.icon} ${activeCourse.title} · Completed: ${activeCourse.completed_count}/${activeCourse.total_sets} · Avg grade: ${activeCourse.avg_grade}/10 · Exam: ${bestExamTxt} (400–450+ pass, 1000 max)`
+                    : `${activeCourse.icon} ${activeCourse.title} · Bajarildi: ${activeCourse.completed_count}/${activeCourse.total_sets} · O'rtacha baho: ${activeCourse.avg_grade}/10 · Imtihon: ${bestExamTxt} (400–450+ normal, 1000 a'lo)`;
+        }
+        if (examBtn && activeCourse) {
+            examBtn.setAttribute('onclick', `startFinalExam('${activeCourse.id}')`);
+        }
+
+        // Render homework cards grid
+        if (!activeCourse || !activeCourse.homework_sets.length) {
+            gridEl.innerHTML = '<div style="text-align: center; padding: 2rem; color: #64748b;">Нет домашних заданий.</div>';
+            return;
+        }
+
+        gridEl.innerHTML = activeCourse.homework_sets.map((hw, idx) => {
+            const r = hw.result || {};
+            const gradeLbl = (currentLang === 'en') ? r.label_en : (currentLang === 'uz' ? r.label_uz : r.label_ru);
+            const gradeBadge = r.attempted
+                ? `<span style="background: ${r.badge_color}18; color: ${r.badge_color}; border: 1px solid ${r.badge_color}; padding: 0.25rem 0.65rem; border-radius: 12px; font-weight: 800; font-size: 0.78rem;">${r.best_grade}/10 · ${gradeLbl}</span>`
+                : `<span style="background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; padding: 0.25rem 0.65rem; border-radius: 12px; font-weight: 700; font-size: 0.78rem;">${gradeLbl}</span>`;
+            const nextSetBtnTxt = r.attempted
+                ? ((currentLang === 'ru') ? '🔄 Пересдать ДЗ' : (currentLang === 'en' ? '🔄 Retake HW' : '🔄 Qayta yechish'))
+                : ((currentLang === 'ru') ? '▶️ Решить ДЗ (/10)' : (currentLang === 'en' ? '▶️ Start HW (/10)' : '▶️ Vazifani yechish (/10)'));
+            return `
+                <div style="background: #ffffff; border: 1.5px solid ${r.passed ? '#a7f3d0' : '#e2e8f0'}; border-top: 4px solid ${activeCourse.color}; border-radius: 16px; padding: 1.35rem; display: flex; flex-direction: column; gap: 0.75rem; box-shadow: 0 6px 20px rgba(15,23,42,0.05);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                        <span style="font-size: 0.76rem; font-weight: 800; color: ${activeCourse.color}; font-family: var(--font-mono);">HW_0${hw.hw_order} · 10 ${(currentLang === 'ru') ? 'вопр.' : (currentLang === 'en' ? 'Q' : 'savol')}</span>
+                        ${gradeBadge}
+                    </div>
+                    <h4 style="margin: 0; font-size: 1.04rem; font-weight: 800; color: #0f172a; line-height: 1.35;">${hw.title}</h4>
+                    <p style="margin: 0; font-size: 0.85rem; color: #64748b; line-height: 1.5; flex: 1;">${hw.description || ''}</p>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: #475569; font-weight: 700;">
+                        <span>⭐ +${r.xp_awarded || 0} / 100 XP</span>
+                        <span>${r.attempts ? ((currentLang === 'ru') ? `Попыток: ${r.attempts}` : `Urinish: ${r.attempts}`) : ''}</span>
+                    </div>
+                    <button type="button" onclick="window.startHomework('${hw.id}')" class="btn-cyber-primary" style="width: 100%; padding: 0.7rem 1rem; font-size: 0.85rem; font-weight: 800; border-radius: 10px; background: linear-gradient(135deg, ${activeCourse.color}, ${activeCourse.color}dd); border: none;">
+                        ${nextSetBtnTxt}
+                    </button>
+                </div>
+            `;
+        }).join('');
+    } catch (e) {
+        gridEl.innerHTML = '<div style="text-align: center; padding: 2rem; color: #dc2626;">Ошибка загрузки домашних заданий.</div>';
+    }
+};
+
+window.startHomework = async function(setId) {
+    if (!currentUser) {
+        alert(currentLang === 'ru'
+            ? "Для выполнения домашнего задания войдите в аккаунт!"
+            : (currentLang === 'en' ? "Please log in to complete homework!" : "Uyga vazifani bajarish uchun avval tizimga kiring!"));
+        window.openAuthModal();
+        return;
+    }
+
+    const modal = document.getElementById('homework-modal');
+    const titleEl = document.getElementById('homework-modal-title');
+    const bodyEl = document.getElementById('homework-modal-body');
+    if (!modal || !bodyEl) return;
+
+    modal.classList.add('active');
+    bodyEl.innerHTML = '<div style="text-align: center; padding: 2.5rem; color: var(--primary);">⏳ Загрузка вопросов домашнего задания...</div>';
+
+    try {
+        const res = await fetch(`/api/homework/${encodeURIComponent(setId)}?lang=${encodeURIComponent(currentLang)}&_t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.success || !data.questions || !data.questions.length) {
+            bodyEl.innerHTML = '<div style="text-align: center; padding: 2rem; color: #dc2626;">Вопросы для этого задания не найдены.</div>';
+            return;
+        }
+        activeHwSet = data.set;
+        activeHwQuestions = data.questions;
+        activeHwAnswers = {};
+        activeHwIndex = 0;
+        if (titleEl) titleEl.textContent = `📝 ${data.set.title}`;
+        renderHomeworkQuestion();
+    } catch (e) {
+        bodyEl.innerHTML = '<div style="text-align: center; padding: 2rem; color: #dc2626;">Ошибка связи с сервером.</div>';
+    }
+};
+
+window.closeHomeworkModal = function() {
+    const modal = document.getElementById('homework-modal');
+    if (modal) modal.classList.remove('active');
+};
+
+function renderHomeworkQuestion() {
+    const bodyEl = document.getElementById('homework-modal-body');
+    if (!bodyEl || !activeHwQuestions.length) return;
+
+    const q = activeHwQuestions[activeHwIndex];
+    const total = activeHwQuestions.length;
+    const progress = Math.round(((activeHwIndex + 1) / total) * 100);
+    const chosen = activeHwAnswers[String(q.id)];
+    const answeredCount = Object.keys(activeHwAnswers).length;
+
+    bodyEl.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem; font-weight: 700; color: #475569; margin-bottom: 0.6rem;">
+            <span>${activeHwIndex + 1} / ${total}</span>
+            <span>${currentLang === 'ru' ? `Отвечено: ${answeredCount}/${total}` : (currentLang === 'en' ? `Answered: ${answeredCount}/${total}` : `Javob berildi: ${answeredCount}/${total}`)}</span>
+        </div>
+        <div class="pdd-progress-bar-wrap">
+            <div class="pdd-progress-fill" style="width: ${progress}%;"></div>
+        </div>
+        <div class="pdd-question-card">
+            <div class="pdd-question-text">${q.question}</div>
+            <div class="pdd-options-list">
+                ${q.options.map((opt, i) => `
+                    <button type="button" class="pdd-opt-btn ${chosen === i ? 'correct' : ''}" onclick="window.selectHwOption(${q.id}, ${i})" style="${chosen === i ? 'background: #eff6ff !important; border-color: #2563eb !important; color: #1e3a8a !important;' : ''}">
+                        <span class="pdd-opt-letter" style="${chosen === i ? 'background: #2563eb !important; color: #fff !important;' : ''}">${String.fromCharCode(65 + i)}</span>
+                        <span>${opt}</span>
+                    </button>
+                `).join('')}
+            </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
+            <button type="button" onclick="window.prevHwQuestion()" class="btn-cyber-outline" style="width: auto; padding: 0.7rem 1.2rem;" ${activeHwIndex === 0 ? 'disabled style="opacity:0.45;"' : ''}>⬅️ ${(currentLang === 'ru') ? 'Назад' : 'Orqaga'}</button>
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                ${activeHwIndex < total - 1
+                    ? `<button type="button" onclick="window.nextHwQuestion()" class="btn-cyber-primary" style="width: auto; padding: 0.7rem 1.4rem;">${(currentLang === 'ru') ? 'Далее ➡️' : (currentLang === 'en' ? 'Next ➡️' : 'Keyingisi ➡️')}</button>`
+                    : `<button type="button" onclick="window.submitHomeworkQuiz()" class="btn-cyber-primary" style="width: auto; padding: 0.75rem 1.5rem; background: linear-gradient(135deg, #10b981, #059669); border: none;">✅ ${(currentLang === 'ru') ? 'Проверить ДЗ (Оценка /10)' : (currentLang === 'en' ? 'Submit Homework (/10)' : 'Baholash (0–10)')}</button>`}
+            </div>
+        </div>
+    `;
+}
+
+window.selectHwOption = function(qid, optIdx) {
+    activeHwAnswers[String(qid)] = optIdx;
+    renderHomeworkQuestion();
+};
+
+window.prevHwQuestion = function() {
+    if (activeHwIndex > 0) {
+        activeHwIndex--;
+        renderHomeworkQuestion();
+    }
+};
+
+window.nextHwQuestion = function() {
+    if (activeHwIndex < activeHwQuestions.length - 1) {
+        activeHwIndex++;
+        renderHomeworkQuestion();
+    }
+};
+
+window.submitHomeworkQuiz = async function() {
+    const bodyEl = document.getElementById('homework-modal-body');
+    if (!bodyEl || !activeHwSet || !currentUser) return;
+
+    const unanswered = activeHwQuestions.length - Object.keys(activeHwAnswers).length;
+    if (unanswered > 0) {
+        const proceed = confirm(currentLang === 'ru'
+            ? `Осталось неотвеченных вопросов: ${unanswered}. Всё равно отправить на проверку?`
+            : `Javob berilmagan savollar: ${unanswered}. Baribir tekshirishga yuborilsinmi?`);
+        if (!proceed) return;
+    }
+
+    bodyEl.innerHTML = '<div style="text-align: center; padding: 2.5rem; color: var(--primary);">⏳ Проверка ответов и выставление оценки (0–10)...</div>';
+
+    try {
+        const res = await fetch('/api/homework/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                user_id: currentUser.id,
+                set_id: activeHwSet.id,
+                lang: currentLang,
+                answers: activeHwAnswers
+            })
+        });
+        const data = await res.json();
+        if (!data.success) {
+            bodyEl.innerHTML = `<div style="text-align: center; padding: 2rem; color: #dc2626;">Ошибка: ${data.error || 'Не удалось проверить ДЗ'}</div>`;
+            return;
+        }
+
+        // Update local user state & refresh dashboard + leaderboard
+        currentUser.rating_points = data.new_rating_points;
+        currentUser.tests_passed = data.tests_passed;
+        localStorage.setItem('yuksak_user', JSON.stringify(currentUser));
+        window.loadHomeworkDashboard(data.course_id);
+        window.loadLeaderboard();
+        if (typeof window.loadUserRating === 'function') window.loadUserRating(currentUser.id);
+
+        const lbl = (currentLang === 'en') ? data.label_en : (currentLang === 'uz' ? data.label_uz : data.label_ru);
+        const lvlLabel = getLevelLabel(data.level_info);
+
+        const reviewHtml = (data.breakdown || []).map(item => {
+            const origQ = activeHwQuestions.find(q => Number(q.id) === Number(item.id));
+            const qTitle = origQ ? origQ.question : `#${item.q_num}`;
+            const correctTxt = origQ && origQ.options[item.correct] ? origQ.options[item.correct] : String.fromCharCode(65 + item.correct);
+            return `
+                <div style="background: ${item.is_correct ? '#ecfdf5' : '#fef2f2'}; border: 1px solid ${item.is_correct ? '#a7f3d0' : '#fecaca'}; border-radius: 10px; padding: 0.75rem 0.9rem; margin-bottom: 0.55rem; text-align: left; font-size: 0.84rem;">
+                    <div style="font-weight: 800; color: ${item.is_correct ? '#065f46' : '#991b1b'}; margin-bottom: 0.2rem;">${item.is_correct ? '✅' : '❌'} ${item.q_num}. ${qTitle}</div>
+                    ${!item.is_correct ? `<div style="color: #0f172a; font-weight: 700;">${currentLang === 'ru' ? 'Правильно:' : "To'g'ri:"} ${correctTxt}</div>` : ''}
+                    ${item.explanation ? `<div style="color: #475569; margin-top: 0.15rem;">${item.explanation}</div>` : ''}
+                </div>
+            `;
+        }).join('');
+
+        const nextOrder = (activeHwSet.hw_order < 5) ? activeHwSet.hw_order + 1 : null;
+        const nextSetId = nextOrder ? `${activeHwSet.course_id}_hw${nextOrder}` : null;
+
+        bodyEl.innerHTML = `
+            <div style="text-align: center; padding: 1rem 0.5rem;">
+                <div style="font-size: 3.4rem; margin-bottom: 0.3rem;">${data.grade >= 9 ? '🏆' : data.grade >= 7 ? '🎉' : data.grade >= 5 ? '✅' : '😔'}</div>
+                <h2 style="margin: 0; font-size: 2.2rem; font-weight: 900; color: ${data.badge_color};">${data.grade} / 10</h2>
+                <div style="display: inline-block; background: ${data.badge_color}18; color: ${data.badge_color}; border: 1.5px solid ${data.badge_color}; padding: 0.3rem 1rem; border-radius: 20px; font-weight: 800; margin: 0.5rem 0 1rem;">
+                    ${lbl} (${data.score_raw}/${data.total})
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.7rem; margin-bottom: 1.2rem;">
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.75rem;">
+                        <div style="font-weight: 900; color: #059669; font-size: 1.15rem;">+${data.xp_earned} XP</div>
+                        <div style="font-size: 0.75rem; color: #64748b;">${currentLang === 'ru' ? 'Начислено' : "Qo'shildi"}</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.75rem;">
+                        <div style="font-weight: 900; color: #2563eb; font-size: 1.15rem;">${data.new_rating_points} / ${EXAM_MAX_POINTS}</div>
+                        <div style="font-size: 0.75rem; color: #64748b;">${currentLang === 'ru' ? 'Рейтинг' : 'Reyting'}</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.75rem;">
+                        <div style="font-weight: 900; color: ${data.level_info.color}; font-size: 0.92rem;">${lvlLabel}</div>
+                        <div style="font-size: 0.75rem; color: #64748b;">${currentLang === 'ru' ? 'Ваш уровень' : 'Darajangiz'}</div>
+                    </div>
+                </div>
+                <p style="font-size: 0.88rem; color: #475569; margin-bottom: 1rem;">
+                    ${data.passed
+                        ? ((currentLang === 'ru') ? 'Отличная работа! Ваш уровень и рейтинг обновлены.' : "Ajoyib! Darajangiz va reytingingiz yangilandi.")
+                        : ((currentLang === 'ru') ? 'Оценка ниже 5/10 — задание не сдано. Посмотрите разбор ниже и попробуйте снова!' : "Baho 5/10 dan past — vazifa topshirilmadi. Xatolarni ko'rib qayta yeching!")}
+                </p>
+                <div style="display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.2rem;">
+                    <button type="button" onclick="window.startHomework('${activeHwSet.id}')" class="btn-cyber-outline" style="width: auto; padding: 0.65rem 1.2rem;">🔄 ${(currentLang === 'ru') ? 'Пересдать' : 'Qayta yechish'}</button>
+                    ${nextSetId ? `<button type="button" onclick="window.startHomework('${nextSetId}')" class="btn-cyber-primary" style="width: auto; padding: 0.65rem 1.2rem;">➡️ ${(currentLang === 'ru') ? `Следующее ДЗ (#${nextOrder})` : `Keyingi vazifa (#${nextOrder})`}</button>` : ''}
+                    <button type="button" onclick="window.closeHomeworkModal(); window.scrollToLeaderboard();" class="btn-cyber-outline" style="width: auto; padding: 0.65rem 1.2rem;">🏆 ${(currentLang === 'ru') ? 'Рейтинг' : 'Reyting'}</button>
+                </div>
+                <div style="max-height: 260px; overflow-y: auto; border-top: 1px solid #e2e8f0; padding-top: 0.9rem;">
+                    ${reviewHtml}
+                </div>
+            </div>
+        `;
+    } catch (e) {
+        bodyEl.innerHTML = '<div style="text-align: center; padding: 2rem; color: #dc2626;">Ошибка при отправке домашнего задания.</div>';
+    }
 };
 
 // =============================================================
@@ -1775,7 +2285,8 @@ window.startFinalExam = async function(courseId) {
         const data = await res.json();
         
         if (!data.eligible) {
-            // User does not meet 300 XP threshold
+            // User does not meet 400 XP threshold
+            const reqPts = data.required_points || EXAM_PASS_POINTS;
             const msg = (pddLang === 'ru') ? data.message_ru : data.message_uz;
             body.innerHTML = `
                 <div style="text-align: center; padding: 3rem 1.5rem;">
@@ -1784,20 +2295,20 @@ window.startFinalExam = async function(courseId) {
                         ${(pddLang === 'ru') ? 'ДОПУСК К ЭКЗАМЕНУ ЗАКРЫТ' : 'YAKUNIY IMTIHONGA RUXSAT YO\'Q'}
                     </h3>
                     <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 480px; margin: 0 auto 1.5rem; line-height: 1.6;">
-                        ${msg || 'Kamida 300 XP reyting to\'plang.'}
+                        ${msg || `Kamida ${reqPts} ball reyting to'plang.`}
                     </p>
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.2rem; max-width: 380px; margin: 0 auto 1.8rem;">
                         <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 0.4rem;">
-                            <span>Sizning balingiz: ${data.current_points || 0} XP</span>
-                            <span style="color: var(--primary);">Kerak: 300 XP</span>
+                            <span>${(pddLang === 'ru') ? 'Ваш балл:' : 'Sizning balingiz:'} ${data.current_points || 0} XP</span>
+                            <span style="color: var(--primary);">${(pddLang === 'ru') ? 'Нужно:' : 'Kerak:'} ${reqPts} XP</span>
                         </div>
                         <div style="height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
-                            <div style="background: var(--primary); height: 100%; width: ${Math.min(100, Math.round(((data.current_points || 0) / 300) * 100))}%;"></div>
+                            <div style="background: var(--primary); height: 100%; width: ${Math.min(100, Math.round(((data.current_points || 0) / reqPts) * 100))}%;"></div>
                         </div>
                     </div>
                     <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
-                        <button onclick="window.startPddExam()" class="btn-cyber-primary" style="padding: 0.8rem 1.8rem;">📝 Ball to\'plash (Test ishlash)</button>
-                        <button onclick="window.closePddModal(); window.scrollToLeaderboard();" class="btn-cyber-outline" style="padding: 0.8rem 1.8rem;">🏆 Reytingni ko\'rish</button>
+                        <button onclick="window.closePddModal(); window.openCourseHomework('${courseId}');" class="btn-cyber-primary" style="width: auto; padding: 0.8rem 1.8rem;">📝 ${(pddLang === 'ru') ? 'Решать ДЗ (поднять уровень)' : 'Uyga vazifa yechish'}</button>
+                        <button onclick="window.closePddModal(); window.scrollToLeaderboard();" class="btn-cyber-outline" style="width: auto; padding: 0.8rem 1.8rem;">🏆 ${(pddLang === 'ru') ? 'Рейтинг' : 'Reytingni ko\'rish'}</button>
                     </div>
                 </div>
             `;
@@ -1836,6 +2347,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // 2. Load user session
     loadUserSession();
+    window.loadHomeworkDashboard();
     
     // 3. Set default terminal output
     if (typeof window.runTermCmd === 'function') {

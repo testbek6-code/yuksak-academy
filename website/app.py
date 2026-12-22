@@ -28,6 +28,84 @@ load_dotenv(os.path.join(BASE_DIR, '..', '.env'))
 sys.path.append(os.path.abspath(os.path.join(BASE_DIR, '..')))
 from bot import get_ai_resp
 
+try:
+    from .homework_seed import HOMEWORK_SETS, HOMEWORK_QUESTIONS, EXTRA_FINAL_EXAM_QUESTIONS
+except ImportError:
+    from homework_seed import HOMEWORK_SETS, HOMEWORK_QUESTIONS, EXTRA_FINAL_EXAM_QUESTIONS
+
+EXAM_PASS_POINTS = 400
+EXAM_MAX_POINTS = 1000
+
+def compute_level_info(pts):
+    """Map student rating points (0..1000+ XP scale) to a human-readable Level."""
+    pts = int(pts or 0)
+    if pts >= 1000:
+        return {
+            "level": 6, "label_ru": "Уровень 6 — Отличник",
+            "label_uz": "6-daraja — A'lochi", "label_en": "Level 6 — Master",
+            "color": "#059669", "next_target": 1000, "progress_pct": 100
+        }
+    if pts >= 800:
+        return {
+            "level": 5, "label_ru": "Уровень 5 — Продвинутый",
+            "label_uz": "5-daraja — Ilg'or", "label_en": "Level 5 — Advanced",
+            "color": "#2563eb", "next_target": 1000, "progress_pct": round((pts / 1000) * 100)
+        }
+    if pts >= 600:
+        return {
+            "level": 4, "label_ru": "Уровень 4 — Хорошист",
+            "label_uz": "4-daraja — Yaxshi", "label_en": "Level 4 — Good",
+            "color": "#7c3aed", "next_target": 800, "progress_pct": round((pts / 1000) * 100)
+        }
+    if pts >= 400:
+        return {
+            "level": 3, "label_ru": "Уровень 3 — Допуск к экзамену",
+            "label_uz": "3-daraja — Imtihonga ruxsat", "label_en": "Level 3 — Qualified",
+            "color": "#0d9488", "next_target": 600, "progress_pct": round((pts / 1000) * 100)
+        }
+    if pts >= 200:
+        return {
+            "level": 2, "label_ru": "Уровень 2 — Ученик",
+            "label_uz": "2-daraja — O'quvchi", "label_en": "Level 2 — Learner",
+            "color": "#d97706", "next_target": 400, "progress_pct": round((pts / 1000) * 100)
+        }
+    return {
+        "level": 1, "label_ru": "Уровень 1 — Новичок",
+        "label_uz": "1-daraja — Boshlang'ich", "label_en": "Level 1 — Beginner",
+        "color": "#64748b", "next_target": 200, "progress_pct": round((pts / 1000) * 100)
+    }
+
+def evaluate_homework_grade(correct, total):
+    """Evaluate homework on the 10-point scale (5+ passes, 9-10 excellent, <5 fail)."""
+    total = int(total or 10)
+    correct = max(0, min(int(correct or 0), total))
+    grade = round((correct / total) * 10) if total > 0 else 0
+    passed = (grade >= 5)
+    if grade >= 9:
+        return grade, passed, "Отлично", "A'lo", "Excellent", "#059669"
+    if grade >= 7:
+        return grade, passed, "Хорошо", "Yaxshi", "Good", "#2563eb"
+    if grade >= 5:
+        return grade, passed, "Сдал (Норма)", "O'tdi (Normal)", "Passed (Norm)", "#d97706"
+    return grade, passed, "Не сдал", "Topshira olmadi", "Failed", "#dc2626"
+
+def evaluate_exam_score(correct, total):
+    """Evaluate final exam on the 1000-point scale (400+ pass/norm, 900-1000 excellent, <400 fail)."""
+    total = int(total or 10)
+    correct = max(0, min(int(correct or 0), total))
+    exam_score = round((correct / total) * EXAM_MAX_POINTS) if total > 0 else 0
+    grade_10 = round((correct / total) * 10) if total > 0 else 0
+    passed = (exam_score >= EXAM_PASS_POINTS)
+    if exam_score >= 900:
+        return exam_score, grade_10, passed, "Отлично (Максимум 1000!)", "A'lo (Maksimum 1000!)", "Excellent (Top 1000!)", "#059669"
+    if exam_score >= 750:
+        return exam_score, grade_10, passed, "Очень хорошо", "Juda yaxshi", "Very Good", "#2563eb"
+    if exam_score >= 500:
+        return exam_score, grade_10, passed, "Хорошо", "Yaxshi", "Good", "#7c3aed"
+    if exam_score >= 400:
+        return exam_score, grade_10, passed, "Сдал (Норма)", "O'tdi (Normal)", "Passed (Norm)", "#d97706"
+    return exam_score, grade_10, passed, "Не сдал", "Topshira olmadi", "Failed", "#dc2626"
+
 from collections import defaultdict
 import threading
 
@@ -432,6 +510,143 @@ def init_web_db():
             date TEXT NOT NULL
         )
     """)
+
+    # Create Homework & Final Exam results tables
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS homework_sets (
+            id TEXT PRIMARY KEY,
+            course_id TEXT NOT NULL,
+            hw_order INTEGER NOT NULL,
+            title_ru TEXT NOT NULL,
+            title_uz TEXT NOT NULL,
+            title_en TEXT NOT NULL,
+            description_ru TEXT DEFAULT '',
+            description_uz TEXT DEFAULT '',
+            description_en TEXT DEFAULT '',
+            bilet_num INTEGER DEFAULT NULL
+        )
+    """)
+
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS homework_questions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            set_id TEXT NOT NULL,
+            course_id TEXT NOT NULL,
+            q_num INTEGER NOT NULL,
+            question_uz TEXT NOT NULL,
+            question_ru TEXT NOT NULL,
+            question_en TEXT DEFAULT '',
+            opt_a_uz TEXT NOT NULL,
+            opt_b_uz TEXT NOT NULL,
+            opt_c_uz TEXT NOT NULL,
+            opt_d_uz TEXT NOT NULL,
+            opt_a_ru TEXT NOT NULL,
+            opt_b_ru TEXT NOT NULL,
+            opt_c_ru TEXT NOT NULL,
+            opt_d_ru TEXT NOT NULL,
+            opt_a_en TEXT DEFAULT '',
+            opt_b_en TEXT DEFAULT '',
+            opt_c_en TEXT DEFAULT '',
+            opt_d_en TEXT DEFAULT '',
+            correct INTEGER NOT NULL,
+            explanation_uz TEXT DEFAULT '',
+            explanation_ru TEXT DEFAULT '',
+            explanation_en TEXT DEFAULT ''
+        )
+    """)
+
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS user_homework_results (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            course_id TEXT NOT NULL,
+            set_id TEXT NOT NULL,
+            score_raw INTEGER NOT NULL,
+            total_questions INTEGER NOT NULL,
+            grade INTEGER NOT NULL,
+            passed INTEGER NOT NULL,
+            best_grade INTEGER NOT NULL,
+            xp_awarded INTEGER NOT NULL DEFAULT 0,
+            attempts INTEGER DEFAULT 1,
+            updated_at TEXT NOT NULL,
+            UNIQUE(user_id, set_id)
+        )
+    """)
+
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS user_exam_results (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            course_id TEXT NOT NULL,
+            exam_score INTEGER NOT NULL,
+            raw_correct INTEGER NOT NULL,
+            total_questions INTEGER NOT NULL,
+            grade_10 INTEGER NOT NULL,
+            passed INTEGER NOT NULL,
+            cert_code TEXT DEFAULT '',
+            created_at TEXT NOT NULL
+        )
+    """)
+
+    # One-time migration: seed homework sets/questions for lang, english, prog, pdd
+    # and expand final exams for lang, english, prog to 10 questions (1000-point scale)
+    if not c.execute("SELECT value FROM settings WHERE key = 'migration_homework_system_v1'").fetchone():
+        try:
+            c.executemany("""
+                INSERT OR REPLACE INTO homework_sets
+                    (id, course_id, hw_order, title_ru, title_uz, title_en,
+                     description_ru, description_uz, description_en, bilet_num)
+                VALUES (?,?,?,?,?,?,?,?,?,?)
+            """, HOMEWORK_SETS)
+
+            c.execute("DELETE FROM homework_questions")
+            c.executemany("""
+                INSERT INTO homework_questions
+                    (set_id, course_id, q_num,
+                     question_uz, question_ru, question_en,
+                     opt_a_uz, opt_b_uz, opt_c_uz, opt_d_uz,
+                     opt_a_ru, opt_b_ru, opt_c_ru, opt_d_ru,
+                     opt_a_en, opt_b_en, opt_c_en, opt_d_en,
+                     correct, explanation_uz, explanation_ru, explanation_en)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """, HOMEWORK_QUESTIONS)
+
+            # Ensure course_final_questions table exists before adding extra questions
+            c.execute("""
+                CREATE TABLE IF NOT EXISTS course_final_questions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    course_id TEXT NOT NULL,
+                    q_num INTEGER,
+                    question_uz TEXT NOT NULL,
+                    question_ru TEXT NOT NULL,
+                    opt_a_uz TEXT NOT NULL,
+                    opt_b_uz TEXT NOT NULL,
+                    opt_c_uz TEXT NOT NULL,
+                    opt_d_uz TEXT NOT NULL,
+                    opt_a_ru TEXT NOT NULL,
+                    opt_b_ru TEXT NOT NULL,
+                    opt_c_ru TEXT NOT NULL,
+                    opt_d_ru TEXT NOT NULL,
+                    correct INTEGER NOT NULL
+                )
+            """)
+            for q in EXTRA_FINAL_EXAM_QUESTIONS:
+                exists_q = c.execute(
+                    "SELECT id FROM course_final_questions WHERE course_id=? AND q_num=?",
+                    (q[0], q[1])
+                ).fetchone()
+                if not exists_q:
+                    c.execute("""
+                        INSERT INTO course_final_questions
+                            (course_id, q_num, question_uz, question_ru,
+                             opt_a_uz, opt_b_uz, opt_c_uz, opt_d_uz,
+                             opt_a_ru, opt_b_ru, opt_c_ru, opt_d_ru, correct)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    """, q)
+
+            c.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('migration_homework_system_v1', '1')")
+        except Exception as e:
+            print(f"[MIGRATION] homework_system_v1 failed: {e}")
 
     c.execute("SELECT count(*) FROM russian_test_questions")
     if c.fetchone()[0] == 0:
@@ -1540,7 +1755,9 @@ def build_school_stats(conn, s, school_number, total_platform_lessons):
         SELECT u.*, 
                COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.user_id = u.id), 0) as paid_amount,
                COALESCE((SELECT COUNT(*) FROM user_lesson_progress lp WHERE lp.user_id = u.id), 0) as lessons_completed,
-               COALESCE((SELECT COUNT(DISTINCT lp.course_id) FROM user_lesson_progress lp WHERE lp.user_id = u.id), 0) as courses_started
+               COALESCE((SELECT COUNT(DISTINCT lp.course_id) FROM user_lesson_progress lp WHERE lp.user_id = u.id), 0) as courses_started,
+               COALESCE((SELECT COUNT(*) FROM user_homework_results hr WHERE hr.user_id = u.id AND hr.passed = 1), 0) as hw_passed,
+               COALESCE((SELECT MAX(er.exam_score) FROM user_exam_results er WHERE er.user_id = u.id), 0) as best_exam_score
         FROM users u
         WHERE u.school_id = ?
         ORDER BY u.rowid DESC
@@ -1551,6 +1768,7 @@ def build_school_stats(conn, s, school_number, total_platform_lessons):
         sd = dict(st)
         lc = sd.get('lessons_completed') or 0
         sd['progress_percent'] = min(100, round((lc / total_platform_lessons) * 100)) if total_platform_lessons > 0 else 0
+        sd['level_info'] = compute_level_info(sd.get('rating_points') or 0)
         students_dicts.append(sd)
 
     arrived_count = len(students_dicts)
@@ -1766,6 +1984,8 @@ def grant_access():
         phone = u['phone'] if u and u['phone'] else '-'
         if action == 'russian_test':
             amount = 20000
+        elif action == 'bundle_all':
+            amount = 230000
         else:
             amount = 60000
             
@@ -2054,58 +2274,98 @@ def admin_assign_student_school():
     return redirect(f'/admin#school-card-{school_id}')
 
 # =========================================================================
-# STUDENT RATING & LEADERBOARD API
+# STUDENT RATING, LEVELS & LEADERBOARD API (0-1000 scale, 400+ exam pass)
 # =========================================================================
 @app.route('/api/leaderboard', methods=['GET'])
 def api_leaderboard():
     conn = get_db_connection()
     rows = conn.execute("""
-        SELECT u.id, u.name, u.school_name, u.rating_points, u.tests_passed
-        FROM users u 
+        SELECT u.id, u.name, u.school_name, u.rating_points, u.tests_passed, u.selected_tariff, u.sub,
+               COALESCE((SELECT COUNT(*) FROM user_homework_results hr WHERE hr.user_id = u.id AND hr.passed = 1), 0) AS hw_passed,
+               COALESCE((SELECT ROUND(AVG(hr.best_grade), 1) FROM user_homework_results hr WHERE hr.user_id = u.id), 0) AS avg_hw_grade,
+               COALESCE((SELECT MAX(er.exam_score) FROM user_exam_results er WHERE er.user_id = u.id), 0) AS best_exam_score
+        FROM users u
         WHERE u.name IS NOT NULL AND u.name != ''
-        ORDER BY u.rating_points DESC, u.tests_passed DESC 
+        ORDER BY u.rating_points DESC, best_exam_score DESC, u.tests_passed DESC
         LIMIT 50
     """).fetchall()
     conn.close()
-    
+
     students = []
     for idx, r in enumerate(rows):
         pts = r["rating_points"] or 0
+        lvl = compute_level_info(pts)
+        best_exam = r["best_exam_score"] or 0
         students.append({
             "rank": idx + 1,
             "id": r["id"],
             "name": r["name"],
             "school_name": r["school_name"] or "Yuksak Academy",
             "rating_points": pts,
+            "max_points": EXAM_MAX_POINTS,
             "tests_passed": r["tests_passed"] or 0,
-            "ready_for_final": (pts >= 300)
+            "hw_passed": r["hw_passed"] or 0,
+            "avg_hw_grade": r["avg_hw_grade"] or 0,
+            "best_exam_score": best_exam,
+            "exam_passed": (best_exam >= EXAM_PASS_POINTS),
+            "direction": r["selected_tariff"] or r["sub"] or "",
+            "level": lvl["level"],
+            "level_info": lvl,
+            "ready_for_final": (pts >= EXAM_PASS_POINTS),
+            "required_points": EXAM_PASS_POINTS
         })
-    return jsonify({"success": True, "students": students})
+    return jsonify({
+        "success": True,
+        "required_points": EXAM_PASS_POINTS,
+        "max_points": EXAM_MAX_POINTS,
+        "students": students
+    })
 
 @app.route('/api/user_rating/<user_id>', methods=['GET'])
 def api_user_rating(user_id):
     conn = get_db_connection()
-    user = conn.execute("SELECT id, name, school_name, rating_points, tests_passed FROM users WHERE id=?", (user_id,)).fetchone()
+    user = conn.execute(
+        "SELECT id, name, school_name, rating_points, tests_passed, selected_tariff, sub FROM users WHERE id=?",
+        (user_id,)
+    ).fetchone()
     if not user:
         conn.close()
         return jsonify({"success": False, "error": "User not found"}), 404
-        
+
     pts = user['rating_points'] or 0
-    # Calculate user rank overall
+    lvl = compute_level_info(pts)
     rank_row = conn.execute("SELECT count(*) + 1 FROM users WHERE rating_points > ?", (pts,)).fetchone()
     rank = rank_row[0] if rank_row else 1
     total_students = conn.execute("SELECT count(*) FROM users WHERE name IS NOT NULL AND name != ''").fetchone()[0] or 1
-    
+    hw_stats = conn.execute(
+        "SELECT COUNT(*) AS attempts_cnt, SUM(CASE WHEN passed=1 THEN 1 ELSE 0 END) AS passed_cnt, ROUND(AVG(best_grade), 1) AS avg_grade FROM user_homework_results WHERE user_id=?",
+        (str(user_id),)
+    ).fetchone()
+    best_exam_row = conn.execute(
+        "SELECT MAX(exam_score) AS best_score FROM user_exam_results WHERE user_id=?",
+        (str(user_id),)
+    ).fetchone()
     conn.close()
+
+    best_exam = (best_exam_row['best_score'] or 0) if best_exam_row else 0
     return jsonify({
         "success": True,
         "rating_points": pts,
+        "max_points": EXAM_MAX_POINTS,
         "tests_passed": user['tests_passed'] or 0,
+        "hw_completed": (hw_stats['passed_cnt'] or 0) if hw_stats else 0,
+        "hw_attempted": (hw_stats['attempts_cnt'] or 0) if hw_stats else 0,
+        "avg_hw_grade": (hw_stats['avg_grade'] or 0) if hw_stats else 0,
+        "best_exam_score": best_exam,
+        "exam_passed": (best_exam >= EXAM_PASS_POINTS),
+        "direction": user['selected_tariff'] or user['sub'] or '',
+        "level": lvl["level"],
+        "level_info": lvl,
         "rank": rank,
         "total_students": total_students,
         "school_name": user['school_name'] or "Yuksak Academy",
-        "ready_for_final": (pts >= 300),
-        "required_points": 300
+        "ready_for_final": (pts >= EXAM_PASS_POINTS),
+        "required_points": EXAM_PASS_POINTS
     })
 
 @app.route('/api/reward_points', methods=['POST'])
@@ -2114,24 +2374,371 @@ def api_reward_points():
     user_id = str(data.get('user_id', ''))
     points = int(data.get('points', 0))
     test_passed = bool(data.get('test_passed', False))
-    
+
     if not user_id or points <= 0 or points > 500:
         return jsonify({"success": False}), 400
-        
+
     conn = get_db_connection()
     add_passed = 1 if test_passed else 0
-    conn.execute("UPDATE users SET rating_points = rating_points + ?, tests_passed = tests_passed + ? WHERE id=?", 
+    conn.execute("UPDATE users SET rating_points = rating_points + ?, tests_passed = tests_passed + ? WHERE id=?",
                  (points, add_passed, user_id))
     conn.commit()
     user = conn.execute("SELECT rating_points, tests_passed FROM users WHERE id=?", (user_id,)).fetchone()
     conn.close()
-    
+
     pts = user['rating_points'] if user else 0
+    lvl = compute_level_info(pts)
     return jsonify({
-        "success": True, 
+        "success": True,
         "new_points": pts,
         "tests_passed": user['tests_passed'] if user else 0,
-        "ready_for_final": (pts >= 300)
+        "level": lvl["level"],
+        "level_info": lvl,
+        "ready_for_final": (pts >= EXAM_PASS_POINTS),
+        "required_points": EXAM_PASS_POINTS
+    })
+
+# =========================================================================
+# HOMEWORK SYSTEM API (10-point grading for lang, english, prog, pdd)
+# =========================================================================
+def _load_homework_set_questions(conn, set_row, lang='ru'):
+    """Return questions for a homework set (from DB or pdd_questions for PDD)."""
+    if set_row['course_id'] == 'pdd' and set_row['bilet_num']:
+        rows = conn.execute(
+            "SELECT * FROM pdd_questions WHERE bilet=? ORDER BY q_num ASC LIMIT 10",
+            (int(set_row['bilet_num']),)
+        ).fetchall()
+        questions = []
+        for idx, r in enumerate(rows, 1):
+            use_ru = (lang == 'ru' and bool(r['question_ru']))
+            q_text = r['question_ru'] if use_ru else r['question_uz']
+            opts_uz = [o for o in [r['opt_a_uz'], r['opt_b_uz'], r['opt_c_uz'], r['opt_d_uz']] if o]
+            opts_ru = [o for o in [r['opt_a_ru'], r['opt_b_ru'], r['opt_c_ru'], r['opt_d_ru']] if o]
+            opts = opts_ru if (use_ru and opts_ru) else opts_uz
+            questions.append({
+                "id": r['id'],
+                "q_num": r['q_num'] or idx,
+                "question": q_text,
+                "options": opts,
+                "correct": int(r['correct']),
+                "explanation": (
+                    f"Правильный ответ: {chr(65 + int(r['correct']))}." if use_ru
+                    else f"To'g'ri javob: {chr(65 + int(r['correct']))}."
+                ),
+            })
+        return questions
+
+    rows = conn.execute(
+        "SELECT * FROM homework_questions WHERE set_id=? ORDER BY q_num ASC",
+        (set_row['id'],)
+    ).fetchall()
+    questions = []
+    for r in rows:
+        cid = r['course_id']
+        # Strictly keep Russian homework in Russian and English homework in English!
+        if cid == 'lang':
+            q_text = r['question_ru']
+            opts = [r['opt_a_ru'], r['opt_b_ru'], r['opt_c_ru'], r['opt_d_ru']]
+            exp = r['explanation_ru'] or ''
+        elif cid == 'english':
+            q_text = r['question_en'] or r['question_uz']
+            opts = [r['opt_a_en'] or r['opt_a_uz'], r['opt_b_en'] or r['opt_b_uz'],
+                    r['opt_c_en'] or r['opt_c_uz'], r['opt_d_en'] or r['opt_d_uz']]
+            exp = r['explanation_en'] or r['explanation_uz'] or ''
+        else:
+            if lang == 'ru':
+                q_text = r['question_ru']
+                opts = [r['opt_a_ru'], r['opt_b_ru'], r['opt_c_ru'], r['opt_d_ru']]
+                exp = r['explanation_ru'] or ''
+            elif lang == 'en':
+                q_text = r['question_en'] or r['question_ru']
+                opts = [r['opt_a_en'] or r['opt_a_ru'], r['opt_b_en'] or r['opt_b_ru'],
+                        r['opt_c_en'] or r['opt_c_ru'], r['opt_d_en'] or r['opt_d_ru']]
+                exp = r['explanation_en'] or r['explanation_ru'] or ''
+            else:
+                q_text = r['question_uz']
+                opts = [r['opt_a_uz'], r['opt_b_uz'], r['opt_c_uz'], r['opt_d_uz']]
+                exp = r['explanation_uz'] or ''
+        questions.append({
+            "id": r['id'],
+            "q_num": r['q_num'],
+            "question": q_text,
+            "options": [o for o in opts if o != ''],
+            "correct": int(r['correct']),
+            "explanation": exp,
+        })
+    return questions
+
+@app.route('/api/homework/courses', methods=['GET'])
+def api_homework_courses():
+    user_id = request.args.get('user_id', '').strip()
+    lang = request.args.get('lang', 'ru').strip().lower()
+
+    conn = get_db_connection()
+    sets_rows = conn.execute("SELECT * FROM homework_sets ORDER BY course_id ASC, hw_order ASC").fetchall()
+
+    results_map = {}
+    user_row = None
+    best_exam_map = {}
+    if user_id:
+        for r in conn.execute("SELECT * FROM user_homework_results WHERE user_id=?", (user_id,)).fetchall():
+            results_map[r['set_id']] = dict(r)
+        user_row = conn.execute(
+            "SELECT id, rating_points, tests_passed, sub, selected_tariff FROM users WHERE id=?",
+            (user_id,)
+        ).fetchone()
+        for r in conn.execute(
+            "SELECT course_id, MAX(exam_score) AS best_score FROM user_exam_results WHERE user_id=? GROUP BY course_id",
+            (user_id,)
+        ).fetchall():
+            best_exam_map[r['course_id']] = r['best_score'] or 0
+    conn.close()
+
+    course_meta = [
+        {
+            "id": "lang", "icon": "🇷🇺", "color": "#2563eb",
+            "title_ru": "Русский язык (ДЗ на русском)",
+            "title_uz": "Rus tili (Uyga vazifa rus tilida)",
+            "title_en": "Russian Language (Homework in Russian)",
+        },
+        {
+            "id": "english", "icon": "🇬🇧", "color": "#dc2626",
+            "title_ru": "Английский язык (ДЗ на английском)",
+            "title_uz": "Ingliz tili (Uyga vazifa ingliz tilida)",
+            "title_en": "English Language (Homework in English)",
+        },
+        {
+            "id": "prog", "icon": "🤖", "color": "#7c3aed",
+            "title_ru": "Создание Telegram-ботов",
+            "title_uz": "Telegram botlar yaratish",
+            "title_en": "Telegram Bot Creation",
+        },
+        {
+            "id": "pdd", "icon": "🚗", "color": "#0d9488",
+            "title_ru": "ПДД Тесты (Билеты 1–5)",
+            "title_uz": "PDD Testlar (1–5 biletlar)",
+            "title_en": "Driving Rules PDD (Tickets 1–5)",
+        },
+    ]
+
+    by_course = {m["id"]: [] for m in course_meta}
+    for s in sets_rows:
+        cid = s['course_id']
+        if cid not in by_course:
+            continue
+        res = results_map.get(s['id'])
+        if res:
+            g, passed, lbl_ru, lbl_uz, lbl_en, badge_color = evaluate_homework_grade(res['best_grade'], 10)
+            result_info = {
+                "attempted": True,
+                "last_grade": res['grade'],
+                "best_grade": res['best_grade'],
+                "passed": bool(res['passed']),
+                "xp_awarded": res['xp_awarded'],
+                "attempts": res['attempts'],
+                "label_ru": lbl_ru,
+                "label_uz": lbl_uz,
+                "label_en": lbl_en,
+                "badge_color": badge_color,
+            }
+        else:
+            result_info = {
+                "attempted": False,
+                "last_grade": None,
+                "best_grade": None,
+                "passed": False,
+                "xp_awarded": 0,
+                "attempts": 0,
+                "label_ru": "Не решено",
+                "label_uz": "Yechilmagan",
+                "label_en": "Not started",
+                "badge_color": "#64748b",
+            }
+        title = s['title_ru'] if lang == 'ru' else (s['title_en'] if lang == 'en' else s['title_uz'])
+        desc = s['description_ru'] if lang == 'ru' else (s['description_en'] if lang == 'en' else s['description_uz'])
+        by_course[cid].append({
+            "id": s['id'],
+            "course_id": cid,
+            "hw_order": s['hw_order'],
+            "title": title,
+            "title_ru": s['title_ru'],
+            "title_uz": s['title_uz'],
+            "title_en": s['title_en'],
+            "description": desc,
+            "bilet_num": s['bilet_num'],
+            "total_questions": 10,
+            "result": result_info,
+        })
+
+    user_sub = (user_row['sub'] if user_row else '') or ''
+    user_tariff = (user_row['selected_tariff'] if user_row else '') or ''
+    enrolled_all = user_sub in ('bundle_all', 'standard')
+
+    courses_out = []
+    for m in course_meta:
+        cid = m["id"]
+        hw_list = by_course[cid]
+        completed_cnt = sum(1 for h in hw_list if h["result"]["passed"])
+        grades = [h["result"]["best_grade"] for h in hw_list if h["result"]["attempted"] and h["result"]["best_grade"] is not None]
+        avg_grade = round(sum(grades) / len(grades), 1) if grades else 0
+        total_xp = sum(h["result"]["xp_awarded"] for h in hw_list)
+        courses_out.append({
+            **m,
+            "title": m[f"title_{lang}"] if f"title_{lang}" in m else m["title_ru"],
+            "enrolled": (enrolled_all or user_sub == cid or user_tariff == cid),
+            "completed_count": completed_cnt,
+            "total_sets": len(hw_list),
+            "avg_grade": avg_grade,
+            "xp_earned": total_xp,
+            "best_exam_score": best_exam_map.get(cid, 0),
+            "homework_sets": hw_list,
+        })
+
+    pts = (user_row['rating_points'] or 0) if user_row else 0
+    return jsonify({
+        "success": True,
+        "required_points": EXAM_PASS_POINTS,
+        "max_points": EXAM_MAX_POINTS,
+        "user_rating": pts,
+        "level_info": compute_level_info(pts),
+        "ready_for_final": (pts >= EXAM_PASS_POINTS),
+        "user_sub": user_sub,
+        "user_tariff": user_tariff,
+        "courses": courses_out,
+    })
+
+@app.route('/api/homework/<set_id>', methods=['GET'])
+def api_get_homework_set(set_id):
+    lang = request.args.get('lang', 'ru').strip().lower()
+    conn = get_db_connection()
+    set_row = conn.execute("SELECT * FROM homework_sets WHERE id=?", (set_id,)).fetchone()
+    if not set_row:
+        conn.close()
+        return jsonify({"success": False, "error": "Homework set not found"}), 404
+
+    questions = _load_homework_set_questions(conn, set_row, lang)
+    conn.close()
+
+    # Do not leak correct indices before submission; server grades authoritatively on submit.
+    public_questions = [
+        {"id": q["id"], "q_num": q["q_num"], "question": q["question"], "options": q["options"]}
+        for q in questions
+    ]
+    title = set_row['title_ru'] if lang == 'ru' else (set_row['title_en'] if lang == 'en' else set_row['title_uz'])
+    return jsonify({
+        "success": True,
+        "set": {
+            "id": set_row['id'],
+            "course_id": set_row['course_id'],
+            "hw_order": set_row['hw_order'],
+            "title": title,
+            "total_questions": len(public_questions),
+        },
+        "questions": public_questions,
+    })
+
+@app.route('/api/homework/submit', methods=['POST'])
+def api_submit_homework():
+    data = request.get_json(silent=True) or {}
+    user_id = str(data.get('user_id', '')).strip()
+    set_id = str(data.get('set_id', '')).strip()
+    lang = str(data.get('lang', 'ru')).strip().lower()
+    answers = data.get('answers') or {}
+
+    if not user_id or not set_id:
+        return jsonify({"success": False, "error": "Missing user_id or set_id"}), 400
+
+    conn = get_db_connection()
+    set_row = conn.execute("SELECT * FROM homework_sets WHERE id=?", (set_id,)).fetchone()
+    if not set_row:
+        conn.close()
+        return jsonify({"success": False, "error": "Homework set not found"}), 404
+
+    questions = _load_homework_set_questions(conn, set_row, lang)
+    total = len(questions)
+    correct_count = 0
+    breakdown = []
+    for q in questions:
+        chosen_raw = answers.get(str(q["id"]))
+        try:
+            chosen = int(chosen_raw) if chosen_raw is not None else -1
+        except (TypeError, ValueError):
+            chosen = -1
+        is_ok = (chosen == q["correct"])
+        if is_ok:
+            correct_count += 1
+        breakdown.append({
+            "id": q["id"],
+            "q_num": q["q_num"],
+            "chosen": chosen,
+            "correct": q["correct"],
+            "is_correct": is_ok,
+            "explanation": q["explanation"],
+        })
+
+    grade, passed, lbl_ru, lbl_uz, lbl_en, badge_color = evaluate_homework_grade(correct_count, total)
+    target_xp = (grade * 10) if passed else 0
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S')
+
+    existing = conn.execute(
+        "SELECT * FROM user_homework_results WHERE user_id=? AND set_id=?",
+        (user_id, set_id)
+    ).fetchone()
+
+    prev_best = existing['best_grade'] if existing else 0
+    prev_xp = existing['xp_awarded'] if existing else 0
+    prev_passed = existing['passed'] if existing else 0
+    new_best = max(prev_best, grade)
+    new_passed = 1 if (prev_passed or passed) else 0
+    xp_delta = max(0, target_xp - prev_xp)
+    new_xp_total = max(prev_xp, target_xp)
+    attempts = (existing['attempts'] + 1) if existing else 1
+    first_pass_bonus = 1 if (passed and not prev_passed) else 0
+
+    if existing:
+        conn.execute("""
+            UPDATE user_homework_results
+            SET score_raw=?, total_questions=?, grade=?, passed=?, best_grade=?, xp_awarded=?, attempts=?, updated_at=?
+            WHERE user_id=? AND set_id=?
+        """, (correct_count, total, grade, new_passed, new_best, new_xp_total, attempts, now_str, user_id, set_id))
+    else:
+        conn.execute("""
+            INSERT INTO user_homework_results
+                (user_id, course_id, set_id, score_raw, total_questions, grade, passed, best_grade, xp_awarded, attempts, updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?)
+        """, (user_id, set_row['course_id'], set_id, correct_count, total, grade, 1 if passed else 0, grade, new_xp_total, 1, now_str))
+
+    conn.execute(
+        "UPDATE users SET rating_points = rating_points + ?, tests_passed = tests_passed + ?, last_activity=? WHERE id=?",
+        (xp_delta, first_pass_bonus, now_str, user_id)
+    )
+    conn.commit()
+    u = conn.execute("SELECT rating_points, tests_passed FROM users WHERE id=?", (user_id,)).fetchone()
+    conn.close()
+
+    pts = (u['rating_points'] or 0) if u else 0
+    lvl = compute_level_info(pts)
+    return jsonify({
+        "success": True,
+        "set_id": set_id,
+        "course_id": set_row['course_id'],
+        "score_raw": correct_count,
+        "total": total,
+        "grade": grade,
+        "best_grade": new_best,
+        "passed": passed,
+        "label_ru": lbl_ru,
+        "label_uz": lbl_uz,
+        "label_en": lbl_en,
+        "badge_color": badge_color,
+        "xp_earned": xp_delta,
+        "new_rating_points": pts,
+        "tests_passed": (u['tests_passed'] or 0) if u else 0,
+        "level": lvl["level"],
+        "level_info": lvl,
+        "ready_for_final": (pts >= EXAM_PASS_POINTS),
+        "required_points": EXAM_PASS_POINTS,
+        "breakdown": breakdown,
     })
 
 # =========================================================================
@@ -2227,15 +2834,16 @@ def api_final_exam(course_id):
     if user_id:
         u = conn.execute("SELECT rating_points FROM users WHERE id=?", (user_id,)).fetchone()
         pts = u['rating_points'] if u else 0
-        if pts < 300:
+        if pts < EXAM_PASS_POINTS:
             conn.close()
             return jsonify({
                 "success": False,
                 "eligible": False,
-                "required_points": 300,
+                "required_points": EXAM_PASS_POINTS,
+                "max_points": EXAM_MAX_POINTS,
                 "current_points": pts,
-                "message_uz": f"Yakuniy attestatsiyaga kirish uchun kamida 300 ball reyting kerak. Sizning balingiz: {pts}. Testlarni yechib reytingingizni oshiring!",
-                "message_ru": f"Для допуска к финальному экзамену требуется минимум 300 баллов рейтинга. У вас: {pts}. Решайте тесты для повышения рейтинга!"
+                "message_uz": f"Yakuniy imtihonga kirish uchun kamida {EXAM_PASS_POINTS} ball reyting kerak. Sizning balingiz: {pts}. Uyga vazifalar va testlarni yechib darajangizni oshiring!",
+                "message_ru": f"Для допуска к финальному экзамену требуется минимум {EXAM_PASS_POINTS} баллов рейтинга. У вас: {pts}. Решайте домашние задания и тесты для повышения уровня!"
             })
             
     if course_id == 'pdd':
@@ -2297,35 +2905,95 @@ def api_final_exam(course_id):
 @app.route('/api/submit_final_exam', methods=['POST'])
 def api_submit_final_exam():
     data = request.get_json(silent=True) or {}
-    user_id = str(data.get('user_id', ''))
-    course_id = data.get('course_id', 'pdd')
-    score = int(data.get('score', 0))
-    total = int(data.get('total', 20))
-    
-    percentage = int((score / total) * 100) if total > 0 else 0
-    # Driving PDD requires >= 18/20 (90%), others >= 80%
-    if course_id == 'pdd':
-        is_passed = (score >= 18)
+    user_id = str(data.get('user_id', '')).strip()
+    course_id = str(data.get('course_id', 'pdd')).strip()
+    answers = data.get('answers')
+
+    conn = get_db_connection()
+    # Authoritative server-side scoring if answers map is provided
+    if isinstance(answers, dict) and len(answers) > 0:
+        q_ids = []
+        for k in answers.keys():
+            try:
+                q_ids.append(int(k))
+            except (TypeError, ValueError):
+                pass
+        if course_id == 'pdd' and q_ids:
+            placeholders = ','.join(['?'] * len(q_ids))
+            rows = conn.execute(f"SELECT id, correct FROM pdd_questions WHERE id IN ({placeholders})", q_ids).fetchall()
+        elif q_ids:
+            placeholders = ','.join(['?'] * len(q_ids))
+            rows = conn.execute(f"SELECT id, correct FROM course_final_questions WHERE course_id=? AND id IN ({placeholders})", [course_id] + q_ids).fetchall()
+        else:
+            rows = []
+        total = max(int(data.get('total', len(rows)) or len(rows)), len(rows))
+        score = 0
+        for r in rows:
+            try:
+                if int(answers.get(str(r['id']), -1)) == int(r['correct']):
+                    score += 1
+            except (TypeError, ValueError):
+                pass
     else:
-        is_passed = (percentage >= 80)
-        
-    status = "TAYYOR (MALAKASI TASDIQLANDI) / ГОТОВ (КВАЛИФИЦИРОВАН)" if is_passed else "TAYYOR EMAS (QAYTA TOPSHIRING) / НЕ ГОТОВ"
+        score = int(data.get('score', 0))
+        total = int(data.get('total', 10))
+
+    percentage = int((score / total) * 100) if total > 0 else 0
+    exam_score, grade_10, is_passed, lbl_ru, lbl_uz, lbl_en, badge_color = evaluate_exam_score(score, total)
+    status = f"{lbl_uz} / {lbl_ru}"
     cert_code = f"YUKSAK-{course_id.upper()}-{uuid.uuid4().hex[:8].upper()}" if is_passed else None
-    
-    if is_passed and user_id:
-        conn = get_db_connection()
-        conn.execute("UPDATE users SET rating_points = rating_points + 100, tests_passed = tests_passed + 1 WHERE id=?", (user_id,))
+
+    xp_delta = 0
+    new_pts = 0
+    if user_id:
+        prev_best_row = conn.execute(
+            "SELECT MAX(exam_score) AS best_score FROM user_exam_results WHERE user_id=? AND course_id=?",
+            (user_id, course_id)
+        ).fetchone()
+        prev_best = (prev_best_row['best_score'] or 0) if prev_best_row else 0
+        now_str = time.strftime('%Y-%m-%d %H:%M:%S')
+        conn.execute("""
+            INSERT INTO user_exam_results
+                (user_id, course_id, exam_score, raw_correct, total_questions, grade_10, passed, cert_code, created_at)
+            VALUES (?,?,?,?,?,?,?,?,?)
+        """, (user_id, course_id, exam_score, score, total, grade_10, 1 if is_passed else 0, cert_code or '', now_str))
+
+        if is_passed:
+            # Bonus XP scaled so 400 HW XP + 1000/1000 exam (600 bonus) = 1000 XP max level!
+            new_bonus = round(exam_score * 0.6)
+            prev_bonus = round(prev_best * 0.6) if prev_best >= EXAM_PASS_POINTS else 0
+            xp_delta = max(0, new_bonus - prev_bonus)
+            first_pass = 1 if prev_best < EXAM_PASS_POINTS else 0
+            conn.execute(
+                "UPDATE users SET rating_points = rating_points + ?, tests_passed = tests_passed + ?, last_activity=? WHERE id=?",
+                (xp_delta, first_pass, now_str, user_id)
+            )
         conn.commit()
-        conn.close()
-        
+        u = conn.execute("SELECT rating_points FROM users WHERE id=?", (user_id,)).fetchone()
+        new_pts = (u['rating_points'] or 0) if u else 0
+    conn.close()
+
+    lvl = compute_level_info(new_pts)
     return jsonify({
         "success": True,
         "passed": is_passed,
         "score": score,
         "total": total,
+        "exam_score": exam_score,
+        "max_points": EXAM_MAX_POINTS,
+        "pass_points": EXAM_PASS_POINTS,
+        "grade_10": grade_10,
         "percentage": percentage,
+        "label_ru": lbl_ru,
+        "label_uz": lbl_uz,
+        "label_en": lbl_en,
+        "badge_color": badge_color,
         "status": status,
-        "certificate_code": cert_code
+        "certificate_code": cert_code,
+        "xp_earned": xp_delta,
+        "new_rating_points": new_pts,
+        "level": lvl["level"],
+        "level_info": lvl,
     })
 
 

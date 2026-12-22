@@ -1249,7 +1249,7 @@
                                     <td style="min-width: 170px;">
                                         <div style="display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 700; color: #0f172a; margin-bottom: 3px;">
                                             <span>{{ st.progress_percent or 0 }}%</span>
-                                            <span>📹 {{ st.lessons_completed or 0 }}/{{ total_platform_lessons }} ур. · ⭐ {{ st.rating_points or 0 }} XP</span>
+                                            <span>📹 {{ st.lessons_completed or 0 }}/{{ total_platform_lessons }} ур. · ⭐ {{ st.rating_points or 0 }}/1000 XP · {{ st.level_info.label_ru if st.level_info else 'Ур. 1' }}</span>
                                         </div>
                                         <div style="height: 6px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
                                             <div style="width: {{ st.progress_percent or 0 }}%; height: 100%; background: linear-gradient(90deg, #2563eb, #10b981);"></div>
@@ -1560,7 +1560,8 @@
                                     <form action="/grant_access" method="POST" style="display: flex; gap: 0.5rem; align-items: center; margin: 0;">
                                         <input type="hidden" name="user_id" value="{{ u.id }}">
                                         <select name="action" class="cyber-select">
-                                            <option value="standard">🎓 Обучение (60k UZS + Ноутбук)</option>
+                                            <option value="standard">🎓 Один курс (60k UZS)</option>
+                                            <option value="bundle_all">🎁 Все 4 курса на 1 мес (230k UZS)</option>
                                             <option value="russian_test">📝 Тест русского (20k UZS)</option>
                                         </select>
                                         <button type="submit" class="btn-cyber-action" style="padding: 0.4rem 0.6rem;">Выдать</button>

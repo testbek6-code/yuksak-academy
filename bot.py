@@ -261,7 +261,7 @@ TEXTS = {
         'agree_btn': "✅ Согласен(а) и принимаю условия",
         'courses_btn': "📚 Мои Курсы", 'subs_btn': "💎 Тарифы", 'ai_btn': "🤖 ИИ Помощник", 'support_btn': "📞 Тех. поддержка", 'founder_btn': "👨‍💼 Основатель", 'back_btn': "⬅️ Назад",
         'access_granted': "Отлично! Вам доступны разделы платформы.",
-        'subs_info': "💎 *ТАРИФ НА ОБУЧЕНИЕ:*\n\n🎓 **Полный доступ — 50,000 сум / месяц**\n(Доступ ко всем 4 курсам: Создание Telegram ботов, Дизайн & ИИ, Русский язык, Английский язык)\n\n🤖 **ИИ Помощник (AI Mentor) — БЕСПЛАТНО 24/7** (Без ограничений и лимитов)",
+        'subs_info': "🎁 *ЦЕНЫ / ТАРИФЫ YUKSAK ACADEMY:*\n\nВы можете купить все 4 курса на 1 месяц со скидкой за **230 000 сум** (Русский, Английский, Telegram-боты, ПДД) или оплачивать каждый курс отдельно по **60 000 сум**.\n\n🤖 **ИИ Помощник (AI Mentor) — БЕСПЛАТНО 24/7**",
         'ai_welcome': "🤖 Я ваш AI-помощник. Задавайте вопросы!",
         'categories': {'prog': "🤖 Создание телеграм ботов", 'design': "🎨 Дизайн", 'lang': "🇷🇺 Русский язык", 'english': "🇬🇧 Английский язык"},
         'courses': {'prog': ["🤖 Создание телеграм ботов"], 'design': ["Создать дизайн через ИИ"], 'lang': ["🇷🇺 Русский язык"], 'english': ["🇬🇧 Английский язык"]},
@@ -278,7 +278,7 @@ TEXTS = {
         'agree_btn': "✅ Roziman",
         'courses_btn': "📚 Kurslarim", 'subs_btn': "💎 Tariflar", 'ai_btn': "🤖 AI yordamchi", 'support_btn': "📞 Tex. yordam", 'founder_btn': "👨‍💼 Asoschi", 'back_btn': "⬅️ Orqaga",
         'access_granted': "Platformadan foydalanishingiz mumkin.",
-        'subs_info': "💎 *TA'LIM TARIFI:*\n\n🎓 **To'liq ta'lim — 50,000 so'm / oy**\n(Barcha 4 kursga kirish: Telegram botlar, Dizayn & AI, Rus tili, Ingliz tili)\n\n🤖 **AI Yordamchi — 100% BEPUL 24/7** (Cheklovlarsiz va bepul)",
+        'subs_info': "🎁 Narxlar: yoki chegirma bilan barcha 4 ta kursni 1 oyga 230 000 so‘mga xarid qilishingiz mumkin, yoki har bir kurs uchun alohida 60 000 so‘mdan to‘lashingiz mumkin.\n\nKurslar: Rus tili, Ingliz tili, Telegram botlar yaratish, PDD testlar.\n🤖 **AI Yordamchi — 100% BEPUL 24/7**",
         'ai_welcome': "🤖 Men AI yordamchingizman. Savol bering!",
         'categories': {'prog': "🤖 Telegram botlar", 'design': "🎨 Dizayn", 'lang': "🇷🇺 Rus tili", 'english': "🇬🇧 Ingliz tili"},
         'courses': {'prog': ["🤖 Telegram botlar"], 'design': ["AI orqali dizayn"], 'lang': ["🇷🇺 Rus tili"], 'english': ["🇬🇧 Ingliz tili"]},
@@ -295,7 +295,7 @@ TEXTS = {
         'agree_btn': "✅ I Agree",
         'courses_btn': "📚 My Courses", 'subs_btn': "💎 Plans", 'ai_btn': "🤖 AI Assistant", 'support_btn': "📞 Support", 'founder_btn': "👨‍💼 Founder", 'back_btn': "⬅️ Back",
         'access_granted': "Welcome!",
-        'subs_info': "💎 *TUITION PLAN:*\n\n🎓 **Full Access — 50,000 UZS / month**\n(Access to all 4 courses: Telegram bots, Design & AI, Russian language, English language)\n\n🤖 **AI Mentor — 100% FREE 24/7** (Unlimited questions)",
+        'subs_info': "🎁 *PRICING / PLANS:*\n\nGet all 4 courses for 1 month with a discount for **230,000 UZS** (Russian, English, Telegram Bots, Driving Rules PDD), or pay **60,000 UZS** separately for each course.\n\n🤖 **AI Mentor — 100% FREE 24/7**",
         'ai_welcome': "🤖 I am your AI assistant.",
         'categories': {'prog': "🤖 Telegram bots", 'design': "🎨 Design", 'lang': "🇷🇺 Russian language", 'english': "🇬🇧 English language"},
         'courses': {'prog': ["🤖 Telegram bots"], 'design': ["Create design via AI"], 'lang': ["🇷🇺 Russian language"], 'english': ["🇬🇧 English language"]},
@@ -897,27 +897,36 @@ def handle_update(upd):
 
     if txt == t['subs_btn']:
         db.update_user(uid, step="subs")
-        sub_title = {
-            'ru': "🎓 Доступ к обучению (50,000 сум)",
-            'uz': "🎓 To'liq ta'lim (50,000 so'm)",
-            'en': "🎓 Full Access (50,000 UZS)"
-        }.get(lang, "🎓 Доступ к обучению (50,000 сум)")
-        send_msg(cid, t['subs_info'], kb={"keyboard": [[{"text": sub_title}], [{"text": t['back_btn']}]], "resize_keyboard": True}); return
-    elif any(k in txt.lower() for k in ["50,000", "50000", "standard", "platinum", "vip", "обучени", "ta'lim", "access"]):
-        card = "💳 KARTA: `8600 5704 8921 4412` (Eshonov A. / Yuksak Academy)"
-        plan = "standard"
+        sub_bundle = {
+            'ru': "🎁 Все 4 курса на 1 месяц (230,000 сум)",
+            'uz': "🎁 Barcha 4 ta kurs 1 oyga (230,000 so'm)",
+            'en': "🎁 All 4 courses — 1 month (230,000 UZS)"
+        }.get(lang, "🎁 Все 4 курса на 1 месяц (230,000 сум)")
+        sub_single = {
+            'ru': "🎓 Один курс (60,000 сум)",
+            'uz': "🎓 Bitta kurs (60,000 so'm)",
+            'en': "🎓 Single course (60,000 UZS)"
+        }.get(lang, "🎓 Один курс (60,000 сум)")
+        send_msg(cid, t['subs_info'], kb={"keyboard": [[{"text": sub_bundle}], [{"text": sub_single}], [{"text": t['back_btn']}]], "resize_keyboard": True}); return
+    elif any(k in txt.lower() for k in ["230,000", "230000", "230 000", "60,000", "60000", "60 000", "50,000", "50000", "standard", "bundle", "platinum", "vip", "обучени", "ta'lim", "access", "курс"]):
+        card = "💳 KARTA: `8888 0144 9062 6927` (Eshonov A. / Yuksak Academy)"
+        is_bundle = any(b in txt.lower() for b in ["230", "все 4", "barcha 4", "all 4", "bundle"])
+        plan = "bundle_all" if is_bundle else "standard"
+        price_uz = "230,000 so'm (barcha 4 ta kurs, 1 oy)" if is_bundle else "60,000 so'm (1 ta kurs)"
+        price_ru = "230,000 сум (все 4 курса, 1 месяц)" if is_bundle else "60,000 сум (1 курс)"
+        price_en = "230,000 UZS (all 4 courses, 1 month)" if is_bundle else "60,000 UZS (1 course)"
         db.update_user(uid, step=f"awaiting_payment||{plan}")
         
         caption_dict = {
-            'uz': f"{card}\n\n💰 To'lov summasi: **50,000 so'm**\n\n📸 To'lov chekini (skrinshot yoki rasm) yuboring.",
-            'ru': f"{card}\n\n💰 Стоимость обучения: **50,000 сум**\n\n📸 Отправьте скриншот или фото чека об оплате.",
-            'en': f"{card}\n\n💰 Tuition amount: **50,000 UZS**\n\n📸 Please send a screenshot or photo of the payment receipt."
+            'uz': f"{card}\n\n💰 To'lov summasi: **{price_uz}**\n\n📸 To'lov chekini (skrinshot yoki rasm) yuboring.",
+            'ru': f"{card}\n\n💰 Стоимость: **{price_ru}**\n\n📸 Отправьте скриншот или фото чека об оплате.",
+            'en': f"{card}\n\n💰 Tuition amount: **{price_en}**\n\n📸 Please send a screenshot or photo of the payment receipt."
         }
         caption = caption_dict.get(lang, caption_dict['ru'])
         
         send_qr_code(cid, caption)
         
-        tariff_emoji = "🎓 Обучение (50,000 сум)"
+        tariff_emoji = "🎁 Все 4 курса (230,000 сум)" if is_bundle else "🎓 Один курс (60,000 сум)"
         alert = f"🔔 YANGI TO'LOV SO'ROVI!\n\n👤 Foydalanuvchi: {u.get('name')} ({fmt_username(u.get('username'))})\n🆔 ID: {uid}\n📱 Telefon: {u.get('phone')}\n💰 Tarif: {tariff_emoji}"
         for oid in OWNER_IDS:
             send_msg(oid, alert)

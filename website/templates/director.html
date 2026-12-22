@@ -241,12 +241,12 @@
                             <td style="min-width: 190px;">
                                 <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; color: #0f172a; margin-bottom: 3px;">
                                     <span>{{ st.progress_percent or 0 }}%</span>
-                                    <span>📹 {{ st.lessons_completed or 0 }}/{{ total_platform_lessons }} ур. · ⭐ {{ st.rating_points or 0 }} XP</span>
+                                    <span>📹 {{ st.lessons_completed or 0 }}/{{ total_platform_lessons }} ур. · ⭐ {{ st.rating_points or 0 }}/1000 XP · {{ st.level_info.label_ru if st.level_info else 'Ур. 1' }}</span>
                                 </div>
                                 <div style="height: 7px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
                                     <div style="width: {{ st.progress_percent or 0 }}%; height: 100%; background: linear-gradient(90deg, #2563eb, #10b981);"></div>
                                 </div>
-                                <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Пройдено тестов: {{ st.tests_passed or 0 }}</div>
+                                <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Пройдено тестов: {{ st.tests_passed or 0 }} · ДЗ сдано: {{ st.hw_passed or 0 }} · Экзамен: {{ st.best_exam_score or 0 }}/1000</div>
                             </td>
                             <td>
                                 {% if st.sub and st.sub != 'none' %}
