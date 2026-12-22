@@ -84,16 +84,19 @@ const terminalResponses = {
             `[01] Telegram Botlar Yaratish (Aiogram & Telebot)\n` +
             `[02] Dizayn & Sun'iy Intellekt (AI)\n` +
             `[03] Rus Tili Kursi (A1-C1)\n` +
+            `[04] Ingliz Tili Kursi (A1-C1)\n` +
             `>> Narxi: Oyiga 60,000 so'm (Noutbukdan foydalanish + AI mentor BEPUL!)`,
         ru: `КУРСЫ ОБУЧЕНИЯ YUKSAK ACADEMY:\n` +
             `[01] Создание Telegram Ботов (Aiogram & Telebot)\n` +
             `[02] Дизайн & Искусственный Интеллект (AI)\n` +
             `[03] Курс Русского Языка (A1-C1)\n` +
+            `[04] Курс Английского Языка (A1-C1)\n` +
             `>> Стоимость: 60,000 сум/мес (вкл. пользование ноутбуком + ИИ наставник БЕСПЛАТНО!)`,
         en: `EDUCATIONAL COURSES YUKSAK ACADEMY:\n` +
             `[01] Telegram Bot Creation (Aiogram & Telebot)\n` +
             `[02] Design & Artificial Intelligence (AI)\n` +
             `[03] Russian Language Course (A1-C1)\n` +
+            `[04] English Language Course (A1-C1)\n` +
             `>> Tuition: 60,000 UZS/month (Laptop usage + AI Tutor FREE!)`
     },
     pdd: {
@@ -593,6 +596,7 @@ window.openPaymentModal = function(tariff = 'lang') {
 
     const tariffInfo = {
         'lang': { title: (currentLang === 'ru') ? "🇷🇺 Курс русского языка (60,000 сум + Ноутбук)" : "🇷🇺 Rus Tili Kursi (60,000 so'm + Noutbuk)", price: 60000 },
+        'english': { title: (currentLang === 'ru') ? "🇬🇧 Курс английского языка (60,000 сум)" : (currentLang === 'en') ? "🇬🇧 English Language Course (60,000 UZS)" : "🇬🇧 Ingliz Tili Kursi (60,000 so'm)", price: 60000 },
         'prog': { title: (currentLang === 'ru') ? "🤖 Telegram Боты (60,000 сум + Ноутбук)" : "🤖 Telegram Botlar Yaratish (60,000 so'm + Noutbuk)", price: 60000 },
         'pdd': { title: (currentLang === 'ru') ? "🚗 Тесты на Права ПДД (60,000 сум + Ноутбук)" : "🚗 Yo'l Harakati Qoidalari (60,000 so'm + Noutbuk)", price: 60000 }
     };
@@ -712,6 +716,7 @@ window.loadDynamicCourses = async function() {
         const coversMap = {
             'prog': 'assets/yuksak_academy_course_programming_new_1778757384924.png',
             'design': 'assets/yuksak_academy_course_accounting_new_1778757408226.png',
+            'english': 'assets/course_english_lang.png',
             'lang': 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&q=80&w=800'
         };
 
@@ -1805,7 +1810,8 @@ window.startFinalExam = async function(courseId) {
             const titlesMap = {
                 'pdd': (pddLang === 'ru') ? "🎓 ОКОНЧАТЕЛЬНЫЙ ЭКЗАМЕН ГАИ ПО ВОЖДЕНИЮ" : "🎓 YAKUNIY GAI HAYDOVCHILIK IMTIHONI",
                 'prog': (pddLang === 'ru') ? "🎓 ВЫПУСКНОЙ ТЕСТ: РАЗРАБОТЧИК TELEGRAM БОТОВ" : "🎓 YAKUNIY ATTESTATSIYA: TELEGRAM BOT DASTURCHISI",
-                'lang': (pddLang === 'ru') ? "🎓 ИТОГОВЫЙ АТТЕСТАЦИОННЫЙ ТЕСТ: РУССКИЙ ЯЗЫК" : "🎓 YAKUNIY ATTESTATSIYA: RUS TILI (A1-C1)"
+                'lang': (pddLang === 'ru') ? "🎓 ИТОГОВЫЙ АТТЕСТАЦИОННЫЙ ТЕСТ: РУССКИЙ ЯЗЫК" : "🎓 YAKUNIY ATTESTATSIYA: RUS TILI (A1-C1)",
+                'english': (pddLang === 'ru') ? "🎓 ИТОГОВЫЙ АТТЕСТАЦИОННЫЙ ТЕСТ: АНГЛИЙСКИЙ ЯЗЫК" : "🎓 YAKUNIY ATTESTATSIYA: INGLIZ TILI (A1-C1)"
             };
             if (title) title.textContent = titlesMap[courseId] || "🎓 YAKUNIY ATTESTATSIYA IMTIHONI";
             

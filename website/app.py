@@ -341,6 +341,72 @@ def init_web_db():
         except Exception as e:
             print(f"[MIGRATION] remove_3d_course_v1 failed: {e}")
 
+    # One-time migration: add English Language course (60,000 UZS) and starter final exam questions
+    if not c.execute("SELECT value FROM settings WHERE key = 'migration_add_english_course_v1'").fetchone():
+        try:
+            c.execute("""
+                INSERT OR IGNORE INTO courses
+                    (id, title, title_ru, description, description_ru, price, icon, badge, image_url, laptop_included)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                'english',
+                'Ingliz Tili Kursi (A1-C1)',
+                'Курс английского языка (A1-C1)',
+                "Noldan ishonchli darajagacha ingliz tili: grammatika, so'z boyligi, to'g'ri talaffuz va jonli muloqot amaliyoti.",
+                'Разговорный английский с нуля до уверенного уровня: грамматика, лексика, произношение и практика общения.',
+                60000,
+                '🇬🇧',
+                'AMALIY',
+                'assets/course_english_lang.png',
+                1
+            ))
+
+            try:
+                existing_q = c.execute(
+                    "SELECT COUNT(*) FROM course_final_questions WHERE course_id = 'english'"
+                ).fetchone()[0]
+                if existing_q == 0:
+                    english_questions = [
+                        ('english', 1,
+                         "To'g'ri gapni tanlang: 'She ___ to school every day.'",
+                         "Выберите правильный вариант: 'She ___ to school every day.'",
+                         'go', 'goes', 'going', 'gone',
+                         'go', 'goes', 'going', 'gone', 1),
+                        ('english', 2,
+                         "'Yesterday I ___ a very interesting book.' — to'g'ri fe'l shaklini toping:",
+                         "Выберите правильную форму глагола: 'Yesterday I ___ a very interesting book.'",
+                         'readed', 'reads', 'read', 'reading',
+                         'readed', 'reads', 'read', 'reading', 2),
+                        ('english', 3,
+                         "Qaysi predlog to'g'ri? 'We have a meeting ___ Monday.'",
+                         "Какой предлог верный? 'We have a meeting ___ Monday.'",
+                         'in', 'at', 'on', 'to',
+                         'in', 'at', 'on', 'to', 2),
+                        ('english', 4,
+                         "'How ___ time do we have?' — bo'sh joyni to'ldiring:",
+                         "Заполните пропуск: 'How ___ time do we have?'",
+                         'many', 'much', 'few', 'some',
+                         'many', 'much', 'few', 'some', 1),
+                        ('english', 5,
+                         "'I have lived in Tashkent ___ 2020.' — to'g'ri so'zni tanlang:",
+                         "Выберите правильное слово: 'I have lived in Tashkent ___ 2020.'",
+                         'for', 'from', 'since', 'during',
+                         'for', 'from', 'since', 'during', 2),
+                    ]
+                    c.executemany("""
+                        INSERT INTO course_final_questions
+                            (course_id, q_num, question_uz, question_ru,
+                             opt_a_uz, opt_b_uz, opt_c_uz, opt_d_uz,
+                             opt_a_ru, opt_b_ru, opt_c_ru, opt_d_ru, correct)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    """, english_questions)
+            except Exception:
+                pass
+
+            c.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('migration_add_english_course_v1', '1')")
+        except Exception as e:
+            print(f"[MIGRATION] add_english_course_v1 failed: {e}")
+
     # Create Russian level test tables
     c.execute("""
         CREATE TABLE IF NOT EXISTS russian_test_questions (
